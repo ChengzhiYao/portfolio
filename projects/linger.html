@@ -192,7 +192,59 @@
 </section>
 
 <section class="proj-section">
-  <span class="eyebrow">05 / WHAT I LEARNED</span>
+      <span class="eyebrow">05 / ENGINEERING · SCALING THE COST</span>
+      <h2 class="h-display">A simulated life is <em>expensive to read</em>.</h2>
+      <p>Two weeks after launch the database host warned that Linger had used most of a month's data transfer. With a few dozen characters, the bill was already growing faster than the user count. The fix wasn't a bigger plan. It was finding out which reads were wasted, and proving that removing them changed nothing a user could see.</p>
+
+      <div class="proj-stats" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="proj-stat"><div class="v">~10×</div><div class="k">less projected egress (≈2.3 → ≈0.2 GB/day)</div></div>
+        <div class="proj-stat"><div class="v">84/84</div><div class="k">characters identical, old vs new logic</div></div>
+        <div class="proj-stat"><div class="v">12/12</div><div class="k">rolled-back DB tests, storage split</div></div>
+        <div class="proj-stat"><div class="v">~4×</div><div class="k">lower build cost, one nightly release</div></div>
+      </div>
+
+      <div style="margin-top:32px;">
+        <div class="iter-row">
+          <span class="lbl">STEP 01</span>
+          <div class="head">Measure by endpoint, not by guess.</div>
+          <div><span class="col-lbl">What I assumed</span><p>The admin dashboard was the heavy part: it polled 168 queries every 10 seconds.</p></div>
+          <div><span class="col-lbl">What the logs said</span><p>It was real but not the biggest. Background jobs re-read every character's full 30–200 KB profile every 5 minutes, even characters with nothing to do: about 1.4 GB a day.</p></div>
+          <p class="takeaway">Profile first. My first explanation was wrong, and I'd have optimized the wrong thing.</p>
+        </div>
+        <div class="iter-row">
+          <span class="lbl">STEP 02</span>
+          <div class="head">Ask the database who needs work, instead of loading everyone.</div>
+          <div><span class="col-lbl">Before</span><p>Load all characters into the server, then filter in code: who needs a life story, who's due a post, whose body clock needs a step.</p></div>
+          <div><span class="col-lbl">After</span><p>Small Postgres functions return only the IDs that are due. Characters stepped less than 20 minutes ago are skipped. Full loads per tick dropped to zero.</p></div>
+          <p class="takeaway">Most of the cost was moving data just to decide that nothing needed to happen.</p>
+        </div>
+        <div class="iter-row">
+          <span class="lbl">STEP 03</span>
+          <div class="head">Merge in the database, not in the server.</div>
+          <div><span class="col-lbl">Before</span><p>Every save of a character's state was a read-modify-write: fetch the whole profile, change one key, write it back. About 360 MB a day.</p></div>
+          <div><span class="col-lbl">After</span><p>One function merges just the changed keys inside Postgres. For anything unusual, like shared characters or an error, it falls back to the old path.</p></div>
+          <p class="takeaway">A safe fallback made the fast path cheap to ship.</p>
+        </div>
+        <div class="iter-row">
+          <span class="lbl">STEP 04</span>
+          <div class="head">Prove it's the same behavior, then ship.</div>
+          <div><span class="col-lbl">How</span><p>Before switching, each new query ran next to the old logic on production data and had to pick exactly the same characters (84 of 84). Database changes were tested inside transactions that roll back, so nothing touched real data.</p></div>
+          <div><span class="col-lbl">Next</span><p>The next step is splitting the hot, constantly changing state (body, workspace, intentions) out of the profile. A view and triggers keep the old shape, so no app code changes, and it can be turned on per character with one-step rollback.</p></div>
+          <p class="takeaway">Users never see an optimization. They only see it when it breaks memories or posts, so the test is the real deliverable.</p>
+        </div>
+        <div class="iter-row">
+          <span class="lbl">STEP 05</span>
+          <div class="head">Watch the bill, not just the code.</div>
+          <div><span class="col-lbl">Found</span><p>Every push was a billed build, and an observability add-on had been turned on automatically and was growing 8× in a week.</p></div>
+          <div><span class="col-lbl">Changed</span><p>Daytime work goes to a branch that merges once a night, docs-only commits skip the build, the add-on is off, and the dashboard only polls for changes while it's open.</p></div>
+          <p class="takeaway">Cost is a design constraint, like latency. It's easier to shape early, with a few dozen characters, than at a few hundred.</p>
+        </div>
+      </div>
+      <p class="note">The ~10× is projected from request logs right after the change; I'm confirming it against a full week of usage.</p>
+    </section>
+
+    <section class="proj-section">
+  <span class="eyebrow">06 / WHAT I LEARNED</span>
   <h2 class="h-display">Design the restraint, <em>not just the response</em>.</h2>
   <p>Building Linger alone meant owning every layer: the system that decides when to speak, the voice that carries the mood, the safety rules that stop at the real world, and the landing page that has to explain it in five seconds. The hardest design work wasn't making characters say more. It was deciding when they should say nothing at all.</p>
 </section>
