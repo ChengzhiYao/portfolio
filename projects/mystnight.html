@@ -1,1030 +1,329 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>MystNight · AI Game Master — Jestaz Yao</title>
-<meta name="description" content="A live web product where one AI engine runs eight different tabletop games — storytelling, Cthulhu investigation, murder mystery, D&D, lateral-thinking soup, truth-or-dare, an original card game and clocktower-style social deduction. Locked AI generation, autonomous agents, neural voice and real-time multiplayer. Shipped, bilingual, monetized." />
-<meta name="theme-color" content="#08080A" />
+<title>MystNight · An AI game night that runs itself — Jestaz Yao</title>
+<meta name="description" content="MystNight: nine AI-hosted tabletop games on one engine, 400+ players, ~480 releases in five months. A content engine that writes and voices cases before anyone sits down, fair-play AI, daily habits, and a business model — designed, built and run solo." />
+<meta name="theme-color" content="#050507" />
+<meta property="og:title" content="MystNight · An AI game night that runs itself — Jestaz Yao" />
+<meta property="og:image" content="../site-media/mystnight/mystnight-film-poster.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="../css/styles.css" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/home.css?v=3" />
+<link rel="stylesheet" href="../css/case.css?v=4" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
-<body class="project-page">
+<body class="case hud-on" style="--accent:#B9A4FF">
 
-<nav class="proj-nav">
-  <a class="proj-nav__brand" href="../index.html">Jestaz<span class="dot"></span></a>
-  <div class="proj-nav__links">
-    <a href="../index.html">Home</a>
-    <a href="../index.html#selected" data-jump="#selected">Works</a>
-    <a href="../index.html#about" data-jump="#about">About</a>
-    <a href="mailto:yxhzdm@gmail.com">Contact</a>
-  </div>
-</nav>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fx-scrim" aria-hidden="true"></div>
+<div class="fx-grain" aria-hidden="true"></div>
+<div class="fx-scan" aria-hidden="true"></div>
 
-<script src="../js/main.js" defer></script>
+<div class="arrive" aria-hidden="true"><span>Case 03 / 08 — MystNight</span><span>Loading</span></div>
+<div class="curtain" aria-hidden="true"><span class="curtain__label">Next case</span></div>
+<div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><em class="cursor__label"></em></span></div>
 
-<div class="dotgrid"></div>
-<div class="vignette"></div>
-
-<header class="proj-hero">
-  <div class="proj-hero__eyebrow">
-    <span class="swatch"></span>
-    <span>[ SOLO · DESIGN + FULL-STACK · 2026 ]</span>
-  </div>
-  <h1 class="h-display proj-hero__title">An AI that runs <em>your whole tabletop night</em> — eight games, one engine.</h1>
-  <p class="proj-hero__sub">One engine, eight live games: AI-narrated storytelling, Cthulhu investigation, a flagship murder mystery, D&amp;D, lateral-thinking soup, truth-or-dare, an original card game, and clocktower-style social deduction. The AI generates and <strong>locks</strong> the content, plays <strong>autonomous agents</strong>, fills empty seats, narrates in <strong>neural voice</strong>, and runs it all in <strong>real-time multiplayer</strong>. Shipped as a real product: bilingual, voiced, monetized.</p>
-
-  <div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:8px;">
-    <a class="featured__link" href="https://www.mystnight.com" target="_blank" rel="noopener" data-magnet="0.12">Play the live game →</a>
-    <a class="featured__link is-secondary" href="https://github.com/ChengzhiYao/BoardGame" target="_blank" rel="noopener" data-magnet="0.12">View source ↗</a>
-  </div>
+<header class="nav">
+  <a class="nav__brand" href="../index.html" data-transition>Jestaz Yao<i></i></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="../index.html#work" data-transition><span>Work</span></a>
+    <a href="../index.html#selected" data-transition><span>Archive</span></a>
+    <a href="../index.html#about" data-transition><span>About</span></a>
+    <a href="mailto:yxhzdm@gmail.com"><span>Contact</span></a>
+    <a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener"><span>Résumé ↗</span></a>
+  </nav>
+  <a class="nav__next" href="bitez.html" data-transition><i>Next</i> Bitez →</a>
+  <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
 </header>
 
-<section class="proj-meta">
-  <div class="proj-meta__cell"><span class="k">→ ROLE</span><span class="v">Solo — product, design, frontend, backend, prompt/LLM orchestration, payments, deploy.</span></div>
-  <div class="proj-meta__cell"><span class="k">→ TYPE</span><span class="v">Self-initiated, shipped live product at mystnight.com — with real users, accounts and payments.</span></div>
-  <div class="proj-meta__cell"><span class="k">→ STACK</span><span class="v">Next.js 14 (App Router) · Supabase (Postgres + RLS + Realtime + Auth) · DeepSeek / OpenAI (text) · OpenAI &amp; Azure Neural TTS (voice) · Stripe · Vercel.</span></div>
-  <div class="proj-meta__cell"><span class="k">→ MODES</span><span class="v">Storyteller · Cthulhu investigation · murder mystery · D&amp;D · lateral-thinking soup · truth-or-dare · an original card game · clocktower-style social deduction — eight modes, one engine.</span></div>
-</section>
+<nav class="chapters" aria-label="Chapters"></nav>
+<div class="hud hud--bl" aria-hidden="true"><span>Case 03 · MystNight</span><span class="hud__sep">/</span><span data-clock>--:--:--</span><span class="hud__sep">/</span><span>NYC</span></div>
+<div class="hud hud--br" aria-hidden="true"><span class="hud__scene"><b data-ch>CH.01</b></span><span class="hud__rail"><i data-progress></i></span></div>
 
-<div class="proj-section">
-  <div class="proj-stats" style="grid-template-columns: repeat(5, 1fr); margin-top: 0;">
-    <div class="proj-stat"><div class="v">2</div><div class="k">players to start</div></div>
-    <div class="proj-stat"><div class="v">8</div><div class="k">game modes</div></div>
-    <div class="proj-stat"><div class="v">∞</div><div class="k">live-generated cases</div></div>
-    <div class="proj-stat"><div class="v">2</div><div class="k">languages (auto)</div></div>
-    <div class="proj-stat"><div class="v">1</div><div class="k">solo dev</div></div>
-  </div>
-</div>
+<main>
 
-<section class="proj-section">
-  <span class="eyebrow">▶ PROMO · 60 SECONDS</span>
-  <h2 class="h-display">See a night come together.</h2>
-  <p class="lede">A short look at the product: a case generated from nothing, two players at the table, and the moment the accusation lands.</p>
-  <div class="media-full" style="background:#08080A;">
-    <div style="position:relative;width:100%;max-width:920px;margin:0 auto;aspect-ratio:16/9;">
-      <iframe src="mystnight-promo.html" title="MystNight — 60-second promo" loading="lazy" allow="autoplay; fullscreen" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block;"></iframe>
+  <!-- ============ HERO ============ -->
+  <header class="c-hero" data-stop="top" data-chapter="Overview">
+    <div class="c-hero__eyebrow reveal" style="--d:0">
+      <span class="chip"><span class="led"></span>Live · mystnight.com · 400+ players</span>
+      <span class="chip chip--ghost">Solo · product, design, full-stack, ops · Jun → Nov 2026</span>
     </div>
-  </div>
-</section>
-
-<section class="proj-section" id="design-system">
-  <span class="eyebrow">DESIGN · SYSTEM</span>
-  <h2 class="h-display">One <em>token-driven design system</em> — eight game modes, Figma to code.</h2>
-  <p class="lede">Every screen runs on the same system: a three-tier variable set (<strong>primitives → semantic → scale</strong>), a component &amp; pattern library, and a Tailwind preset that mirrors the Figma tokens <strong>1:1</strong> — change a colour in Figma and it's the same class in code. One cosmic-horror, serif, dark aesthetic across storytelling, Cthulhu investigation, D&amp;D, a murder mystery and an original card game.</p>
-
-  <div class="ds">
-    <div class="ds-top">
-      <figure class="ds-frame ds-found is-zoom" tabindex="0">
-        <span class="ds-exp"><i></i></span>
-        <img src="../site-media/mystnight/ds-foundations.png" alt="MystNight design tokens — brand colours, semantic tokens, and the serif type scale" loading="lazy" />
-        <figcaption>Foundations — colour variables (primitives → semantic) + the serif type scale.</figcaption>
-      </figure>
-      <div class="ds-side">
-        <div class="ds-tokens">
-          <span class="t"><i style="background:#0c0d10"></i>ink</span>
-          <span class="t"><i style="background:#1a1c22"></i>fog</span>
-          <span class="t"><i style="background:#d8c7a8"></i>parchment</span>
-          <span class="t"><i style="background:#7d1d1d"></i>blood</span>
-          <span class="t"><i style="background:#2f5d54"></i>eldritch</span>
-          <span class="t"><i style="background:#d9a441"></i>amber</span>
-          <span class="t"><i style="background:#4ca36a"></i>green</span>
-          <span class="t"><i style="background:#5aa0c4"></i>sky</span>
-        </div>
-        <div class="ds-stats">
-          <div><b>16</b><span>primitives</span></div>
-          <div><b>35</b><span>components</span></div>
-          <div><b>9</b><span>patterns</span></div>
-          <div><b>8</b><span>screens</span></div>
-        </div>
-        <p class="ds-note">Variables → semantic tokens → components → patterns → full screens, all wired to a Tailwind preset + a starter React library &amp; Figma Code Connect, so design and code never drift.</p>
-        <a class="featured__link" href="https://www.figma.com/design/eNuQzlYCFtHaGRx3aDDVjH/MystNight-Design-System" target="_blank" rel="noopener" data-magnet="0.12">Open the system in Figma →</a>
-      </div>
-    </div>
-
-    <p class="ds-realnote">The screens below are rebuilt <strong>1:1 from the live app's React components</strong> — the same layout, classes and token colours that ship on mystnight.com, rendered here as live DOM (not screenshots). Hover to enlarge, click to open full-size.</p>
-    <div class="ds-grid">
-      <figure class="ds-frame scrn-cell is-zoom" tabindex="0" data-tpl="home" data-cap="Home · mode selector — eight game modes, one ModeCard component"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div><figcaption>Home · mode selector</figcaption></figure>
-      <figure class="ds-frame scrn-cell is-zoom" tabindex="0" data-tpl="coc" data-cap="Cthulhu · investigation dashboard — characters / story log / clue board"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div><figcaption>Cthulhu · investigation dashboard</figcaption></figure>
-      <figure class="ds-frame scrn-cell is-zoom" tabindex="0" data-tpl="story" data-cap="Storyteller · narrated reading with Azure voice + karaoke highlight"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div><figcaption>Storyteller · narrated reading</figcaption></figure>
-      <figure class="ds-frame scrn-cell is-zoom" tabindex="0" data-tpl="mcc" data-cap="Midnight Cat Curse · card table — seats, reaction window and hand"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div><figcaption>Midnight Cat Curse · card table</figcaption></figure>
-    </div>
-
-    <div class="ds-deck-wrap">
-      <div class="ds-deck-head"><span>Original card art — live components, drawn as line vectors</span><span class="ds-hint">hover to inspect · drag to deal ✋</span></div>
-      <div class="mcc-deck" id="mcc-deck" aria-label="Midnight Cat Curse — interactive card art"></div>
-    </div>
-
-    <template id="tpl-home"><div class="scrn scrn-home">
-      <div class="s-page">
-        <div class="s-hero">
-          <div class="s-logo serif">MYSTNIGHT</div>
-          <div class="s-tag">AI tabletop nights — for two people or a full table. Pick a mode; the AI writes the case and runs the room.</div>
-        </div>
-        <div class="s-modes">
-          <div class="s-mode"><span class="s-mi">✦</span><b class="serif">Storyteller</b><i>AI writes &amp; narrates an original short story</i><u>1–6 · narrated</u></div>
-          <div class="s-mode hot"><span class="s-mi">☉</span><b class="serif">Cthulhu</b><i>Cosmic-horror investigation with SAN &amp; dice</i><u>1–6 · investigate</u></div>
-          <div class="s-mode"><span class="s-mi">⚖</span><b class="serif">Murder Mystery</b><i>Scripted social deduction, AI as the DM</i><u>1–8 · deduction</u></div>
-          <div class="s-mode"><span class="s-mi">⚔</span><b class="serif">D&amp;D</b><i>Dungeon crawl — d20 combat &amp; levelling</i><u>1–6 · adventure</u></div>
-          <div class="s-mode"><span class="s-mi">🜂</span><b class="serif">Lateral Soup</b><i>Yes/no riddle game, AI keeps the secret</i><u>2–8 · riddle</u></div>
-          <div class="s-mode"><span class="s-mi">❂</span><b class="serif">Truth or Dare</b><i>AI-generated prompts, scaled to the room</i><u>2–10 · party</u></div>
-          <div class="s-mode"><span class="s-mi">🐈</span><b class="serif">Midnight Cat Curse</b><i>Original last-cat-standing card game</i><u>2–6 · cards</u></div>
-          <div class="s-mode"><span class="s-mi">🕯</span><b class="serif">Blood on the Clocktower</b><i>Hidden-role social deduction at night</i><u>5–15 · social</u></div>
+    <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">MystNight</span></span></h1>
+    <p class="c-hero__sub reveal" style="--d:3">An AI game night <em>that runs itself.</em></p>
+    <div class="c-hero__grid">
+      <div class="reveal" style="--d:4">
+        <p class="c-hero__lede">It began as one murder mystery for two people. Five months and ~480 releases later it is a platform: <strong>nine AI-hosted tabletop games on one engine</strong>, a content engine that writes and voices every case before anyone sits down, a nightly ghost story, a daily puzzle, a social layer, and a business model — with more than <strong>400 players</strong>. Designed, built and operated by one person.</p>
+        <div class="c-hero__ctas">
+          <a class="btn btn--solid" href="https://www.mystnight.com" target="_blank" rel="noopener">Play tonight ↗</a>
+          <a class="btn" href="https://www.mystnight.com/tonight" target="_blank" rel="noopener">Tonight's ghost story ↗</a>
         </div>
       </div>
-    </div></template>
+      <dl class="c-meta reveal" style="--d:5">
+        <div><dt>Role</dt><dd>Solo founder — product, UX, visual + sound design, full-stack, LLM orchestration, voice, payments, growth, ops.</dd></div>
+        <div><dt>Status</dt><dd>Live product with accounts, memberships and payments; bilingual (简 / 繁 / EN).</dd></div>
+        <div><dt>Stack</dt><dd>Next.js · Supabase (Postgres, RLS, Realtime) · DeepSeek / OpenAI · Fish Audio voices · Stripe + Alipay / WeChat Pay · Cloudflare R2 · Vercel cron</dd></div>
+        <div><dt>Games</dt><dd>Lateral Soup · Cthulhu · Whodunit · Bloodbound · Cat Curse · Truth or Dare · Storyteller · The Market · D&amp;D</dd></div>
+      </dl>
+    </div>
+  </header>
 
-    <template id="tpl-coc"><div class="scrn scrn-coc">
-      <div class="s-top"><span>Round 3</span><span class="serif s-ttl">The Blackwood Vigil</span><span>Image budget 2/8</span></div>
-      <div class="s-3col">
-        <div class="s-aside">
-          <div class="s-asideh">Investigators</div>
-          <div class="s-cc"><div class="s-ccn serif">Dr. Eleanor Vance</div><div class="s-cco">Pathologist</div>
-            <div class="s-stat"><span>HP</span><div class="s-bar"><i style="width:80%;background:#a83232"></i></div><span>12</span></div>
-            <div class="s-stat"><span>SAN</span><div class="s-bar"><i style="width:64%;background:#3f7d70"></i></div><span>48</span></div></div>
-          <div class="s-cc"><div class="s-ccn serif">Silas Crane</div><div class="s-cco">Antiquarian</div>
-            <div class="s-stat"><span>HP</span><div class="s-bar"><i style="width:70%;background:#a83232"></i></div><span>10</span></div>
-            <div class="s-stat"><span>SAN</span><div class="s-bar"><i style="width:40%;background:#3f7d70"></i></div><span>31</span></div></div>
-        </div>
-        <div class="s-mid">
-          <div class="s-log">
-            <div class="s-narr serif">The lamplight gutters as you pry the chapel door. Beneath the altar, the stone has been lifted — and something below has been waiting a very long time.</div>
-            <div class="s-line s-dice">🎲 Spot Hidden 45 → rolled 32 · Success</div>
-            <div class="s-priv serif"><span class="s-priv-t">Only you ·</span> Behind the loose brick: a child's locket, still warm.</div>
-            <div class="s-line s-san">SAN check 1d6 → −4 · the carvings rearrange when you blink</div>
-            <div class="s-line s-ok">✦ New clue added to the board: “The Sexton's Ledger”</div>
-            <div class="s-narr serif">A wet, deliberate sound moves in the dark below. It is climbing.</div>
+  <div class="c-stats" style="--cols:5">
+    <div class="c-stat glass reveal" style="--d:0"><b data-count="400+">400+</b><span>Players</span></div>
+    <div class="c-stat glass reveal" style="--d:1"><b data-count="9">9</b><span>Games, one AI engine</span></div>
+    <div class="c-stat glass reveal" style="--d:2"><b data-count="479">479</b><span>Releases since June 17</span></div>
+    <div class="c-stat glass reveal" style="--d:3"><b data-count="707">707</b><span>Lateral puzzles in the library</span></div>
+    <div class="c-stat glass reveal" style="--d:4"><b data-count="1">1</b><span>Person</span></div>
+  </div>
+
+  <!-- ============ FILM ============ -->
+  <section class="cinema" data-stop data-chapter="Film">
+    <div class="cinema__sticky">
+      <div class="cinema__cap">
+        <span class="eyebrow"><b>▶</b> Film · 54 seconds · narrated with MystNight's own Fish voice</span>
+        <h2 class="sec-title split">Tonight, <em>the host is AI.</em></h2>
+        <p class="sec-lede">Cut for this portfolio from the live product: the promo, the 3D Cthulhu scene, real screens — and narration generated through MystNight's own voice pipeline.</p>
+      </div>
+      <div class="cinema__frame" data-cursor="Sound">
+        <video src="../site-media/mystnight/mystnight-film.mp4" poster="../site-media/mystnight/mystnight-film-poster.jpg" muted loop playsinline preload="metadata" aria-label="MystNight film: from one murder mystery for two to a nine-game AI game night with 400+ players"></video>
+      </div>
+      <button class="cinema__sound" type="button" aria-pressed="false"><span class="cinema__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="cinema__sound-label">Play with sound</span></button>
+      <span class="cinema__hint">Keep scrolling</span>
+    </div>
+  </section>
+
+  <!-- ============ 01 FIVE MONTHS ============ -->
+  <section class="stepper" data-stop data-chapter="Five months">
+    <div class="stepper__pin">
+      <div class="stepper__stage">
+        <div class="stepper__head">
+          <div>
+            <span class="eyebrow"><b>01</b> — Five months · 479 releases</span>
+            <h2>From one mystery to <em>a night that runs itself.</em> Each phase answered the question the last one raised.</h2>
           </div>
-          <div class="s-input">
-            <span class="s-seat">You · A</span>
-            <select class="s-sel"><option>Act</option></select>
-            <div class="s-tf">Read the ledger aloud by candlelight…</div>
-            <button class="s-btn">Chat</button><button class="s-btn act">Act</button>
-          </div>
+          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span><span>04</span></span><small>/ 04</small></div>
         </div>
-        <div class="s-aside s-right">
-          <div class="s-asideh">Suggested image · Scene</div>
-          <div class="s-imgcard"><div class="s-imgp">A lifted altar stone over a black pit, cold lamplight, wet stone steps descending…</div><button class="s-btn act sm">Generate image</button></div>
-          <div class="s-thumb"></div>
-          <div class="s-asideh" style="margin-top:14px">NPCs present</div>
-          <div class="s-npc">Sexton Marlowe <span>· evasive</span></div>
-          <div class="s-npc">The Verger <span>· missing</span></div>
+        <div class="steps">
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>June · 202 releases · launch</span></span></span><h3 class="sys__t"><span class="w"><span>Can an AI</span></span> <span class="w"><span>host fairly?</span></span></h3><p class="sys__d"><span class="w blk"><span>A two-player murder mystery with a <strong>locked, server-side truth</strong>, AI suspects that lie and frame you, and an engine — not the model — owning the dice. Then Cthulhu, D&amp;D, lateral puzzles and an original card game on the same core.</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>October · 75 releases · social</span></span></span><h3 class="sys__t"><span class="w"><span>Why would</span></span> <span class="w"><span>they come back?</span></span></h3><p class="sys__d"><span class="w blk"><span>Friends, persistent DMs, online presence with “who's playing what”, a find-players board, invites by link or email, The Market — and the first membership and pricing model.</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>November · 202 releases · content</span></span></span><h3 class="sys__t"><span class="w"><span>Why wait</span></span> <span class="w"><span>for the AI?</span></span></h3><p class="sys__d"><span class="w blk"><span>A content engine that writes, scores and <strong>voices</strong> cases, modules, puzzles and ghost stories in the background — so every game starts instantly, already narrated. Every play screen rebuilt for phones.</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>Now · habit &amp; business</span></span></span><h3 class="sys__t"><span class="w"><span>A reason</span></span> <span class="w"><span>for every night.</span></span></h3><p class="sys__d"><span class="w blk"><span>Tonight's Ghost Story, the Daily Soup, check-in moons, levels, titles, 60 stickers, open tables, Linger companions at the table — plus passes, memberships, Alipay / WeChat Pay and a partner program.</span></span></p></div></div>
         </div>
-      </div>
-    </div></template>
-
-    <template id="tpl-story"><div class="scrn scrn-story">
-      <div class="s-top"><span>Storyteller</span><span class="serif s-ttl">The House That Counted Backwards</span><span>2 listeners ●●</span></div>
-      <div class="s-readwrap">
-        <div class="s-read">
-          <div class="s-player">
-            <button class="s-play">❚❚</button>
-            <div class="s-pp"><div class="s-ppline"><i style="width:38%"></i><b style="left:38%"></b></div><div class="s-pt"><span>1:24</span><span>3:47</span></div></div>
-            <span class="s-prov">Azure ▾</span>
-          </div>
-          <div class="s-voices"><span class="vc on">Gentle ♀</span><span class="vc">Deep ♂</span><span class="vc">Healing</span><span class="vc">Eerie</span><span class="vc">Whisper</span><span class="s-spd">1.0×</span></div>
-          <div class="s-soundtrack"><span>♫ Soundtrack</span><div class="s-vol"><i style="width:55%"></i></div></div>
-          <h1 class="serif s-rtitle">The House That Counted Backwards</h1>
-          <p class="serif s-para">The clock in the hall had no hands, only a voice, and every night at the same unmarked hour it would tell her how many days she had left.</p>
-          <p class="serif s-para on">She had stopped believing it — until the morning the number matched the date carved, freshly, into the inside of her own front door.</p>
-          <p class="serif s-para dim">By the third night she understood the house was not counting down to her death. It was counting down to her arrival, and she had not yet come home.</p>
-        </div>
-      </div>
-    </div></template>
-
-    <template id="tpl-mcc"><div class="scrn scrn-mcc">
-      <div class="s-top mcc"><span class="serif"><i class="s-dot"></i>Midnight Cat Curse</span><span class="s-mccr"><b class="s-pill">Discard 4</b><span>Deck 21 · <em>YOUR TURN</em></span></span></div>
-      <div class="s-felt">
-        <div class="s-seats">
-          <div class="s-pc">Maya<span>seat A</span></div>
-          <div class="s-pc dead">Theo 💀<span>out</span></div>
-          <div class="s-pc">Rin<span>seat C</span></div>
-          <div class="s-pc you">You<span>seat D · turn</span></div>
-        </div>
-        <div class="s-react serif">⚡ Rin played <b>Hiss</b> — react now or let it resolve</div>
-        <div class="s-recent"><span class="s-recl">Recent plays</span><div class="s-recrow"><div class="s-mini">__ART0__<u>Maya</u></div><div class="s-mini">__ART1__<u>Theo</u></div><div class="s-mini">__ART2__<u>Rin</u></div></div></div>
-      </div>
-      <div class="s-hand">__HAND__</div>
-      <div class="s-handhint">↑ drag up to play · tap a card to target</div>
-    </div></template>
-
-    <template id="tpl-jbs"><div class="scrn scrn-jbs">
-      <div class="s-top"><span>Act 5 / 7</span><span class="serif s-ttl">The Glasshouse Murder</span><span>🗳 Accusation</span></div>
-      <div class="s-acts"><i class="on">Opening</i><i class="on">Investigate</i><i class="on">Relations</i><i class="on">Evidence</i><i class="on cur">Discussion</i><i>Accuse</i><i>Reveal</i></div>
-      <div class="s-3col">
-        <div class="s-aside">
-          <div class="s-asideh">Cast · 6 suspects</div>
-          <div class="s-sus"><b class="serif">Margot Vane</b><span>Heiress · AI</span></div>
-          <div class="s-sus you"><b class="serif">Dr. Ellis Reed</b><span>Botanist · YOU</span></div>
-          <div class="s-sus"><b class="serif">Inspector Holt</b><span>Detective · AI</span></div>
-          <div class="s-sus"><b class="serif">Silas Crane</b><span>Solicitor · AI</span></div>
-        </div>
-        <div class="s-mid">
-          <div class="s-log">
-            <div class="s-narr serif">The conservatory falls silent. The inspector lays the brass key on the table — its monogram does not read “E”.</div>
-            <div class="s-evd">🔍 Evidence unlocked · <b>The Torn Letter</b> — a rewritten will, dated the night of the murder.</div>
-            <div class="s-priv serif"><span class="s-priv-t">Only you ·</span> Your debt to the victim is motive enough. Stay ahead of the accusation.</div>
-            <div class="s-narr serif" style="border-color:rgba(47,93,84,.4);background:rgba(47,93,84,.1)"><b>Margot (AI):</b> “I saw Ellis by the greenhouse at ten. Ask him what he was <i>really</i> doing.”</div>
-          </div>
-          <div class="s-input">
-            <span class="s-seat">You · Reed</span>
-            <div class="s-tf">Point out the monogram isn't mine…</div>
-            <button class="s-btn">Speak</button><button class="s-btn act">Act</button>
-          </div>
-        </div>
-        <div class="s-aside s-right">
-          <div class="s-asideh">Clue board · 4</div>
-          <div class="s-cluechip">▸ Brass key · warm</div>
-          <div class="s-cluechip">▸ Torn letter</div>
-          <div class="s-cluechip">▸ Alibi gap · 22:10</div>
-          <div class="s-cluechip dim">▸ Monogram “M”</div>
-          <div class="s-accuse"><div class="s-asideh" style="margin-bottom:8px">Cast your accusation</div>
-            <div class="s-vrow">Margot Vane<span class="s-vbtn">Accuse</span></div>
-            <div class="s-vrow">Silas Crane<span class="s-vbtn">Accuse</span></div>
-            <button class="s-btn act sm" style="margin-top:10px">⚖ Lock accusation</button></div>
-        </div>
-      </div>
-    </div></template>
-
-    <template id="tpl-dnd"><div class="scrn scrn-dnd">
-      <div class="s-top"><span>⚔ Lv 3 · The Sunless Warrens</span><span class="serif s-ttl">Combat — round 2</span><span>Image 4/8</span></div>
-      <div class="s-3col">
-        <div class="s-aside">
-          <div class="s-asideh">Party</div>
-          <div class="s-cc turn"><div class="s-ccn serif">Kael <span class="s-ac">AC 16</span></div><div class="s-cco">Fighter · Lv 3 · your turn</div>
-            <div class="s-stat"><span>HP</span><div class="s-bar"><i style="width:72%;background:#a83232"></i></div><span>22/30</span></div></div>
-          <div class="s-cc"><div class="s-ccn serif">Lyra <span class="s-ac">AC 12</span></div><div class="s-cco">Wizard · Lv 3</div>
-            <div class="s-stat"><span>HP</span><div class="s-bar"><i style="width:54%;background:#a83232"></i></div><span>11/20</span></div>
-            <div class="s-stat"><span>MP</span><div class="s-bar"><i style="width:66%;background:#5aa0c4"></i></div><span>2 slots</span></div></div>
-        </div>
-        <div class="s-mid">
-          <div class="s-log">
-            <div class="s-narr serif">A bugbear heaves itself from the rubble, cleaver dragging sparks across the stone. It fixes on Kael.</div>
-            <div class="s-line s-dice">🎲 Greataxe attack 1d20+5 → 18 vs AC 14 · Hit! 11 slashing</div>
-            <div class="s-enemy"><div class="s-enh">☠ Bugbear Reaver <span>AC 14</span></div><div class="s-bar lg"><i style="width:46%;background:#7d1d1d"></i></div><span class="s-ehp">HP 19 / 41</span></div>
-          </div>
-          <div class="s-actcards">
-            <div class="s-actc sel"><span class="s-ai">🗡</span><b>Greatsword</b><i>2d6 slashing</i></div>
-            <div class="s-actc"><span class="s-ai">✦</span><b>Fire Bolt</b><i>1d10, on hit</i></div>
-            <div class="s-actc"><span class="s-ai">🛡</span><b>Dodge</b><i>foes disadv.</i></div>
-            <div class="s-actc"><span class="s-ai">🧪</span><b>Potion 1</b><i>heal 2d4+2</i></div>
-            <div class="s-actc"><span class="s-ai">→</span><b>Flee</b><i>~55%</i></div>
-          </div>
-        </div>
-        <div class="s-aside s-right">
-          <div class="s-asideh">Quest</div>
-          <div class="s-quest serif">Find the Sunless Heart before the warren floods. <span>2 of 3 wardstones lit.</span></div>
-          <div class="s-asideh" style="margin-top:14px">Backpack</div>
-          <div class="s-npc">🗝 Iron warren key</div>
-          <div class="s-npc">📜 Scroll of light <span>· 1</span></div>
-          <div class="s-npc">🪙 Gold <span>· 84</span></div>
-        </div>
-      </div>
-    </div></template>
-
-    <template id="tpl-soup"><div class="scrn scrn-soup">
-      <div class="s-top"><span>Lateral · Soup</span><span class="serif s-ttl">The Albatross Soup</span><span>Ask yes / no</span></div>
-      <div class="s-readwrap">
-        <div class="s-read s-soupread">
-          <div class="s-soup">📌 <b>The case</b> — A man orders albatross soup at a seaside inn, takes one taste, walks home, and ends his own life that night. Why?</div>
-          <div class="s-qa">
-            <div class="s-q">Had he eaten albatross before?</div>
-            <div class="s-a no">No</div>
-            <div class="s-q">Did the taste tell him something?</div>
-            <div class="s-a yes">Yes</div>
-            <div class="s-q">Was someone close to him once lost at sea?</div>
-            <div class="s-a yes">Yes — and that matters</div>
-            <div class="s-q">Is he learning what he was fed back then?</div>
-            <div class="s-a part">Yes and no</div>
-          </div>
-          <div class="s-input s-soupin"><div class="s-tf">Ask a yes / no question…</div><button class="s-btn">Ask</button><button class="s-btn act">Reveal</button></div>
-        </div>
-      </div>
-    </div></template>
-
-    <template id="tpl-td"><div class="scrn scrn-td">
-      <div class="s-top"><span>Truth or Dare</span><span class="serif s-ttl">Spicy · House party</span><span>4 players</span></div>
-      <div class="s-tdwrap">
-        <div class="s-tdcard">
-          <span class="s-tdtag">DARE · for Rin</span>
-          <p class="serif">Call the third contact in your phone and tell them, completely straight-faced, that you've decided to become a professional clown. Stay on for 30 seconds.</p>
-          <span class="s-tdby">drawn live by the AI · scaled to “spicy”, avoids your off-limits list</span>
-        </div>
-        <div class="s-tdtoggle">🤖 AI-generated prompts · on</div>
-        <div class="s-tdbtns"><button class="s-btn big eld">Draw Truth</button><button class="s-btn big act">Draw Dare</button></div>
-      </div>
-    </div></template>
-
-    <template id="tpl-botc"><div class="scrn scrn-botc">
-      <div class="s-top mcc"><span class="serif"><i class="s-dot"></i>Bloodbound · Storyteller</span><span class="s-mccr"><b class="s-pill">☀ Day 2</b><span><em>Vote to execute</em></span></span></div>
-      <div class="s-felt s-night">
-        <div class="s-seatgrid">
-          <div class="s-seat">A · Maya<span>Empath?</span></div>
-          <div class="s-seat dead">B · Theo 💀<span>executed D1</span></div>
-          <div class="s-seat you">C · You<span>Washerwoman</span></div>
-          <div class="s-seat nom">D · Rin<span>nominated</span></div>
-          <div class="s-seat">E · Ada<span>—</span></div>
-          <div class="s-seat ai">F · Bot<span>AI seat</span></div>
-        </div>
-        <div class="s-tally serif">Rin is on the block — <b>3 votes</b> to execute, 2 needed. <span>Hands up around the table…</span></div>
-        <div class="s-botcrow"><span class="s-claim">Claim: Washerwoman ▾</span><div class="s-tf sm">“I confirmed Ada as the Investigator on night one…”</div><button class="s-btn">Say</button></div>
-      </div>
-    </div></template>
-
-  </div>
-
-  <div class="ds-lb" id="ds-lb" hidden><button class="ds-lb-x" id="ds-lb-x" type="button" aria-label="Close">×</button><figure><div class="ds-lb-body" id="ds-lb-body"></div><figcaption id="ds-lb-cap"></figcaption></figure></div>
-
-  <style>
-    #design-system .ds{margin-top:30px}
-    #design-system .ds-top{display:grid;grid-template-columns:.82fr 1fr;gap:24px;align-items:start;margin-bottom:18px}
-    #design-system .ds-side{display:flex;flex-direction:column;gap:18px}
-    #design-system .ds-tokens{display:flex;flex-wrap:wrap;gap:9px}
-    #design-system .ds-tokens .t{display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--mono);color:var(--text-2);border:1px solid var(--line);border-radius:999px;padding:6px 11px 6px 7px}
-    #design-system .ds-tokens .t i{width:14px;height:14px;border-radius:4px;display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-    #design-system .ds-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-    #design-system .ds-stats div{border:1px solid var(--line);border-radius:12px;padding:13px 14px}
-    #design-system .ds-stats b{display:block;font:600 25px/1 var(--display);color:var(--gold)}
-    #design-system .ds-stats span{font:500 10px/1.4 var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
-    #design-system .ds-note{font:400 14px/1.6 var(--sans);color:var(--text-2);margin:0}
-    .ds-frame{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0c0d10}
-    .ds-frame img{display:block;width:100%;height:auto}
-    .ds-frame figcaption{font:500 12px/1.4 var(--mono);color:var(--mute);padding:10px 14px;border-top:1px solid var(--line)}
-    #design-system .ds-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
-    #design-system .ds-found img{max-height:560px;object-fit:cover;object-position:top center}
-    #design-system .ds-deck-wrap{border:1px solid var(--line);border-radius:14px;background:radial-gradient(130% 110% at 50% -10%,#16171f 0,#0b0b0e 72%);padding:22px 18px 40px;overflow:hidden}
-    #design-system .ds-deck-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-    #design-system .ds-deck-head span{font:500 12px/1.4 var(--mono);color:var(--mute);letter-spacing:.04em}
-    #design-system .ds-hint{color:var(--gold-2)!important}
-    #design-system .mcc-deck{position:relative;min-height:280px;display:flex;justify-content:center;align-items:flex-end;touch-action:none}
-    #design-system .mcc-card{position:relative;width:152px;margin:0 -20px;border-radius:14px;background:#070708;border:1px solid rgba(236,233,226,.22);box-shadow:0 18px 40px -22px rgba(0,0,0,.9);padding:8px 8px 11px;cursor:grab;transform:rotate(var(--rot)) translateY(var(--ty));transition:transform .42s cubic-bezier(.16,1,.3,1),box-shadow .42s,border-color .42s;will-change:transform;user-select:none}
-    #design-system .mcc-card:hover{transform:rotate(0) translateY(-32px) scale(1.07);z-index:20;border-color:rgba(236,233,226,.55);box-shadow:0 32px 64px -20px rgba(125,29,29,.6)}
-    #design-system .mcc-card.dragging{transition:none;cursor:grabbing;z-index:40;border-color:rgba(236,233,226,.75);box-shadow:0 40px 70px -18px rgba(0,0,0,.95)}
-    #design-system .mcc-art{border:1px solid rgba(236,233,226,.1);border-radius:8px;background:#070708;aspect-ratio:1.18/1;overflow:hidden}
-    #design-system .mcc-art svg{width:100%;height:100%;display:block}
-    #design-system .mcc-name{margin:10px 0 0;text-align:center;font-family:Georgia,'Noto Serif SC',serif;font-size:12px;letter-spacing:.2em;color:#ece9e2;padding-left:.2em}
-    #design-system .mcc-rule{height:1px;background:rgba(236,233,226,.14);margin:7px 10px 0}
-    #design-system .mcc-desc{margin-top:8px;text-align:center;font-family:Georgia,'Noto Serif SC',serif;font-size:10px;line-height:1.45;color:rgba(236,233,226,.45);transition:color .42s}
-    #design-system .mcc-card:hover .mcc-desc{color:rgba(236,233,226,.86)}
-    .is-zoom{position:relative;cursor:zoom-in;outline:none;transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .35s,box-shadow .35s}
-    .is-zoom:hover,.is-zoom:focus-visible{transform:translateY(-5px);border-color:var(--line-3);box-shadow:0 26px 54px -28px rgba(0,0,0,.92)}
-    .ds-exp{position:absolute;top:10px;right:10px;z-index:2;width:30px;height:30px;border-radius:9px;background:rgba(8,8,10,.62);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.85);transition:opacity .3s,transform .3s;pointer-events:none;backdrop-filter:blur(3px)}
-    .is-zoom:hover .ds-exp,.is-zoom:focus-visible .ds-exp{opacity:1;transform:scale(1)}
-    .ds-exp i{width:13px;height:13px;border:1.6px solid var(--text-2);border-radius:3px;display:block}
-    .ds-exp::after{content:"";position:absolute;width:9px;height:1.6px;background:var(--gold);transform:rotate(45deg);right:7px;bottom:8px}
-    .ds-lb{position:fixed;inset:0;z-index:1000;background:rgba(6,6,8,.88);display:flex;align-items:center;justify-content:center;padding:4vmin;cursor:zoom-out;opacity:0;transition:opacity .25s}
-    .ds-lb.on{opacity:1}
-    .ds-lb[hidden]{display:none}
-    .ds-lb figure{margin:0;cursor:default;display:flex;flex-direction:column;align-items:center}
-    .ds-lb-body{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#0c0d10;box-shadow:0 40px 90px -30px rgba(0,0,0,.95)}
-    .ds-lb-body .scrn{transform-origin:top left}
-    .ds-lb-im{display:block;max-width:94vw;max-height:82vh;object-fit:contain}
-    .ds-lb figcaption{font:500 12px/1.5 var(--mono);color:var(--text-2);text-align:center;margin-top:14px;letter-spacing:.04em}
-    .ds-lb-x{position:fixed;top:18px;right:22px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(20,20,26,.72);color:var(--text);font-size:22px;line-height:38px;text-align:center;cursor:pointer;transition:background .2s,border-color .2s}
-    .ds-lb-x:hover{background:rgba(40,40,50,.9);border-color:var(--line-3)}
-    #design-system .ds-realnote{font:400 13px/1.6 var(--sans);color:var(--mute);margin:0 0 16px;padding:11px 15px;border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:0 10px 10px 0;background:rgba(212,184,106,.04)}
-    .scrn-cell{cursor:zoom-in}
-    .scrn-cell .scrn-vp{position:relative;width:100%;overflow:hidden;background:#0c0d10}
-    .scrn-vp .scrn,.ds-lb-body .scrn{transform-origin:top left}
-    .scrn{width:1180px;height:720px;background:#0c0d10;color:#d8c7a8;font:400 15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;position:relative;overflow:hidden}
-    .scrn .serif{font-family:Georgia,'Noto Serif SC',serif}
-    .scrn .s-top{display:flex;align-items:center;justify-content:space-between;padding:13px 24px;border-bottom:1px solid rgba(47,93,84,.18);font-size:13px;color:rgba(216,199,168,.5)}
-    .scrn .s-ttl{color:#d8c7a8;font-size:17px;letter-spacing:.02em}
-    .scrn .s-3col{display:grid;grid-template-columns:260px 1fr 300px;height:672px}
-    .scrn .s-aside{border-right:1px solid rgba(47,93,84,.15);padding:16px;display:flex;flex-direction:column;gap:13px;overflow:hidden}
-    .scrn .s-right{border-right:none;border-left:1px solid rgba(47,93,84,.15)}
-    .scrn .s-asideh{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:rgba(216,199,168,.42)}
-    .scrn .s-cc{border:1px solid rgba(47,93,84,.4);border-radius:10px;padding:12px;background:#1a1c22}
-    .scrn .s-ccn{font-size:15px;color:#f2ead9}
-    .scrn .s-cco{font-size:12px;color:rgba(216,199,168,.45);margin-bottom:8px}
-    .scrn .s-stat{display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(216,199,168,.6);margin-top:5px}
-    .scrn .s-stat span:first-child{width:28px}
-    .scrn .s-bar{flex:1;height:6px;border-radius:3px;background:#2c313c;overflow:hidden}
-    .scrn .s-bar i{display:block;height:100%}
-    .scrn .s-mid{display:flex;flex-direction:column;min-height:0}
-    .scrn .s-log{flex:1;overflow:hidden;padding:22px 26px;display:flex;flex-direction:column;gap:14px}
-    .scrn .s-narr{max-width:560px;margin:0 auto;text-align:center;font-size:15px;line-height:1.7;color:#d8c7a8;border:1px solid rgba(125,29,29,.4);background:rgba(125,29,29,.12);border-radius:10px;padding:14px 20px}
-    .scrn .s-line{max-width:560px;margin:0 auto;text-align:center;font-size:13px;border-radius:6px;padding:6px 14px}
-    .scrn .s-dice{color:#3f7d70;background:rgba(47,93,84,.15);border:1px solid rgba(47,93,84,.3)}
-    .scrn .s-san{color:#cf6a6a;background:rgba(125,29,29,.12);border:1px solid rgba(125,29,29,.3)}
-    .scrn .s-ok{color:#7fd0a0;background:rgba(76,163,106,.1);border:1px solid rgba(76,163,106,.3)}
-    .scrn .s-priv{max-width:560px;margin:0 auto;font-size:13px;font-style:italic;color:rgba(216,199,168,.85);border:1px solid rgba(125,29,29,.3);background:rgba(125,29,29,.08);border-radius:10px;padding:9px 16px;text-align:center}
-    .scrn .s-priv-t{font-style:normal;font-size:10px;color:#a83232;margin-right:5px}
-    .scrn .s-input{display:flex;align-items:center;gap:8px;padding:14px 18px;border-top:1px solid rgba(47,93,84,.2)}
-    .scrn .s-seat{font-size:11px;padding:6px 9px;border-radius:5px;background:rgba(47,93,84,.3);color:#d8c7a8;white-space:nowrap}
-    .scrn .s-sel{font-size:12px;padding:8px 10px;border-radius:6px;background:#1a1c22;border:1px solid rgba(47,93,84,.3);color:#d8c7a8}
-    .scrn .s-tf{flex:1;font-size:13px;padding:10px 14px;border-radius:6px;background:#1a1c22;border:1px solid rgba(47,93,84,.3);color:rgba(216,199,168,.45)}
-    .scrn .s-btn{font-size:13px;padding:10px 16px;border-radius:6px;background:#1a1c22;border:1px solid rgba(47,93,84,.4);color:#d8c7a8;white-space:nowrap}
-    .scrn .s-btn.act{background:rgba(125,29,29,.82);border-color:#7d1d1d;color:#f2ead9}
-    .scrn .s-btn.sm{font-size:11px;padding:7px 10px;width:100%;margin-top:8px}
-    .scrn .s-imgcard{border:1px solid rgba(47,93,84,.4);border-radius:8px;padding:10px;background:#1a1c22}
-    .scrn .s-imgp{font-size:11px;line-height:1.5;color:rgba(216,199,168,.5)}
-    .scrn .s-thumb{margin-top:12px;height:118px;border-radius:8px;border:1px solid rgba(47,93,84,.3);background:linear-gradient(135deg,#1b2a26,#0b0b0e 70%)}
-    .scrn .s-npc{font-size:13px;color:rgba(216,199,168,.8);padding:4px 0}
-    .scrn .s-npc span{font-size:11px;color:rgba(216,199,168,.4)}
-    .scrn-home .s-page{height:720px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;background:radial-gradient(120% 90% at 50% -10%,#16171f 0,#0a0a0c 70%)}
-    .scrn .s-hero{text-align:center;margin-bottom:32px}
-    .scrn .s-logo{font-size:46px;letter-spacing:.22em;color:#f2ead9}
-    .scrn .s-tag{max-width:560px;margin:14px auto 0;font-size:15px;line-height:1.6;color:rgba(216,199,168,.55)}
-    .scrn .s-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:980px}
-    .scrn .s-mode{border:1px solid rgba(47,93,84,.32);border-radius:12px;padding:16px;background:#14161c;display:flex;flex-direction:column;gap:6px}
-    .scrn .s-mode.hot{border-color:rgba(125,29,29,.55);background:#1a1216}
-    .scrn .s-mi{font-size:22px}
-    .scrn .s-mode b{font-size:15px;color:#f2ead9}
-    .scrn .s-mode i{font-size:11px;font-style:normal;line-height:1.45;color:rgba(216,199,168,.5);min-height:32px}
-    .scrn .s-mode u{font-size:10px;text-decoration:none;letter-spacing:.06em;color:rgba(216,199,168,.38);text-transform:uppercase}
-    .scrn-story .s-readwrap{height:672px;overflow:hidden;padding:30px}
-    .scrn .s-read{max-width:620px;margin:0 auto}
-    .scrn .s-player{display:flex;align-items:center;gap:14px;padding:13px 16px;border:1px solid rgba(47,93,84,.3);border-radius:12px;background:#1a1c22}
-    .scrn .s-play{width:42px;height:42px;border-radius:50%;border:1px solid rgba(47,93,84,.5);background:#0c0d10;color:#d8c7a8;font-size:12px;letter-spacing:1px}
-    .scrn .s-pp{flex:1}
-    .scrn .s-ppline{position:relative;height:5px;border-radius:3px;background:#2c313c}
-    .scrn .s-ppline i{display:block;height:100%;border-radius:3px;background:#a83232}
-    .scrn .s-ppline b{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;background:#f2ead9;transform:translate(-50%,-50%)}
-    .scrn .s-pt{display:flex;justify-content:space-between;font-size:11px;color:rgba(216,199,168,.45);margin-top:6px}
-    .scrn .s-prov{font-size:11px;color:rgba(216,199,168,.5);border:1px solid rgba(47,93,84,.3);border-radius:5px;padding:6px 8px}
-    .scrn .s-voices{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
-    .scrn .vc{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid rgba(47,93,84,.3);background:#1a1c22;color:rgba(216,199,168,.6)}
-    .scrn .vc.on{background:rgba(125,29,29,.3);border-color:#7d1d1d;color:#f2ead9}
-    .scrn .s-spd{font-size:12px;padding:6px 10px;border-radius:6px;border:1px solid rgba(47,93,84,.3);color:rgba(216,199,168,.6)}
-    .scrn .s-soundtrack{display:flex;align-items:center;gap:12px;justify-content:center;font-size:12px;color:rgba(216,199,168,.5);margin-bottom:26px}
-    .scrn .s-vol{width:120px;height:5px;border-radius:3px;background:#2c313c;overflow:hidden}
-    .scrn .s-vol i{display:block;height:100%;background:#3f7d70}
-    .scrn .s-rtitle{font-size:30px;text-align:center;color:#f2ead9;margin:0 0 22px}
-    .scrn .s-para{font-size:18px;line-height:1.85;color:rgba(216,199,168,.5);margin:0 0 18px}
-    .scrn .s-para.on{color:#f2ead9}
-    .scrn .s-para.dim{color:rgba(216,199,168,.3)}
-    .scrn-mcc{display:flex;flex-direction:column}
-    .scrn .s-top.mcc{padding:15px 24px}
-    .scrn .s-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ca36a;margin-right:8px;vertical-align:middle}
-    .scrn .s-mccr{display:flex;align-items:center;gap:12px;color:rgba(216,199,168,.55)}
-    .scrn .s-pill{font-size:12px;font-weight:400;padding:5px 10px;border-radius:5px;background:rgba(47,93,84,.3);color:#d8c7a8}
-    .scrn .s-mccr em{font-style:normal;color:#d9a441}
-    .scrn .s-felt{flex:1;background:radial-gradient(80% 70% at 50% 28%,#13211d 0,#0a0a0c 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;gap:22px}
-    .scrn .s-seats{display:flex;gap:18px}
-    .scrn .s-pc{font-size:14px;color:#d8c7a8;border:1px solid rgba(47,93,84,.4);border-radius:10px;padding:10px 18px;background:rgba(26,28,34,.7);text-align:center}
-    .scrn .s-pc span{display:block;font-size:10px;color:rgba(216,199,168,.4);margin-top:3px}
-    .scrn .s-pc.you{border-color:#7d1d1d;background:rgba(125,29,29,.18)}
-    .scrn .s-pc.dead{opacity:.42}
-    .scrn .s-react{font-size:14px;color:#d8c7a8;border:1px solid rgba(125,29,29,.5);background:rgba(125,29,29,.16);border-radius:999px;padding:9px 22px}
-    .scrn .s-react b{color:#d9a441}
-    .scrn .s-recent{text-align:center}
-    .scrn .s-recl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(216,199,168,.4)}
-    .scrn .s-recrow{display:flex;gap:12px;margin-top:8px}
-    .scrn .s-mini{width:60px;text-align:center}
-    .scrn .s-mini svg{width:100%;height:auto;border:1px solid rgba(236,233,226,.12);border-radius:6px;background:#070708}
-    .scrn .s-mini u{display:block;font-size:9px;text-decoration:none;color:rgba(216,199,168,.4);margin-top:3px}
-    .scrn .s-hand{display:flex;justify-content:center;align-items:flex-end;height:148px;padding-bottom:4px}
-    .scrn .s-hc{width:94px;margin:0 -8px;border-radius:10px;background:#070708;border:1px solid rgba(236,233,226,.22);padding:6px 6px 8px;box-shadow:0 14px 30px -16px rgba(0,0,0,.9);transform:rotate(var(--r)) translateY(var(--y))}
-    .scrn .s-hc svg{width:100%;height:auto;border:1px solid rgba(236,233,226,.1);border-radius:6px;background:#070708;display:block}
-    .scrn .s-hc b{display:block;text-align:center;font-size:9px;letter-spacing:.16em;color:#ece9e2;margin-top:6px;font-family:Georgia,serif}
-    .scrn .s-handhint{text-align:center;font-size:12px;color:rgba(216,199,168,.4);padding:6px 0 16px}
-    /* murder mystery */
-    .scrn .s-acts{display:flex;gap:6px;padding:10px 24px;border-bottom:1px solid rgba(47,93,84,.15);overflow:hidden}
-    .scrn .s-acts i{flex:1;font-style:normal;font-size:10px;letter-spacing:.04em;text-align:center;padding:6px 4px;border-radius:5px;background:#14161c;color:rgba(216,199,168,.32);white-space:nowrap}
-    .scrn .s-acts i.on{color:rgba(216,199,168,.7);background:rgba(47,93,84,.22)}
-    .scrn .s-acts i.cur{color:#f2ead9;background:rgba(125,29,29,.4);border:1px solid #7d1d1d}
-    .scrn .s-sus{border:1px solid rgba(47,93,84,.35);border-radius:9px;padding:9px 11px;background:#1a1c22}
-    .scrn .s-sus b{display:block;font-size:14px;color:#f2ead9}
-    .scrn .s-sus span{font-size:11px;color:rgba(216,199,168,.45)}
-    .scrn .s-sus.you{border-color:#7d1d1d;background:rgba(125,29,29,.14)}
-    .scrn .s-evd{max-width:560px;margin:0 auto;font-size:13px;color:#e7d9b8;border:1px solid rgba(217,164,65,.4);background:rgba(217,164,65,.08);border-radius:10px;padding:11px 16px;text-align:center}
-    .scrn .s-evd b{color:#d9a441}
-    .scrn .s-cluechip{font-size:12px;color:rgba(216,199,168,.75);padding:6px 0}
-    .scrn .s-cluechip.dim{color:rgba(216,199,168,.35)}
-    .scrn .s-accuse{margin-top:12px;border:1px solid rgba(125,29,29,.4);border-radius:10px;padding:12px;background:rgba(125,29,29,.08)}
-    .scrn .s-vrow{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#d8c7a8;padding:6px 0}
-    .scrn .s-vbtn{font-size:11px;padding:4px 10px;border-radius:5px;border:1px solid rgba(47,93,84,.4);color:rgba(216,199,168,.7)}
-    /* d&d */
-    .scrn .s-cc.turn{border-color:#7d1d1d;background:rgba(125,29,29,.12)}
-    .scrn .s-ac{font-size:10px;font-weight:400;letter-spacing:.05em;color:#5aa0c4;border:1px solid rgba(90,160,196,.4);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:middle}
-    .scrn .s-enemy{max-width:480px;margin:4px auto 0;border:1px solid rgba(125,29,29,.45);border-radius:10px;padding:12px 16px;background:rgba(125,29,29,.1);text-align:center}
-    .scrn .s-enh{font-size:14px;color:#f2ead9;margin-bottom:8px}
-    .scrn .s-enh span{font-size:11px;color:#5aa0c4;border:1px solid rgba(90,160,196,.4);border-radius:4px;padding:1px 6px;margin-left:6px}
-    .scrn .s-bar.lg{height:9px;max-width:300px;margin:0 auto}
-    .scrn .s-ehp{display:block;font-size:11px;color:rgba(216,199,168,.55);margin-top:6px}
-    .scrn .s-actcards{display:flex;gap:8px;padding:14px 18px;border-top:1px solid rgba(47,93,84,.2);justify-content:center}
-    .scrn .s-actc{width:96px;border:1px solid rgba(47,93,84,.3);border-radius:11px;background:rgba(26,28,34,.6);padding:11px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-    .scrn .s-actc.sel{border-color:#7d1d1d;background:rgba(125,29,29,.2)}
-    .scrn .s-ai{font-size:19px}
-    .scrn .s-actc b{font-size:12px;color:#f2ead9}
-    .scrn .s-actc i{font-style:normal;font-size:10px;color:rgba(216,199,168,.5)}
-    .scrn .s-quest{font-size:13px;line-height:1.6;color:rgba(216,199,168,.8);border:1px solid rgba(47,93,84,.3);border-radius:9px;padding:11px;background:#1a1c22}
-    .scrn .s-quest span{display:block;margin-top:6px;font-size:11px;color:#d9a441}
-    /* lateral soup */
-    .scrn .s-soupread{max-width:660px}
-    .scrn .s-soup{font-size:15px;line-height:1.7;color:#e7d9b8;border:1px solid rgba(47,93,84,.45);background:rgba(47,93,84,.12);border-radius:12px;padding:16px 20px;margin-bottom:20px}
-    .scrn .s-soup b{color:#3f7d70}
-    .scrn .s-qa{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
-    .scrn .s-q{align-self:flex-end;max-width:72%;font-size:14px;color:#d8c7a8;background:#1a1c22;border:1px solid rgba(47,93,84,.3);border-radius:12px 12px 3px 12px;padding:9px 14px}
-    .scrn .s-a{align-self:flex-start;font-size:13px;border-radius:12px 12px 12px 3px;padding:8px 14px}
-    .scrn .s-a.no{color:#cf6a6a;background:rgba(125,29,29,.12);border:1px solid rgba(125,29,29,.3)}
-    .scrn .s-a.yes{color:#7fd0a0;background:rgba(76,163,106,.1);border:1px solid rgba(76,163,106,.3)}
-    .scrn .s-a.part{color:#d9a441;background:rgba(217,164,65,.1);border:1px solid rgba(217,164,65,.3)}
-    .scrn .s-soupin{border-top:none;padding:14px 0 0}
-    /* truth or dare */
-    .scrn .s-tdwrap{height:672px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;gap:22px;background:radial-gradient(120% 90% at 50% 0,#1a1216 0,#0a0a0c 72%)}
-    .scrn .s-tdcard{max-width:560px;border:1px solid rgba(125,29,29,.5);border-radius:16px;background:#16121a;padding:28px 30px;text-align:center;box-shadow:0 30px 60px -30px rgba(125,29,29,.5)}
-    .scrn .s-tdtag{font-size:11px;letter-spacing:.18em;color:#a83232}
-    .scrn .s-tdcard p{font-size:19px;line-height:1.6;color:#f2ead9;margin:14px 0}
-    .scrn .s-tdby{font-size:11px;color:rgba(216,199,168,.4)}
-    .scrn .s-tdtoggle{font-size:12px;color:rgba(216,199,168,.55);border:1px solid rgba(47,93,84,.3);border-radius:999px;padding:7px 16px;background:#14161c}
-    .scrn .s-tdbtns{display:flex;gap:14px}
-    .scrn .s-btn.big{font-size:15px;padding:14px 30px;border-radius:10px}
-    .scrn .s-btn.eld{background:rgba(47,93,84,.6);border-color:#2f5d54;color:#f2ead9}
-    /* clocktower */
-    .scrn .s-felt.s-night{background:radial-gradient(80% 70% at 50% 30%,#0c0f1a 0,#06060c 78%)}
-    .scrn .s-seatgrid{display:grid;grid-template-columns:repeat(3,150px);gap:14px}
-    .scrn .s-seat{border:1px solid rgba(47,93,84,.4);border-radius:11px;padding:12px 14px;background:rgba(20,22,30,.7);font-size:14px;color:#d8c7a8;text-align:center}
-    .scrn .s-seat span{display:block;font-size:10px;color:rgba(216,199,168,.42);margin-top:4px}
-    .scrn .s-seat.you{border-color:#7d1d1d;background:rgba(125,29,29,.16)}
-    .scrn .s-seat.dead{opacity:.4;text-decoration:line-through}
-    .scrn .s-seat.nom{border-color:#d9a441;background:rgba(217,164,65,.12)}
-    .scrn .s-seat.ai{border-style:dashed;color:rgba(216,199,168,.6)}
-    .scrn .s-tally{font-size:15px;color:#e7d9b8;border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.1);border-radius:999px;padding:10px 24px;text-align:center}
-    .scrn .s-tally b{color:#d9a441}
-    .scrn .s-tally span{color:rgba(216,199,168,.5);font-size:12px}
-    .scrn .s-botcrow{display:flex;align-items:center;gap:10px;width:760px;max-width:90%}
-    .scrn .s-claim{font-size:12px;color:rgba(216,199,168,.7);border:1px solid rgba(47,93,84,.4);border-radius:7px;padding:9px 12px;white-space:nowrap;background:#14161c}
-    .scrn .s-tf.sm{padding:9px 14px}
-    /* === MODES section === */
-    #modes .modes{display:flex;flex-direction:column;gap:30px;margin-top:34px}
-    #modes .mode-row{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;align-items:center}
-    #modes .mode-row.flip .mode-shot{order:2}
-    #modes .mode-shot{margin:0}
-    #modes .mode-num{font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--gold-2);margin-bottom:10px}
-    #modes .mode-name{font:600 27px/1.1 var(--display);color:var(--text);margin:0 0 8px}
-    #modes .mode-name small{display:block;font:500 12px/1.4 var(--mono);letter-spacing:.06em;color:var(--mute);margin-top:7px;text-transform:uppercase}
-    #modes .mode-what{font:400 15px/1.65 var(--sans);color:var(--text-2);margin:0 0 16px}
-    #modes .mode-tri{display:flex;flex-direction:column;gap:11px}
-    #modes .mode-tri div{padding-left:13px;border-left:2px solid var(--line-3)}
-    #modes .mode-tri.s b{display:block;font:500 10px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
-    #modes .mode-tri div b{display:block;font:500 10px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
-    #modes .mode-tri div span{font:400 13.5px/1.55 var(--sans);color:var(--text-2)}
-    #modes .mode-tri div.skill b{color:var(--sky,#5aa0c4)}
-    @media(max-width:760px){
-      #modes .mode-row,#modes .mode-row.flip{grid-template-columns:1fr;gap:18px}
-      #modes .mode-row.flip .mode-shot{order:0}
-    }
-    @media(max-width:760px){
-      #design-system .ds-top{grid-template-columns:1fr}
-      #design-system .ds-grid{grid-template-columns:1fr}
-      #design-system .mcc-card{width:116px;margin:0 -28px}
-      #design-system .mcc-deck{min-height:240px}
-    }
-  </style>
-  <script>
-  (function(){
-    var deck=document.getElementById('mcc-deck'); if(!deck) return;
-    var ICON={
-      curse:'<g><g fill="none" stroke="#ece9e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 19 L14 7 L25 16"/><path d="M46 19 L50 7 L39 16"/><path d="M14 21 q18 -9 36 0 q3 15 -18 21 q-21 -6 -18 -21 Z"/><path d="M7 27 H19 M45 27 H57" stroke-width="1.1" stroke-opacity=".65"/></g><g fill="#ece9e2"><path d="M24 24 l4 2 l-4 2 Z"/><path d="M40 24 l-4 2 l4 2 Z"/></g></g>',
-      ward:'<g fill="none" stroke="#ece9e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8 v3"/><path d="M22 41 q-2 -23 10 -28 q12 5 10 28 Z"/><path d="M17 41 H47"/><path d="M28 45 a4.5 4.5 0 0 0 8 0"/><path d="M12 20 l-4 -2 M52 20 l4 -2 M14 30 l-5 0 M50 30 l5 0" stroke-width="1.2" stroke-opacity=".6"/></g>',
-      hiss:'<g fill="none" stroke="#ece9e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 24 q12 -9 24 0"/><path d="M25 25 l2 7 l3 -6 l3 6 l3 -6 l3 6 l2 -7" stroke-width="1.6"/><path d="M48 16 l7 -3 l-5 7 l7 0 l-6 6" stroke-width="1.6" stroke-opacity=".85"/></g>',
-      mirror:'<g><g fill="#ece9e2"><circle cx="28" cy="20" r="4.5"/><circle cx="22.5" cy="14.5" r="1.89"/><circle cx="28" cy="13.5" r="1.89"/><circle cx="33.5" cy="14.5" r="1.89"/></g><g fill="#ece9e2" fill-opacity=".45"><circle cx="28" cy="41" r="4.5"/><circle cx="22.5" cy="35.5" r="1.89"/><circle cx="28" cy="34.5" r="1.89"/><circle cx="33.5" cy="35.5" r="1.89"/></g><line x1="12" y1="30" x2="52" y2="30" stroke="#ece9e2" stroke-width="1.4" stroke-dasharray="3 3"/></g>',
-      swap:'<g><g fill="#ece9e2"><circle cx="22" cy="34" r="5"/><circle cx="16" cy="28" r="2.1"/><circle cx="22" cy="27" r="2.1"/><circle cx="28" cy="28" r="2.1"/><circle cx="42" cy="34" r="5"/><circle cx="36" cy="28" r="2.1"/><circle cx="42" cy="27" r="2.1"/><circle cx="48" cy="28" r="2.1"/></g><g fill="none" stroke="#ece9e2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 15 q8 -5 15 0"/><path d="M39 15 l-1 -4 M39 15 l-4 0"/><path d="M40 21 q-8 5 -15 0"/><path d="M25 21 l1 4 M25 21 l4 0"/></g></g>',
-      peek:'<g fill="none" stroke="#ece9e2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17 q9 -8 18 0 q-9 8 -18 0 Z"/><circle cx="23" cy="17" r="2" fill="#ece9e2" stroke="none"/><rect x="27" y="28" width="10" height="16" rx="1.5"/><path d="M32 28 q4 -6 0 -11 q-4 5 0 11 Z" fill="#ece9e2" stroke="none"/></g>'
-    };
-    function svg(k){ return '<svg viewBox="0 0 64 60" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="28" r="24" fill="none" stroke="#ece9e2" stroke-opacity=".07"/><circle cx="32" cy="28" r="27" fill="none" stroke="#ece9e2" stroke-opacity=".04"/><g stroke="#ece9e2" stroke-opacity=".25" stroke-width="1"><path d="M6 6 h5 M6 6 v5 M58 6 h-5 M58 6 v5 M6 54 h5 M6 54 v-5 M58 54 h-5 M58 54 v-5"/></g>'+ICON[k]+'</svg>'; }
-    window.MCCsvg=svg;
-    var CARDS=[['curse','CURSE CAT','Draw it and you are out — unless warded'],['ward','WARD BELL','Cancel a Curse Cat; hide it back'],['hiss','HISS','Cancel a just-played card (reaction)'],['mirror','MIRROR PAW','When targeted, redirect it elsewhere'],['swap','PAW SWAP','Swap one random card with a player'],['peek','CANDLE PEEK','Look at the top three cards']];
-    var n=CARDS.length;
-    CARDS.forEach(function(c,i){
-      var el=document.createElement('div'); el.className='mcc-card';
-      el.style.setProperty('--rot',((i-(n-1)/2)*5)+'deg');
-      el.style.setProperty('--ty',(Math.abs(i-(n-1)/2)*9)+'px');
-      el.innerHTML='<div class="mcc-art">'+svg(c[0])+'</div><div class="mcc-name">'+c[1]+'</div><div class="mcc-rule"></div><div class="mcc-desc">'+c[2]+'</div>';
-      var sx=0,sy=0,drag=false;
-      el.addEventListener('pointerdown',function(e){ drag=true; sx=e.clientX; sy=e.clientY; try{el.setPointerCapture(e.pointerId);}catch(_){ } el.classList.add('dragging'); });
-      el.addEventListener('pointermove',function(e){ if(!drag) return; el.style.transform='translate('+(e.clientX-sx)+'px,'+(e.clientY-sy)+'px) rotate(0deg) scale(1.06)'; });
-      function end(){ if(!drag) return; drag=false; el.classList.remove('dragging'); el.style.transform=''; }
-      el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
-      deck.appendChild(el);
-    });
-  })();
-  (function(){ function init(){
-    var svg=window.MCCsvg||function(){return '';};
-    function mccArt(node){
-      var hand=[['curse','CURSE'],['ward','WARD'],['mirror','MIRROR'],['swap','SWAP'],['peek','PEEK']];
-      var n=hand.length,h='';
-      hand.forEach(function(c,i){ h+='<div class="s-hc" style="--r:'+((i-(n-1)/2)*6)+'deg;--y:'+(Math.abs(i-(n-1)/2)*11)+'px">'+svg(c[0])+'<b>'+c[1]+'</b></div>'; });
-      node.innerHTML=node.innerHTML.replace('__HAND__',h).replace('__ART0__',svg('hiss')).replace('__ART1__',svg('curse')).replace('__ART2__',svg('ward'));
-    }
-    function make(tpl){ var t=document.getElementById('tpl-'+tpl); if(!t) return null; var node=t.content.firstElementChild.cloneNode(true); if(tpl==='mcc') mccArt(node); return node; }
-
-    // mount scaled mockups into the gallery cells
-    document.querySelectorAll('.scrn-cell').forEach(function(cell){
-      var vp=cell.querySelector('.scrn-vp'); var node=make(cell.dataset.tpl); if(!node) return; vp.appendChild(node);
-      function fit(){ var s=vp.clientWidth/1180; node.style.transform='scale('+s+')'; vp.style.height=(720*s)+'px'; }
-      fit(); if(window.ResizeObserver){ new ResizeObserver(fit).observe(vp); } window.addEventListener('resize',fit);
-    });
-
-    // lightbox — enlarges live mockups (scrn-cell) or the foundations image
-    var lb=document.getElementById('ds-lb'); if(!lb) return;
-    var body=document.getElementById('ds-lb-body'), cap=document.getElementById('ds-lb-cap'), cur=null;
-    function fitLb(){ if(!cur) return; var s=Math.min((window.innerWidth*0.94)/1180,(window.innerHeight*0.82)/720); cur.style.transform='scale('+s+')'; body.style.width=(1180*s)+'px'; body.style.height=(720*s)+'px'; }
-    function open(f){
-      body.innerHTML=''; body.style.width=''; body.style.height='';
-      if(f.classList.contains('scrn-cell')){ cur=make(f.dataset.tpl); if(cur) body.appendChild(cur); }
-      else { var img=f.querySelector('img'); if(img){ var im=document.createElement('img'); im.src=img.src; im.alt=img.alt||''; im.className='ds-lb-im'; body.appendChild(im); } cur=null; }
-      cap.textContent=f.dataset.cap||(f.querySelector('figcaption')?f.querySelector('figcaption').textContent:'');
-      lb.hidden=false; requestAnimationFrame(function(){ lb.classList.add('on'); fitLb(); });
-    }
-    function close(){ lb.classList.remove('on'); setTimeout(function(){ lb.hidden=true; body.innerHTML=''; cur=null; },240); }
-    document.querySelectorAll('.is-zoom').forEach(function(f){
-      f.addEventListener('click',function(){ open(f); });
-      f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(f); } });
-    });
-    lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
-    document.getElementById('ds-lb-x').addEventListener('click',function(e){ e.stopPropagation(); close(); });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!lb.hidden) close(); });
-    window.addEventListener('resize',fitLb);
-  } if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init(); })();
-  </script>
-</section>
-
-<section class="proj-section" id="modes">
-  <span class="eyebrow">THE MODES · ONE ENGINE, EIGHT GAMES</span>
-  <h2 class="h-display">Eight different tabletop nights — <em>one AI engine</em> underneath.</h2>
-  <p class="lede">Every mode below is live at mystnight.com and rebuilt here <strong>1:1 from the app's own components</strong>. They share one core — locked AI generation, real-time multiplayer, neural voice and a single design system — but each is a genuinely different game, with its own rules, its own screen, and its own reason to exist. Click any screen to open it full-size.</p>
-
-  <div class="modes">
-    <div class="mode-row">
-      <figure class="ds-frame scrn-cell is-zoom mode-shot" tabindex="0" data-tpl="story" data-cap="Storyteller — AI-written short story, narrated with Azure voice + karaoke highlight"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div></figure>
-      <div class="mode-copy">
-        <div class="mode-num">01 · STORYTELLER</div>
-        <h3 class="mode-name">An AI that writes <em>and</em> performs an original story<small>1–6 listeners · narrated · synced</small></h3>
-        <p class="mode-what">The AI plans a story, drafts several versions, scores its own work and keeps the best — then reads it aloud in a chosen neural voice with the current line highlighted karaoke-style and adaptive music under each paragraph, synced for two listeners.</p>
-        <div class="mode-tri">
-          <div><b>Why it's strong</b><span>It doesn't just dump text — a plan → draft → self-score → keep-best loop rewrites until the story actually lands, then voice and music turn reading into a shared, cinematic moment.</span></div>
-          <div><b>Ahead of the curve</b><span>Most "AI story" toys stop at a wall of text. This closes the loop with self-evaluation and synchronized multi-listener audio — generative content treated as a directed performance.</span></div>
-          <div class="skill"><b>Skill it proves</b><span>LLM pipeline design (planning, self-critique, best-of-N) · TTS/audio engineering · real-time sync.</span></div>
-        </div>
+        <nav class="stepper__nav" aria-label="Timeline"><span class="stepper__fill"></span>
+          <button><i>01</i>June · launch</button><button><i>02</i>October · social</button><button><i>03</i>November · content</button><button><i>04</i>Now · habit</button>
+        </nav>
       </div>
     </div>
+  </section>
 
-    <div class="mode-row flip">
-      <figure class="ds-frame scrn-cell is-zoom mode-shot" tabindex="0" data-tpl="coc" data-cap="Cthulhu — AI Keeper running SAN, dice, clues and an evolving world clock"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div></figure>
-      <div class="mode-copy">
-        <div class="mode-num">02 · CTHULHU INVESTIGATION</div>
-        <h3 class="mode-name">A cosmic-horror RPG with a real ruleset<small>1–6 investigators · SAN · dice · clues</small></h3>
-        <p class="mode-what">An AI Keeper runs skill checks, sanity, multi-clue deduction and a ticking world clock; investigators act in turns and the world reacts to what they actually do — with scene art generated on the fly.</p>
-        <div class="mode-tri">
-          <div><b>Why it's strong</b><span>A real system, not freeform chat: dice, suspicion and clue-gating are adjudicated server-side, so the AI narrates but can't cheat or spoon-feed the answer.</span></div>
-          <div><b>Ahead of the curve</b><span>It fuses a deterministic tabletop ruleset with an LLM narrator — exactly the hard, current frontier of "LLM as a fair game master."</span></div>
-          <div class="skill"><b>Skill it proves</b><span>Hybrid deterministic-engine + LLM design · structured output · generative image pipeline.</span></div>
-        </div>
+  <!-- ============ 02 NINE GAMES ============ -->
+  <section class="c-sec" data-stop data-chapter="Nine games">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>02</b> — Nine games · one engine</span>
+        <h2 class="sec-title split">Two people can fill <em>a whole table.</em></h2>
       </div>
+      <p class="sec-lede reveal">The AI plays every empty seat, so a game built for six starts with two. Every game shares one core — locked generation, real-time multiplayer, voice, a single design system — but each has its own rules and its own reason to exist. Tap ▶ to hear the product's own narrator.</p>
     </div>
-
-    <div class="mode-row">
-      <figure class="ds-frame scrn-cell is-zoom mode-shot" tabindex="0" data-tpl="jbs" data-cap="Murder Mystery — a locked case run across 7 acts with autonomous lying suspects"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div></figure>
-      <div class="mode-copy">
-        <div class="mode-num">03 · MURDER MYSTERY <span style="color:var(--gold)">· FLAGSHIP</span></div>
-        <h3 class="mode-name">A locked case, run by an AI host who can't spoil it<small>1–8 players · 7 acts · autonomous suspects</small></h3>
-        <p class="mode-what">Pick a script and a full, self-consistent case is generated and <strong>frozen</strong> — culprit, motive, timeline, evidence, red herrings — then played across seven acts with AI suspects who lie, scheme and try to frame you, ending in an accusation and a scorecard.</p>
-        <div class="mode-tri">
-          <div><b>Why it's strong</b><span>The truth is locked at generation and the host model is hard-blocked from leaking it or speaking for real players; every suspect pursues its own agenda.</span></div>
-          <div><b>Ahead of the curve</b><span>It solves the "AI spoils its own mystery" problem with a server-side locked-truth architecture — trustworthy hidden information under an LLM. (Full breakdown below.)</span></div>
-          <div class="skill"><b>Skill it proves</b><span>Truth-integrity architecture · prompt safety &amp; guardrails · live multiplayer state.</span></div>
-        </div>
+    <div class="gallery reveal">
+      <div class="gallery__track">
+        <article class="gcard gcard--game glass"><div class="game__top"><span>01</span><span class="game__tier free">Free daily</span></div><div><h3>Lateral Soup</h3><q>“A strange story. A hidden truth. You may only ask yes or no.”</q><p>The AI guards one secret for fifty questions without leaking or contradicting itself. Daily Soup, a 707-puzzle library, solo or up to four.</p></div><button class="btn game__listen" data-go-listen="soup">▶ Listen</button></article>
+        <article class="gcard gcard--game glass"><div class="game__top"><span>02</span><span class="game__tier prem">Premium</span></div><div><h3>Cthulhu</h3><q>“You turn to the diary's last page. You lose 6 sanity.”</q><p>A Keeper that runs real skill checks, sanity and clue-gating server-side — it narrates, it can't cheat. Survivors carry their scars into new stories.</p></div><button class="btn game__listen" data-go-listen="coc">▶ Listen</button></article>
+        <article class="gcard gcard--game glass"><div class="game__top"><span>03</span><span class="game__tier prem">Premium · flagship</span></div><div><h3>Whodunit</h3><q>“Five suspects, one body, one killer. Four of them are AI — and all of them lie.”</q><p>A locked case, scenes you move between, private one-on-ones, a sudden event every act, an accusation and a scorecard.</p></div><button class="btn game__listen" data-go-listen="jbs">▶ Listen</button></article>
+        <article class="gcard gcard--game glass"><div class="game__top"><span>04</span><span class="game__tier prem">Premium</span></div><div><h3>Bloodbound</h3><q>“Dawn. Someone died last night. The demon is sitting among you.”</q><p>Hidden-role deduction where the AI storyteller referees fairly and plays deceptive seats believably — a host-heavy genre, on demand.</p></div><button class="btn game__listen" data-go-listen="botc">▶ Listen</button></article>
+        <article class="gcard gcard--game glass"><div class="game__top"><span>05</span><span class="game__tier free">Free daily</span></div><div><h3>Cat Curse</h3><q>“Draw the cursed cat and you're out. Unless you still hold a charm.”</q><p>An original card game — rules, balance, art — rebuilt for phones with a fanned hand, reaction windows and haptics.</p></div><button class="btn game__listen" data-go-listen="mcc">▶ Listen</button></article>
+        <article class="gcard gcard--game glass"><div class="game__top"><span>06</span><span class="game__tier prem">Premium</span></div><div><h3>Storyteller</h3><q>“Lights off. The AI reads you a story written tonight.”</q><p>Plan → draft → self-score → keep the best, then a full-screen big-text stage with voice, ambience and listen-together.</p></div><button class="btn game__listen" data-go-listen="story">▶ Listen</button></article>
+        <article class="gcard gcard--game glass"><div class="game__top"><span>07</span><span class="game__tier free">Free</span></div><div><h3>Truth or Dare</h3><q>“It knows who's here and how far you'll go — then asks exactly the right question.”</q><p>Generated prompts scaled to the room, with an off-limits list the model has to honour.</p></div></article>
+        <article class="gcard gcard--game glass"><div class="game__top"><span>08</span><span class="game__tier free">Free</span></div><div><h3>The Market</h3><q>“Buy your friend, pump their price, sell them high.”</q><p>A social trading game on top of the friend graph — daily quests, fate cards, titles and a rich list.</p></div></article>
+        <article class="gcard gcard--game glass"><div class="game__top"><span>09</span><span class="game__tier">Hidden</span></div><div><h3>D&amp;D</h3><q>“Pick a class and gather your party.”</q><p>A deterministic d20 engine under an AI Dungeon Master. Built, shipped, then hidden from the picker to focus the hall — a product call, not a tech one.</p></div></article>
       </div>
+      <div class="gallery__hint"><span>Drag or swipe →</span><span>09 games</span></div>
     </div>
+  </section>
 
-    <div class="mode-row flip">
-      <figure class="ds-frame scrn-cell is-zoom mode-shot" tabindex="0" data-tpl="dnd" data-cap="D&amp;D — deterministic d20 engine (AC, HP, spell slots) narrated by an AI Dungeon Master"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div></figure>
-      <div class="mode-copy">
-        <div class="mode-num">04 · D&amp;D ADVENTURE</div>
-        <h3 class="mode-name">A dungeon crawl where the dice are real code<small>1–6 party · d20 combat · levelling</small></h3>
-        <p class="mode-what">A deterministic d20 engine owns attack rolls, AC, HP, spell slots, class features and levelling; an AI Dungeon Master owns the story, the NPCs and the consequences, with turn-based party combat.</p>
-        <div class="mode-tri">
-          <div><b>Why it's strong</b><span>Damage and dice are computed in code and never hallucinated, so combat is fair and legible while the model is free to do what it's good at — fiction.</span></div>
-          <div><b>Ahead of the curve</b><span>A clean split of "math the engine owns" vs "fiction the LLM owns" — the architecture serious AI-GM systems are converging on.</span></div>
-          <div class="skill"><b>Skill it proves</b><span>Deterministic game-systems engineering · turn/initiative state machines · AI narration.</span></div>
-        </div>
+  <!-- ============ 03 CONTENT ENGINE ============ -->
+  <section class="c-sec" data-stop data-chapter="Content engine">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>03</b> — The content engine</span>
+        <h2 class="sec-title split">Generate once. Voice once. <em>Play instantly.</em></h2>
       </div>
+      <p class="sec-lede reveal">Live generation made every game start with a wait and every line cost money. So the night is written before anyone arrives: a background job stocks libraries on a budget, and players draw from them — fresh to them, already narrated, ready in seconds.</p>
     </div>
+    <div class="flow">
+      <div class="flow__s glass reveal" style="--d:0"><span class="flow__k">01 · WRITE</span><b>Generate</b><p>Cases, modules, puzzles and stories across setting combos; true ghost experiences retold.</p></div>
+      <div class="flow__s glass reveal" style="--d:1"><span class="flow__k">02 · SCORE</span><b>Keep the best</b><p>Solvability and quality scored; weak drafts never ship.</p></div>
+      <div class="flow__s glass reveal" style="--d:2"><span class="flow__k">03 · LOCK</span><b>Freeze the truth</b><p>Culprit, timeline and evidence stored server-side only.</p></div>
+      <div class="flow__s glass reveal" style="--d:3"><span class="flow__k">04 · VOICE</span><b>Narrate</b><p>Fish voices per character, cached by text hash — never synthesized twice.</p></div>
+      <div class="flow__s glass reveal" style="--d:4"><span class="flow__k">05 · ART</span><b>Posters</b><p>Themed posters and portraits drawn once per story, low-cost JPEG.</p></div>
+      <div class="flow__s glass reveal" style="--d:5"><span class="flow__k">06 · SERVE</span><b>Instant start</b><p>Unseen-by-you picks, solved ones weighted up; new AI content joins the library.</p></div>
+    </div>
+    <div class="c-stats" style="--cols:4;padding:0;margin-top:14px">
+      <div class="c-stat glass reveal" style="--d:0"><b>400</b><span>Cap per library · Cthulhu modules &amp; murder cases</span></div>
+      <div class="c-stat glass reveal" style="--d:1"><b>200 + 60</b><span>Ghost-story stock target · Chinese + English</span></div>
+      <div class="c-stat glass reveal" style="--d:2"><b>~25 min</b><span>Stock cadence · one new case per library</span></div>
+      <div class="c-stat glass reveal" style="--d:3"><b>20 / 80</b><span>Daily new-voice cap · guest / signed-in</span></div>
+    </div>
+    <p class="note reveal">Budgets are explicit: the stock runs were capped at roughly $4, then $7, then $10 for the free-voice window, and raised only when the numbers justified it. After the free window, fresh premium voice is for members and pass holders; everything already in the library stays free for everyone.</p>
+  </section>
 
-    <div class="mode-row">
-      <figure class="ds-frame scrn-cell is-zoom mode-shot" tabindex="0" data-tpl="soup" data-cap="Lateral Soup — the AI holds a hidden solution and answers only yes / no / irrelevant"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div></figure>
-      <div class="mode-copy">
-        <div class="mode-num">05 · LATERAL SOUP (海龟汤)</div>
-        <h3 class="mode-name">A secret the AI guards for fifty questions<small>2–8 players · yes / no riddle</small></h3>
-        <p class="mode-what">The AI holds a hidden solution and answers any player question only with Yes, No, Irrelevant or Partly, staying perfectly consistent as the table closes in — until someone solves it.</p>
-        <div class="mode-tri">
-          <div><b>Why it's strong</b><span>It reasons about arbitrary, open-ended player questions for dozens of turns without ever leaking or contradicting itself — pure constrained-inference discipline.</span></div>
-          <div><b>Ahead of the curve</b><span>A minimalist proof that an LLM can be a reliable, non-leaking oracle — the same primitive that powers the locked mysteries, distilled to its core.</span></div>
-          <div class="skill"><b>Skill it proves</b><span>Constrained reasoning &amp; prompt design · lightweight real-time multiplayer.</span></div>
-        </div>
+  <!-- ============ 04 VOICE & STAGE ============ -->
+  <section class="c-sec" data-stop data-chapter="The voice">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>04</b> — Voice &amp; stage</span>
+        <h2 class="sec-title split">The story <em>performs itself.</em></h2>
       </div>
+      <p class="sec-lede reveal">Narration is written in expressive markup — shout, whisper, action, sound cue — and compiled to voice, music and on-screen effects. Only the line being read is shown; shouts shake, whispers blur in, ambience and footsteps follow the plot. These are the real intros from the live product.</p>
     </div>
-
-    <div class="mode-row flip">
-      <figure class="ds-frame scrn-cell is-zoom mode-shot" tabindex="0" data-tpl="td" data-cap="Truth or Dare — prompts generated live, scaled to intensity, honoring an off-limits list"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div></figure>
-      <div class="mode-copy">
-        <div class="mode-num">06 · TRUTH OR DARE</div>
-        <h3 class="mode-name">A party deck that's never the same twice<small>2–10 players · scalable intensity</small></h3>
-        <p class="mode-what">Every prompt is generated on the spot, scaled to a chosen intensity and setting, and screened against an off-limits list the model must respect — a deck that adapts to the room instead of a fixed box of cards.</p>
-        <div class="mode-tri">
-          <div><b>Why it's strong</b><span>Prompts are fresh and context-aware — who's playing, where, what's forbidden — while the safety constraints are actually honored, not just suggested.</span></div>
-          <div><b>Ahead of the curve</b><span>Controllable, guardrailed generation for a social context: real personalization with hard boundaries, the thing casual AI usually gets wrong.</span></div>
-          <div class="skill"><b>Skill it proves</b><span>Controllable generation · safety/guardrail prompting · fast, frictionless UX.</span></div>
-        </div>
+    <div class="listen">
+      <div class="listen__list reveal">
+        <button class="listen__btn glass" data-k="soup" data-src="../site-media/mystnight/voice/soup.mp3" data-text="A strange story, and a hidden truth. You can only ask yes-or-no questions — and the host will only answer yes, no, or irrelevant. When you think you know, reveal the truth."><span class="ic"></span><span><b>Lateral Soup</b><span>The host's rules</span></span><em>0:14</em></button>
+        <button class="listen__btn glass" data-k="jbs" data-src="../site-media/mystnight/voice/jbs.mp3" data-text="Five suspects. One body. The AI fills every empty seat — and it lies, deflects, and may even frame you. Search for evidence, confront them, and name the killer."><span class="ic"></span><span><b>Whodunit</b><span>The flagship</span></span><em>0:12</em></button>
+        <button class="listen__btn glass" data-k="coc" data-src="../site-media/mystnight/voice/coc.mp3" data-text="You are an investigator. Every action is a real dice check, and seeing what you should not costs you sanity. Piece the clues together yourself — the AI Keeper never hands you the answer."><span class="ic"></span><span><b>Cthulhu</b><span>The Keeper</span></span><em>0:11</em></button>
+        <button class="listen__btn glass" data-k="botc" data-src="../site-media/mystnight/voice/botc.mp3" data-text="Night falls. Close your eyes. The AI storyteller deals everyone a hidden role. By day you argue, nominate, and vote to execute… and the demon is sitting among you."><span class="ic"></span><span><b>Bloodbound</b><span>Night falls</span></span><em>0:11</em></button>
+        <button class="listen__btn glass" data-k="story" data-src="../site-media/mystnight/voice/story.mp3" data-text="What do you want to hear tonight? A real experience someone shared online, or a brand-new story told just for you — read aloud in a real-sounding voice. When it gets scary, the lights go down."><span class="ic"></span><span><b>Storyteller</b><span>Lights down</span></span><em>0:12</em></button>
+        <button class="listen__btn glass" data-k="mcc" data-src="../site-media/mystnight/voice/mcc.mp3" data-text="Take turns drawing cards. Draw the cursed cat and you're out — unless you still hold a charm. The last cat standing wins."><span class="ic"></span><span><b>Cat Curse</b><span>Last cat standing</span></span><em>0:07</em></button>
       </div>
+      <div class="listen__stage glass reveal" aria-live="polite"><span class="hint">▶ Pick a voice — the line lights up as it's read.</span></div>
     </div>
+    <div class="phones reveal">
+      <figure class="phone"><img src="../site-media/mystnight/screens/tonight.jpg" alt="Tonight's Ghost Story — night 4, The Third Stall, with fear meter and past nights" loading="lazy" /><figcaption>Tonight's ghost story</figcaption></figure>
+      <figure class="phone"><img src="../site-media/mystnight/screens/landing.jpg" alt="MystNight landing — Tonight, an AI writes a mystery that happens only once" loading="lazy" /><figcaption>Landing</figcaption></figure>
+      <figure class="phone"><img src="../site-media/mystnight/screens/soup.jpg" alt="Lateral thinking puzzle library — 707 original puzzles" loading="lazy" /><figcaption>Puzzle library</figcaption></figure>
+      <figure class="phone"><img src="../site-media/mystnight/screens/ranks.jpg" alt="Leaderboard — this week, games played" loading="lazy" /><figcaption>Leaderboard</figcaption></figure>
+    </div>
+  </section>
 
-    <div class="mode-row">
-      <figure class="ds-frame scrn-cell is-zoom mode-shot" tabindex="0" data-tpl="mcc" data-cap="Midnight Cat Curse — an original card game with hand-drawn art and AI seat-fillers"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div></figure>
-      <div class="mode-copy">
-        <div class="mode-num">07 · MIDNIGHT CAT CURSE</div>
-        <h3 class="mode-name">An original card game, designed from scratch<small>2–6 players · bluff &amp; reactions</small></h3>
-        <p class="mode-what">A last-cat-standing game of bluffing, reactions and targeted plays — original rules, original hand-drawn line-art cards, AI opponents that fill empty seats, and reactions synced live across the table.</p>
-        <div class="mode-tri">
-          <div><b>Why it's strong</b><span>It's a from-scratch game design — rules, balance and card art — running on the very same multiplayer engine, proving the platform isn't just licensed formats.</span></div>
-          <div><b>Ahead of the curve</b><span>Original IP plus AI seat-filling means a full table any time, solo or duo — social games that no longer need a crowd to start.</span></div>
-          <div class="skill"><b>Skill it proves</b><span>Original game &amp; visual design · custom illustration · AI-agent opponents.</span></div>
-        </div>
+  <!-- ============ 05 FAIR AI ============ -->
+  <section class="c-sec" data-stop data-chapter="Fair play">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>05</b> — Fair play</span>
+        <h2 class="sec-title split">The hard part isn't a chatbot. It's an AI that <em>can't cheat.</em></h2>
       </div>
+      <p class="sec-lede reveal">Players only trust a host who can't move the answer. Every game splits what the model may decide from what code must own.</p>
     </div>
+    <div class="gov">
+      <div class="gov__c glass reveal" style="--d:0"><span class="adv__k">Locked truth</span><h3 style="margin-top:12px">The answer can't move.</h3><p>The full case is generated once and stored server-side only. The host is fed the secret file but blocked from leaking it, spoon-feeding clues, or speaking for real players.</p></div>
+      <div class="gov__c glass reveal" style="--d:1"><span class="adv__k">Engine owns the math</span><h3 style="margin-top:12px">Dice are code.</h3><p>Skill checks, sanity, d20 combat, HP and spell slots are computed deterministically; the model narrates the consequence, never the number.</p></div>
+      <div class="gov__c glass reveal" style="--d:2"><span class="adv__k">Constrained oracle</span><h3 style="margin-top:12px">Yes, no, irrelevant.</h3><p>The soup host answers dozens of open questions without contradicting itself; hints unlock after eight questions, two per bowl.</p></div>
+      <div class="gov__c glass reveal" style="--d:3"><span class="adv__k">Output you can trust</span><h3 style="margin-top:12px">JSON that doesn't break the night.</h3><p>Strict structured turns, with repair for truncated or malformed model output, and plain-prose replies salvaged as narration instead of failing the room.</p></div>
+    </div>
+  </section>
 
-    <div class="mode-row flip">
-      <figure class="ds-frame scrn-cell is-zoom mode-shot" tabindex="0" data-tpl="botc" data-cap="Blood on the Clocktower — AI Storyteller runs hidden roles, night actions and executions"><span class="ds-exp"><i></i></span><div class="scrn-vp"></div></figure>
-      <div class="mode-copy">
-        <div class="mode-num">08 · BLOOD ON THE CLOCKTOWER</div>
-        <h3 class="mode-name">Hidden-role deduction, hosted by an AI that also lies<small>1–8 players · night / day / execute</small></h3>
-        <p class="mode-what">Good versus evil social deduction where an AI Storyteller runs secret roles, night actions, nominations and executions — and fills empty seats with believable hidden agents, so a famously host-heavy game runs on demand.</p>
-        <div class="mode-tri">
-          <div><b>Why it's strong</b><span>The AI juggles secret information, phase order and real-time table talk while playing convincing deceptive agents — the hardest kind of game to host well.</span></div>
-          <div><b>Ahead of the curve</b><span>It makes a notoriously host-dependent genre playable any time, even solo, with the AI both refereeing fairly and deceiving believably.</span></div>
-          <div class="skill"><b>Skill it proves</b><span>Complex phase/state orchestration · hidden-information management · multi-agent role-play.</span></div>
-        </div>
+  <!-- ============ 06 HABIT ============ -->
+  <section class="c-sec" data-stop data-chapter="A habit">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>06</b> — Retention &amp; social</span>
+        <h2 class="sec-title split">A reason to come back <em>every night.</em></h2>
       </div>
+      <p class="sec-lede reveal">A great session isn't a product. The fall was spent designing the loop around it — small, daily, social, and never pay-to-win.</p>
     </div>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">FLAGSHIP DEEP-DIVE · MURDER MYSTERY · 01 / PROBLEM</span>
-  <h2 class="h-display">A murder-mystery night needs a <em>group</em>, <em>prep</em>, and a <em>human host</em>.</h2>
-  <p class="lede">Scripted mystery kits are great — once you've bought one, scheduled six people, and read the host booklet for an hour. The format barely exists for <strong>two people on a weeknight</strong>, and once you've solved a script, it's spent.</p>
-  <div class="proj-points">
-    <div class="proj-point"><span class="n">→ 01 / PEOPLE</span><h4>You need a full table.</h4><p>Most mystery games fall apart below 4–6 players. Couples and remote pairs are left out.</p></div>
-    <div class="proj-point"><span class="n">→ 02 / A HOST</span><h4>Someone has to run it.</h4><p>A good session needs a game master who knows the truth, paces the reveals, and never breaks. That person can't really play.</p></div>
-    <div class="proj-point"><span class="n">→ 03 / REPLAY</span><h4>One script, one solve.</h4><p>Once you know the culprit, the box is dead. Fixed content doesn't replay.</p></div>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">02 / WHAT I BUILT</span>
-  <h2 class="h-display">An <em>AI game master</em> that writes the case, plays the suspects, and runs the table.</h2>
-  <p class="lede">Pick a script and the system generates a complete, self-consistent, <strong>locked</strong> case behind the scenes — truth, culprit, motive, timeline, evidence and red herrings — then runs it as a live multiplayer session.</p>
-  <div class="proj-points" style="grid-template-columns: repeat(2, 1fr); gap: 24px;">
-    <div class="proj-point"><span class="n">→ HIDDEN CASE</span><h4>Locked truth, every suspect framed.</h4><p>For mystery scripts, every character — including the real players — gets a plausible motive and a secret. Only one is the real killer; the rest are deliberate misdirection. The truth is locked at generation and can't drift.</p></div>
-    <div class="proj-point"><span class="n">→ AUTONOMOUS NPCs</span><h4>Suspects that lie and scheme.</h4><p>AI characters act on their own goals: they accuse, defend, form alliances, and actively try to frame others — including you. They never speak for the real players, and they're influenced by what's actually said at the table.</p></div>
-    <div class="proj-point"><span class="n">→ REAL-TIME DUO</span><h4>Two humans, one link.</h4><p>Your friend clicks a link and joins instantly — no install, no signup. Private role info is isolated per player; public scene is shared and synced live.</p></div>
-    <div class="proj-point"><span class="n">→ VOICE + SCORING</span><h4>Read aloud, then graded.</h4><p>Optional neural TTS reads narration and each character in a distinct, gender-matched voice. At the end, every player gets a multi-metric scorecard on deduction, roleplay and key calls.</p></div>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">PRODUCT · THE LIVE TABLE</span>
-  <h2 class="h-display">Mid-case: the suspects turn on you.</h2>
-  <p class="lede">The shared scene streams to both players in real time; your private role and secret stay yours alone. AI suspects push their own agendas — here one of them is openly trying to frame you.</p>
-  <div class="media-full">
-    <svg viewBox="0 0 900 540" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
-      <defs><style>
-        .m1-panel{fill:#17151C;stroke:rgba(232,228,216,.10);stroke-width:1;}
-        .m1-h{font-family:'Geist',sans-serif;font-size:14px;font-weight:600;fill:#E8E4D8;}
-        .m1-t{font-family:'Geist',sans-serif;font-size:12.5px;fill:#CFC9D6;}
-        .m1-l{font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:.12em;fill:#8E8796;}
-        .m1-ln{stroke:rgba(232,228,216,.10);stroke-width:1;}
-      </style></defs>
-      <rect x="0" y="0" width="900" height="540" rx="10" fill="#0F0E13"/>
-      <text x="24" y="33" class="m1-h">◗ MystNight</text>
-      <text x="150" y="32" class="m1-l">ROOM · THE GLASSHOUSE MURDER</text>
-      <circle cx="700" cy="28" r="4" fill="#C2415A"/><text x="710" y="32" class="m1-l">LIVE</text>
-      <text x="772" y="32" class="m1-l">♪ VOICE ON</text>
-      <line class="m1-ln" x1="24" y1="50" x2="876" y2="50"/>
-
-      <!-- LEFT: scene + your role -->
-      <rect class="m1-panel" x="24" y="70" width="300" height="210" rx="8"/>
-      <text x="44" y="98" class="m1-l">ACT 3 / 7 · THE CONSERVATORY</text>
-      <text x="44" y="126" class="m1-t">Rain ticks the glass roof. Margot</text>
-      <text x="44" y="146" class="m1-t">lingers by the orchids, watching</text>
-      <text x="44" y="166" class="m1-t">you a beat too long. A brass key</text>
-      <text x="44" y="186" class="m1-t">lies where the body was found.</text>
-      <line class="m1-ln" x1="44" y1="210" x2="304" y2="210"/>
-      <text x="44" y="236" class="m1-l">CLUES FOUND · 3 / 4 THIS ACT</text>
-      <text x="44" y="260" class="m1-l" fill="#5BA3A3">▸ BRASS KEY · ▸ TORN LETTER · ▸ ALIBI GAP</text>
-
-      <rect x="24" y="296" width="300" height="220" rx="8" fill="#1A1620" stroke="rgba(194,65,90,.35)" stroke-width="1"/>
-      <text x="44" y="324" class="m1-l" fill="#C2415A">YOUR ROLE · 真人 / REAL PLAYER</text>
-      <text x="44" y="352" class="m1-h">Dr. Ellis Reed</text>
-      <text x="44" y="376" class="m1-t">Botanist. Owed the victim money.</text>
-      <line class="m1-ln" x1="44" y1="396" x2="304" y2="396"/>
-      <text x="44" y="420" class="m1-l">SECRET · ONLY YOU SEE THIS</text>
-      <text x="44" y="444" class="m1-t">You were in the greenhouse at 10 —</text>
-      <text x="44" y="464" class="m1-t">but not for the reason they think.</text>
-      <text x="44" y="494" class="m1-l" fill="#8E8796">SUSPICION ON YOU ·  ▮▮▮▮▮▯▯▯  HIGH</text>
-
-      <!-- RIGHT: chat stream -->
-      <rect class="m1-panel" x="348" y="70" width="528" height="384" rx="8"/>
-      <!-- NPC accusation -->
-      <rect x="368" y="88" width="360" height="64" rx="9" fill="#1C1A22" stroke="rgba(194,65,90,.30)" stroke-width="1"/>
-      <text x="386" y="110" class="m1-l" fill="#C2415A">MARGOT VANE · SUSPECT (AI)</text>
-      <text x="386" y="132" class="m1-t">"I saw Ellis by the greenhouse at ten.</text>
-      <text x="386" y="146" class="m1-t">Ask him what he was really doing."</text>
-      <!-- narration -->
-      <text x="386" y="180" class="m1-l">— THE INSPECTOR TURNS TO YOU —</text>
-      <!-- your reply (right) -->
-      <rect x="496" y="196" width="360" height="46" rx="9" fill="#1A2222" stroke="rgba(91,163,163,.35)" stroke-width="1"/>
-      <text x="838" y="218" class="m1-l" fill="#5BA3A3" text-anchor="end">YOU · DR. ELLIS REED</text>
-      <text x="838" y="234" class="m1-t" text-anchor="end">"Examine the brass key for prints."</text>
-      <!-- another NPC -->
-      <rect x="368" y="262" width="380" height="64" rx="9" fill="#1C1A22" stroke="rgba(232,228,216,.12)" stroke-width="1"/>
-      <text x="386" y="284" class="m1-l">INSPECTOR HOLT · HOST (AI)</text>
-      <text x="386" y="306" class="m1-t">The key is warm — recently held. A</text>
-      <text x="386" y="320" class="m1-t">monogram catches the light: not "E".</text>
-      <!-- input bar -->
-      <rect x="368" y="402" width="372" height="34" rx="8" fill="#0F0E13" stroke="rgba(232,228,216,.14)"/>
-      <text x="384" y="423" class="m1-t" fill="#6F6A78">Say or do something…</text>
-      <rect x="752" y="402" width="104" height="34" rx="8" fill="#C2415A"/>
-      <text x="804" y="423" class="m1-l" fill="#0F0E13" text-anchor="middle" font-weight="700">⚖ ACCUSE</text>
-    </svg>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">03 / ENGINEERING</span>
-  <h2 class="h-display">The hard part isn't a chatbot. It's making an LLM run a <em>fair game</em>.</h2>
-  <div class="proj-points">
-    <div class="proj-point"><span class="n">→ STRUCTURED OUTPUT</span><h4>JSON the game can trust.</h4><p>Every turn returns strict JSON (narration, NPC lines, revealed evidence, private notes, act state) with schema enforcement, retry, and an OpenAI fallback when the primary model filters or truncates.</p></div>
-    <div class="proj-point"><span class="n">→ TRUTH INTEGRITY</span><h4>The answer can't move.</h4><p>The full case is generated once and stored server-side only; the host model is fed the secret file but is hard-blocked from leaking it, from spoon-feeding clues, and from impersonating real players (prompt + server-side filtering).</p></div>
-    <div class="proj-point"><span class="n">→ PACING ENGINE</span><h4>Acts on a real clock.</h4><p>5–8 AI-designed acts advance on a live timer (or host control), gated so you can only skip ahead once the act's key clue is actually found. Clues only surface on genuine investigation, never on autopilot.</p></div>
-    <div class="proj-point"><span class="n">→ SYNC + FALLBACK</span><h4>Resilient multiplayer.</h4><p>Supabase Realtime drives instant updates, with a polling fallback so invited (anonymous) players never desync — a bug I only caught by playing on two devices.</p></div>
-    <div class="proj-point"><span class="n">→ VOICE PIPELINE</span><h4>Provider-agnostic TTS.</h4><p>One endpoint, swappable between OpenAI and Azure neural voices by env flag, with per-character voice selection by gender and hash, a sequential playback queue, and storage caching so a line is never re-synthesized.</p></div>
-    <div class="proj-point"><span class="n">→ BILLING</span><h4>Free to try, then credits.</h4><p>Stripe credit packs for hosting, Google OAuth, a per-account credit ledger with webhook dedup, a free first game for every new account, and invited guests always free.</p></div>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">UNDER THE HOOD · CASE GENERATION</span>
-  <h2 class="h-display">Before anyone joins, a whole truth is written — and locked.</h2>
-  <p class="lede">Pick a script and the engine generates a complete, self-consistent case server-side: culprit, motive, timeline, evidence and deliberate red herrings. It's scored for solvability, then frozen — the host model is fed the secret file but hard-blocked from leaking it.</p>
-  <div class="media-full">
-    <svg viewBox="0 0 900 460" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
-      <defs><style>
-        .m2-t{font-family:'Geist',sans-serif;font-size:12.5px;fill:#CFC9D6;}
-        .m2-h{font-family:'Geist',sans-serif;font-size:13px;font-weight:600;fill:#E8E4D8;}
-        .m2-l{font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:.12em;fill:#8E8796;}
-        .m2-c{font-family:'Geist Mono',monospace;font-size:11px;fill:#A9C7B0;}
-        .m2-ar{stroke:rgba(142,125,239,.55);stroke-width:1.4;fill:none;marker-end:url(#m2-ah);}
-      </style>
-      <marker id="m2-ah" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="rgba(142,125,239,.7)"/></marker>
-      </defs>
-      <rect x="0" y="0" width="900" height="460" rx="10" fill="#0F0E13"/>
-      <text x="24" y="34" class="m2-l">PIPELINE · GENERATE → REVIEW → LOCK  (SERVER-SIDE, BEFORE PLAY)</text>
-      <line x1="24" y1="48" x2="876" y2="48" stroke="rgba(232,228,216,.10)"/>
-
-      <!-- stage cards -->
-      <rect x="24" y="70" width="150" height="86" rx="8" fill="#17151C" stroke="rgba(142,125,239,.4)"/>
-      <text x="99" y="104" class="m2-h" text-anchor="middle">GENERATE</text>
-      <text x="99" y="126" class="m2-l" text-anchor="middle">FULL CASE · LLM</text>
-      <text x="99" y="142" class="m2-l" text-anchor="middle">STRICT JSON</text>
-      <line x1="174" y1="113" x2="214" y2="113" class="m2-ar"/>
-      <rect x="216" y="70" width="150" height="86" rx="8" fill="#17151C" stroke="rgba(142,125,239,.4)"/>
-      <text x="291" y="104" class="m2-h" text-anchor="middle">REVIEW</text>
-      <text x="291" y="126" class="m2-l" text-anchor="middle">SOLVABILITY SCORE</text>
-      <text x="291" y="142" class="m2-l" text-anchor="middle">RETRY IF WEAK</text>
-      <line x1="366" y1="113" x2="406" y2="113" class="m2-ar"/>
-      <rect x="408" y="70" width="150" height="86" rx="8" fill="#17151C" stroke="#8E7DEF" stroke-width="1.4"/>
-      <text x="483" y="104" class="m2-h" text-anchor="middle">🔒 LOCK</text>
-      <text x="483" y="126" class="m2-l" text-anchor="middle">TRUTH FROZEN</text>
-      <text x="483" y="142" class="m2-l" text-anchor="middle">CAN'T DRIFT</text>
-      <line x1="558" y1="113" x2="598" y2="113" class="m2-ar"/>
-      <rect x="600" y="70" width="276" height="86" rx="8" fill="#17151C" stroke="rgba(232,228,216,.12)"/>
-      <text x="738" y="100" class="m2-h" text-anchor="middle">HOST MODEL GETS THE SECRET FILE</text>
-      <text x="738" y="124" class="m2-l" text-anchor="middle">— BUT IS HARD-BLOCKED FROM LEAKING IT —</text>
-      <text x="738" y="142" class="m2-l" text-anchor="middle">NO SPOON-FEEDING · NO IMPERSONATING PLAYERS</text>
-
-      <!-- truth file -->
-      <rect x="24" y="184" width="852" height="252" rx="8" fill="#131318" stroke="rgba(232,228,216,.10)"/>
-      <text x="44" y="212" class="m2-l" fill="#8E7DEF">case.locked.json  ·  SERVER-ONLY  ·  NEVER SENT TO CLIENTS</text>
-      <line x1="44" y1="224" x2="856" y2="224" stroke="rgba(232,228,216,.08)"/>
-      <text x="44" y="250" class="m2-c">{</text>
-      <text x="64" y="272" class="m2-c">"culprit": "Margot Vane",   "method": "digitalis in the nightcap",</text>
-      <text x="64" y="294" class="m2-c">"motive": "the rewritten will",   "time_of_death": "22:10",</text>
-      <text x="64" y="316" class="m2-c">"suspects": [</text>
-      <text x="84" y="338" class="m2-c">{ "name": "Dr. Ellis Reed", "guilty": false, "red_herring": "debt + greenhouse alibi gap" },</text>
-      <text x="84" y="360" class="m2-c">{ "name": "Margot Vane",    "guilty": </text>
-      <text x="349" y="360" class="m2-c" fill="#6F6A78">"████",  "secret": "████████████"  ⟵ withheld from table</text>
-      <text x="84" y="382" class="m2-c">{ "name": "Inspector Holt", "guilty": false, "role": "host / pressure" } ],</text>
-      <text x="64" y="404" class="m2-c">"acts": 7,   "clue_gates": ["brass key","torn letter","monogram","confession"],</text>
-      <text x="44" y="426" class="m2-c">}</text>
-    </svg>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">04 / SHIPPED</span>
-  <h2 class="h-display">Not a demo — a <em>product</em> with users, payments and a domain.</h2>
-  <div class="proj-points" style="grid-template-columns: repeat(2, 1fr); gap: 24px;">
-    <div class="proj-point"><span class="n">→ LIVE</span><h4>mystnight.com</h4><p>Custom domain, auto HTTPS, bilingual UI that auto-detects the browser language, link-preview cards, and a private live-analytics panel for the operator.</p></div>
-    <div class="proj-point"><span class="n">→ FROM 0 → 1</span><h4>Whole loop, solo.</h4><p>Design, full-stack build, LLM orchestration, voice, payments, auth, deploy, and growth — one person, end to end.</p></div>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">ENDGAME · REVEAL + SCORECARD</span>
-  <h2 class="h-display">The accusation lands — then everyone gets graded.</h2>
-  <p class="lede">When a player commits to an accusation, the locked truth is revealed and the case is walked back act by act. Each player receives a multi-metric scorecard on deduction, roleplay and the key calls they made.</p>
-  <div class="media-full">
-    <svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
-      <defs><style>
-        .m3-t{font-family:'Geist',sans-serif;font-size:12.5px;fill:#CFC9D6;}
-        .m3-h{font-family:'Geist',sans-serif;font-size:15px;font-weight:600;fill:#E8E4D8;}
-        .m3-l{font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:.12em;fill:#8E8796;}
-      </style></defs>
-      <rect x="0" y="0" width="900" height="470" rx="10" fill="#0F0E13"/>
-      <!-- reveal banner -->
-      <rect x="24" y="24" width="852" height="96" rx="8" fill="#1A1620" stroke="rgba(194,65,90,.4)"/>
-      <text x="44" y="54" class="m3-l" fill="#C2415A">CASE CLOSED · THE TRUTH</text>
-      <text x="44" y="86" class="m3-h" font-size="22">The culprit was <tspan fill="#C2415A" font-weight="700">Margot Vane</tspan>.</text>
-      <text x="44" y="108" class="m3-t">Motive: the rewritten will. Method: digitalis in the nightcap, 22:10. The brass key was hers.</text>
-      <text x="856" y="58" class="m3-l" text-anchor="end">✓ SOLVED IN ACT 7</text>
-
-      <!-- two scorecards -->
-      <rect x="24" y="140" width="414" height="306" rx="8" fill="#17151C" stroke="rgba(91,163,163,.30)"/>
-      <text x="44" y="170" class="m3-l" fill="#5BA3A3">PLAYER 01 · DR. ELLIS REED (YOU)</text>
-      <text x="44" y="196" class="m3-h">Score · 86 / 100</text>
-      <g font-family="Geist Mono,monospace" font-size="10" fill="#8E8796">
-        <text x="44" y="232">DEDUCTION</text><rect x="180" y="223" width="200" height="9" rx="4" fill="#26242C"/><rect x="180" y="223" width="178" height="9" rx="4" fill="#5BA3A3"/><text x="392" y="232">89</text>
-        <text x="44" y="262">ROLEPLAY</text><rect x="180" y="253" width="200" height="9" rx="4" fill="#26242C"/><rect x="180" y="253" width="164" height="9" rx="4" fill="#5BA3A3"/><text x="392" y="262">82</text>
-        <text x="44" y="292">KEY CALLS</text><rect x="180" y="283" width="200" height="9" rx="4" fill="#26242C"/><rect x="180" y="283" width="186" height="9" rx="4" fill="#5BA3A3"/><text x="392" y="292">93</text>
-        <text x="44" y="322">RED-HERRING RESIST</text><rect x="180" y="313" width="200" height="9" rx="4" fill="#26242C"/><rect x="180" y="313" width="150" height="9" rx="4" fill="#5BA3A3"/><text x="392" y="322">75</text>
-      </g>
-      <line x1="44" y1="346" x2="418" y2="346" stroke="rgba(232,228,216,.10)"/>
-      <text x="44" y="372" class="m3-l">VERDICT</text>
-      <text x="44" y="396" class="m3-t">Read the monogram correctly and pivoted</text>
-      <text x="44" y="414" class="m3-t">off your own alibi gap in time. Clean accuse.</text>
-
-      <rect x="462" y="140" width="414" height="306" rx="8" fill="#17151C" stroke="rgba(232,228,216,.12)"/>
-      <text x="482" y="170" class="m3-l">PLAYER 02 · MARGOT VANE</text>
-      <text x="482" y="196" class="m3-h">Score · 71 / 100</text>
-      <g font-family="Geist Mono,monospace" font-size="10" fill="#8E8796">
-        <text x="482" y="232">DECEPTION</text><rect x="618" y="223" width="200" height="9" rx="4" fill="#26242C"/><rect x="618" y="223" width="184" height="9" rx="4" fill="#C2415A"/><text x="830" y="232">92</text>
-        <text x="482" y="262">ROLEPLAY</text><rect x="618" y="253" width="200" height="9" rx="4" fill="#26242C"/><rect x="618" y="253" width="172" height="9" rx="4" fill="#C2415A"/><text x="830" y="262">86</text>
-        <text x="482" y="292">COMPOSURE</text><rect x="618" y="283" width="200" height="9" rx="4" fill="#26242C"/><rect x="618" y="283" width="120" height="9" rx="4" fill="#C2415A"/><text x="830" y="292">60</text>
-        <text x="482" y="322">FRAME ATTEMPT</text><rect x="618" y="313" width="200" height="9" rx="4" fill="#26242C"/><rect x="618" y="313" width="96" height="9" rx="4" fill="#C2415A"/><text x="830" y="322">48</text>
-      </g>
-      <line x1="482" y1="346" x2="856" y2="346" stroke="rgba(232,228,216,.10)"/>
-      <text x="482" y="372" class="m3-l">VERDICT</text>
-      <text x="482" y="396" class="m3-t">Nearly pinned it on Ellis — the warm key</text>
-      <text x="482" y="414" class="m3-t">and the monogram gave the game away.</text>
-    </svg>
-  </div>
-</section>
-
-<nav class="proj-next">
-  <div>
-    <span class="label">[ PREVIOUS ]</span>
-    <a href="director.html" data-magnet="0.1">← Director · <span class="sub">Supply Chain MAS</span></a>
-  </div>
-  <div style="text-align:right;">
-    <span class="label">[ NEXT ]</span>
-    <a href="rag.html" data-magnet="0.1">Visual <span class="sub">RAG Memory Map</span> →</a>
-  </div>
-</nav>
-
-<footer class="site-foot">
-  <div class="site-foot__grid">
-    <div class="site-foot__brand">
-      <div class="h-display">Jestaz Yao</div>
-      <div style="font-family:var(--mono);font-size:11px;color:var(--mute);">[ PRODUCT DESIGNER · NYC ]</div>
+    <div class="habit">
+      <div class="habit__c glass reveal" style="--d:0"><span class="adv__k">Daily Soup</span><h3>One puzzle, everyone.</h3><p>Same puzzle for all, first try ranked, a spoiler-free share grid and streaks (members get streak protection).</p>
+        <div class="grid-share" aria-hidden="true"><i class="n"></i><i class="y"></i><i class="n"></i><i class="y"></i><i class="p"></i><i class="y"></i><i class="y"></i><i class="p"></i></div></div>
+      <div class="habit__c glass reveal" style="--d:1"><span class="adv__k">Check-in moons</span><h3>30 nights, a round.</h3><p>A black-and-gold moon calendar: small reward every 2, a big one every 5, XP, levels, titles and avatar frames.</p>
+        <div class="moonrow" aria-hidden="true"><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s b"></i><i class="s"></i><i class="s"></i><i></i><i></i><i class="b"></i></div></div>
+      <div class="habit__c glass reveal" style="--d:2"><span class="adv__k">60 stickers</span><h3>Boo, Nyx and Zix.</h3><p>A ghost, a black cat and an alien — sendable in the lobby and DMs, unlocked by check-ins.</p>
+        <div class="stickers"><img src="../site-media/mystnight/stickers/boo-0.webp" alt="Boo sticker" loading="lazy"><img src="../site-media/mystnight/stickers/nyx-1.webp" alt="Nyx sticker" loading="lazy"><img src="../site-media/mystnight/stickers/zix-2.webp" alt="Zix sticker" loading="lazy"><img src="../site-media/mystnight/stickers/boo-3.webp" alt="Boo sticker" loading="lazy"><img src="../site-media/mystnight/stickers/nyx-0.webp" alt="Nyx sticker" loading="lazy"></div></div>
+      <div class="habit__c glass reveal" style="--d:3"><span class="adv__k">Open tables</span><h3>Walk in mid-game.</h3><p>See games in progress, ask to join, and take over an AI seat — role, secrets and hand included. Hosts can go private.</p></div>
+      <div class="habit__c glass reveal" style="--d:4"><span class="adv__k">Linger companions</span><h3>Your AI friend plays too.</h3><p>A companion from <a href="linger.html" data-transition style="border-bottom:1px solid var(--line-2)">Linger</a> can invite you to a game, take a seat in character, and recap the night back into its memory.</p></div>
+      <div class="habit__c glass reveal" style="--d:5"><span class="adv__k">Leaderboards &amp; titles</span><h3>22 titles, black marks too.</h3><p>Weekly and all-time boards; peeking at the truth earns a black mark, shown apart from real titles.</p></div>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ WORK</span>
-      <a href="mystnight.html">MystNight · AI Game Master</a>
-      <a href="director.html">Director · Supply Chain MAS</a>
-      <a href="../index.html#selected">All projects</a>
+  </section>
+
+  <!-- ============ 07 BUSINESS ============ -->
+  <section class="c-sec" data-stop data-chapter="Business">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>07</b> — Business model</span>
+        <h2 class="sec-title split">Free to fall in love. <em>Clear when to pay.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Pricing follows cost: light games are cheap to run, premium nights with fresh voice are not. Every tier maps to a real moment — a quick puzzle, a party, a regular.</p>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ ELSEWHERE</span>
-      <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+    <div class="price">
+      <div class="price__c glass reveal" style="--d:0"><span class="price__k">Free daily</span><b>$0</b><p>2 soups + 1 Cat Curse a day · Truth or Dare &amp; Market always free</p></div>
+      <div class="price__c glass reveal" style="--d:1"><span class="price__k">One more</span><b>$1</b><p>Per extra light game — or $10 for a 2-hour pass</p></div>
+      <div class="price__c glass reveal" style="--d:2"><span class="price__k">Party night</span><b>$6.99</b><p>3 hours of every game; friends play free</p></div>
+      <div class="price__c glass reveal" style="--d:3"><span class="price__k">Custom case</span><b>$9.9</b><p>A murder mystery written around your friends' names and inside jokes</p></div>
+      <div class="price__c glass reveal" style="--d:4"><span class="price__k">Member</span><b>$10/mo</b><p>Premium voice, streak protection, 5 premium games a month · $60/yr</p></div>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ CONTACT</span>
-      <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+    <div class="dec" style="grid-template-columns:repeat(3,1fr)">
+      <article class="dec__c glass reveal" style="--d:0"><span class="dec__k">Payments</span><h3>Where the players are.</h3><div class="dec__row"><span>Added</span>Alipay and WeChat Pay for one-time purchases; 30 / 365-day membership cards.</div></article>
+      <article class="dec__c glass reveal" style="--d:1"><span class="dec__k">Growth</span><h3>Invite-only partners.</h3><div class="dec__row"><span>Terms</span>40% of every payment in a referred player's first 3 months; refunds reverse it; owner-curated.</div></article>
+      <article class="dec__c glass reveal" style="--d:2"><span class="dec__k">Abuse</span><h3>Generosity with guardrails.</h3><div class="dec__row"><span>Rules</span>Free signup games limited per IP per week; daily voice caps; sign-in for every game.</div></article>
     </div>
-  </div>
-  <div class="site-foot__legal">
-    <span>[ © 2026 JESTAZ YAO ]</span>
-    <span>NEW YORK CITY · WORKING GLOBALLY</span>
+  </section>
+
+  <!-- ============ 08 RUNNING IT ALONE ============ -->
+  <section class="c-sec" data-stop data-chapter="Running it">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>08</b> — Running it alone</span>
+        <h2 class="sec-title split">Operations are <em>product decisions</em> too.</h2>
+      </div>
+      <p class="sec-lede reveal">No team means every failure mode has to degrade gracefully on its own — and every bill has an owner.</p>
+    </div>
+    <div class="acc reveal">
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">MEDIA</span><span class="acc__t">Move media to Cloudflare R2 without a flag day.</span><span class="acc__take">Same upload API, fallback to Supabase Storage.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Problem</span><p>Voice, posters and stickers were growing storage and egress fast.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Change</span><p>An S3 SigV4 shim with the same upload / public-URL / list API, used whenever R2 is configured; a token-gated batch job copied existing files across.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">EMAIL</span><span class="acc__t">Mail that survives a quota.</span><span class="acc__take">Resend → Brevo → Mailgun, automatically.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Problem</span><p>Sign-in links and invites stopped when the daily send quota ran out.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Change</span><p>A drop-in mail function retries the same email through the next provider, skipping any without a key.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">BUILDS</span><span class="acc__t">Stop paying to deploy documentation.</span><span class="acc__take">An ignored-build step decides what ships.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Problem</span><p>Hundreds of releases a month made build minutes a real line item.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Change</span><p>Docs, SQL, scripts and design files skip the build; branches only build on request.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">SYNC</span><span class="acc__t">Multiplayer that never desyncs a guest.</span><span class="acc__take">Realtime first, polling as a safety net.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Found</span><p>Invited players occasionally missed realtime updates — caught only by playing on two devices.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Change</span><p>Polling fallback for every room, rooms kept warm for three idle hours, and “back to your game” on the hall.</p></div></div></div></div></div>
+    </div>
+    <p class="note reveal">Plus: a sign-in flow that merges anonymous play history into the real account, an operator analytics panel, a changelog panel inside the app, SEO pages for every puzzle, and a bilingual blog fed by a daily job.</p>
+  </section>
+
+  <!-- ============ 09 LEARNED ============ -->
+  <section class="c-sec statement" data-stop data-chapter="What I learned">
+    <span class="eyebrow reveal"><b>09</b> — What I learned</span>
+    <p class="scrub">The first version proved an AI could host a fair game. <em>Everything after was about why anyone would come back</em> — and making the night ready before they did.</p>
+    <p class="sec-lede reveal">Generation is the easy part now. The design work is in what you generate ahead of time, what you never let the model decide, and what makes tonight different from last night.</p>
+  </section>
+
+  <!-- ============ NEXT ============ -->
+  <section class="next" data-stop data-chapter="Next case" style="--next:#FFC772">
+    <span class="next__k">Next case · 04 / 08</span>
+    <a class="next__link" href="bitez.html" data-transition data-cursor="Enter">
+      <span class="next__title">Bitez</span>
+      <span class="next__sub">The on-device AI that picks one.</span>
+    </a>
+    <div class="next__row">
+      <a class="btn btn--solid" href="bitez.html" data-transition>Open the case study</a>
+      <a class="btn" href="meridian.html" data-transition>← Previous · Meridian</a>
+      <a class="btn" href="../index.html#work" data-transition>All work</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__row">
+    <span>© 2026 Jestaz Yao</span>
+    <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="https://github.com/ChengzhiYao" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+    <a href="#" data-top>Back to top ↑</a>
   </div>
 </footer>
 
-<script src="../js/main.js"></script>
+<noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
+<script src="../js/vendor/lenis.min.js"></script>
+<script type="module" src="../js/cases/mystnight.js?v=1"></script>
+<script>
+/* "▶ Listen" on a game card jumps to the voice chapter and plays it */
+document.querySelectorAll('[data-go-listen]').forEach(b => b.addEventListener('click', () => {
+  const t = document.querySelector('.listen__btn[data-k="' + b.dataset.goListen + '"]'); if (!t) return;
+  t.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => t.click(), 700);
+}));
+</script>
 </body>
 </html>
