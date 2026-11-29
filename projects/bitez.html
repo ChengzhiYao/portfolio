@@ -1,1503 +1,378 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Bitez — Jestaz Yao</title>
-<meta name="description" content="An iOS app that picks one restaurant for you, instead of showing 50. A case study in Product AI design — where the model lives, where deterministic code lives, and what the user sees when either layer fails." />
-<meta name="theme-color" content="#08080A" />
+<title>Bitez · The on-device AI that picks one — Jestaz Yao</title>
+<meta name="description" content="Bitez: an iOS app that picks one restaurant and explains why. Apple's on-device model reads what you typed and writes the explanation; deterministic code makes every decision, visibly. Live on the App Store." />
+<meta name="theme-color" content="#050507" />
+<meta property="og:title" content="Bitez · The on-device AI that picks one — Jestaz Yao" />
+<meta property="og:image" content="../site-media/bitez/05-pick-budget-honesty.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="../css/styles.css" />
-<style>
-  /* ─────────────────────────────────────────────────────────────
-     Bitez case-study specifics. Inherits the site's variables
-     (--bg, --gold, --display, --mono, etc.) from styles.css.
-     ───────────────────────────────────────────────────────────── */
-
-  /* Override the default 4-col proj-meta grid to fit the 5 cells we
-     use on this page (the extra one is the TEAM cell crediting the
-     co-founder behind the Duo Craft App Store listing). Mobile
-     collapses to a sensible stack so the meta doesn't shrink to 5
-     unreadable columns. */
-  .proj-meta--five { grid-template-columns: repeat(5, 1fr); gap: 22px; }
-  @media (max-width: 1100px) {
-    .proj-meta--five { grid-template-columns: repeat(2, 1fr); gap: 18px; }
-  }
-  @media (max-width: 640px) {
-    .proj-meta--five { grid-template-columns: 1fr; gap: 14px; }
-  }
-
-  /* "AI architecture" handoff diagram — model side vs. code side. */
-  .ai-arch {
-    display: grid;
-    grid-template-columns: 1fr 70px 1fr;
-    gap: 18px;
-    align-items: stretch;
-    margin-top: 26px;
-  }
-  .ai-arch__col {
-    border: 1px solid var(--line);
-    background: var(--bg-2);
-    padding: 22px;
-    border-radius: 6px;
-  }
-  .ai-arch__col h4 {
-    font-family: var(--display); font-size: 17px; font-weight: 500;
-    margin: 8px 0 14px; letter-spacing: -.01em; color: var(--text);
-  }
-  .ai-arch__col .lbl {
-    font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--gold);
-  }
-  .ai-arch__col .lbl.alt { color: var(--mute); }
-  .ai-arch__col ul {
-    list-style: none; padding: 0; margin: 0;
-    display: grid; gap: 10px;
-  }
-  .ai-arch__col li {
-    font-size: 13.5px; line-height: 1.5; color: var(--text-2);
-    padding-left: 16px; position: relative;
-  }
-  .ai-arch__col li::before {
-    content: ""; position: absolute; left: 0; top: 8px;
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--gold);
-  }
-  .ai-arch__col.alt li::before { background: var(--mute); }
-  .ai-arch__mid {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-family: var(--mono); font-size: 10px; color: var(--gold);
-    letter-spacing: .12em; text-transform: uppercase;
-  }
-  .ai-arch__mid .arrow {
-    width: 2px; height: 60px; background: linear-gradient(180deg, transparent, var(--gold), transparent);
-    margin: 8px 0;
-  }
-
-  /* Three "stage" cards used for the cost-optimization story. */
-  .stage-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    margin-top: 24px;
-  }
-  .stage {
-    border: 1px solid var(--line);
-    background: var(--bg-2);
-    padding: 22px;
-    border-radius: 6px;
-    position: relative;
-  }
-  .stage .head {
-    display: flex; justify-content: space-between; align-items: baseline;
-    font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--mute);
-  }
-  .stage .head .pct { color: var(--gold); font-weight: 500; }
-  .stage h4 {
-    font-family: var(--display); font-size: 18px; font-weight: 500;
-    line-height: 1.3; margin: 10px 0 8px; letter-spacing: -.01em; color: var(--text);
-  }
-  .stage p { font-size: 13.5px; line-height: 1.55; margin: 0 0 10px; color: var(--text-2); }
-  .stage .keyline {
-    font-family: var(--mono); font-size: 11px; color: var(--gold);
-    padding: 8px 10px; background: rgba(212,184,106,.06);
-    border-left: 2px solid var(--gold); margin-top: 12px;
-  }
-
-  /* AI fallback defense layers (5 stacked guards). */
-  .layer-stack { margin-top: 22px; display: grid; gap: 10px; }
-  .layer {
-    display: grid;
-    grid-template-columns: 70px 1fr auto;
-    align-items: center;
-    gap: 16px;
-    padding: 14px 18px;
-    border: 1px solid var(--line);
-    background: var(--bg-2);
-    border-radius: 4px;
-  }
-  .layer .n {
-    font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--gold);
-  }
-  .layer .desc { font-size: 14px; color: var(--text); line-height: 1.4; }
-  .layer .desc b { color: var(--text); font-weight: 500; }
-  .layer .tag {
-    font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
-    color: var(--mute); text-transform: uppercase;
-  }
-
-  /* Iteration timeline — tester feedback + paired ship. The build
-     column anchors each row to a real TestFlight release artifact,
-     without any specific date framing (no sprint-speed framing). */
-  .timeline { margin-top: 24px; display: grid; gap: 12px; }
-  .tl-row {
-    display: grid;
-    grid-template-columns: 90px 1fr;
-    gap: 18px;
-    align-items: start;
-    padding: 16px 18px;
-    border: 1px solid var(--line);
-    background: var(--bg-2);
-    border-radius: 4px;
-  }
-  .tl-row .build {
-    font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
-    color: var(--gold); text-transform: uppercase; padding-top: 2px;
-  }
-  .tl-row .body { color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
-  .tl-row .body .feedback {
-    display: block;
-    font-family: var(--mono); font-size: 11px; color: var(--text);
-    background: var(--bg-3); border-left: 2px solid var(--gold);
-    padding: 8px 10px; margin-bottom: 8px;
-  }
-  .tl-row .body .fix { color: var(--text-2); }
-  .tl-row .body .fix b { color: var(--text); font-weight: 500; }
-
-  /* ─── Inline locked-image wrapper ───────────────────────────
-     Used for every real app screenshot that appears inline in
-     the case study (AI Moments, Transparency Problem hero,
-     Mood-Gate diptych). Default state: blurred + a small gold
-     pill telling the reader where to enter the password. Once
-     the user enters the password in section 07, the same
-     sessionStorage flag flips every wrapper on the page to
-     .is-unlocked and all images de-blur together.
-     ───────────────────────────────────────────────────────── */
-  .locked-img {
-    position: relative;
-    border-radius: 26px;
-    overflow: hidden;
-  }
-  .locked-img > img {
-    display: block;
-    width: 100%;
-    height: auto;
-    filter: blur(18px) saturate(.55);
-    transition: filter .45s ease;
-    pointer-events: none;
-    user-select: none;
-  }
-  .locked-img.is-unlocked > img {
-    filter: none;
-    pointer-events: auto;
-    user-select: auto;
-  }
-  .locked-img__hint {
-    position: absolute; left: 50%; top: 50%;
-    transform: translate(-50%, -50%);
-    padding: 10px 14px;
-    background: rgba(8,8,10,.92);
-    border: 1px solid rgba(212,184,106,.45);
-    border-radius: 100px;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--gold);
-    white-space: nowrap;
-    z-index: 2;
-    transition: opacity .35s ease;
-    box-shadow: 0 8px 24px rgba(0,0,0,.5);
-  }
-  .locked-img__hint::before { content: "🔒  "; opacity: .9; }
-  .locked-img.is-unlocked .locked-img__hint {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* Visible banner near the top of the page so first-time readers
-     know to scroll for the password — only shown until unlocked. */
-  .lock-banner {
-    display: flex; align-items: center; gap: 14px;
-    padding: 14px 18px;
-    border: 1px solid rgba(212,184,106,.3);
-    background: rgba(212,184,106,.05);
-    border-radius: 6px;
-    margin-top: 22px;
-  }
-  .lock-banner__icon {
-    width: 32px; height: 32px; border-radius: 50%;
-    background: rgba(212,184,106,.12);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; color: var(--gold); flex-shrink: 0;
-  }
-  .lock-banner__copy {
-    font-size: 13.5px; color: var(--text-2); line-height: 1.45;
-    flex: 1;
-  }
-  .lock-banner__copy b { color: var(--text); font-weight: 500; }
-  .lock-banner__copy a {
-    color: var(--gold); text-decoration: none;
-    border-bottom: 1px dotted rgba(212,184,106,.4);
-  }
-  .is-walkthrough-unlocked .lock-banner { display: none; }
-
-  /* Real iPhone screenshots — used both inline (showing AI in action)
-     and inside the password-gated walkthrough grid. iPhone aspect 9:19.5,
-     rounded to mimic the device, with a soft shadow on dark BG. */
-  .device-shot {
-    border-radius: 26px;
-    background: #0A0A10;
-    box-shadow:
-      0 30px 60px rgba(0,0,0,.55),
-      0 0 0 1px rgba(255,255,255,.06),
-      inset 0 0 0 1px rgba(255,255,255,.04);
-    overflow: hidden;
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  /* Two-up showcase used by the AI Moments section. Each row pairs
-     one screenshot with the prose explaining what AI did there. */
-  .moment {
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: 32px;
-    align-items: start;
-    margin-top: 28px;
-    padding: 26px;
-    border: 1px solid var(--line);
-    background: var(--bg-2);
-    border-radius: 8px;
-  }
-  .moment + .moment { margin-top: 18px; }
-  .moment__img { padding: 0; }
-  .moment__copy h4 {
-    font-family: var(--display); font-size: 20px; font-weight: 500;
-    letter-spacing: -.01em; line-height: 1.25; color: var(--text);
-    margin: 0 0 12px;
-  }
-  .moment__copy .role {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--gold);
-    margin-bottom: 4px;
-  }
-  .moment__copy .role::before {
-    content: ""; width: 7px; height: 7px; border-radius: 50%;
-    background: var(--gold); box-shadow: 0 0 8px var(--gold-glow);
-  }
-  .moment__copy p { font-size: 14px; line-height: 1.6; color: var(--text-2); margin: 0 0 12px; }
-  .moment__copy .quote {
-    font-family: var(--mono); font-size: 12.5px; color: var(--text);
-    padding: 12px 14px; background: var(--bg-3);
-    border-left: 2px solid var(--gold); margin: 10px 0;
-  }
-  .moment__copy .quote em { color: var(--gold); font-style: normal; }
-  .moment__copy .stack {
-    margin-top: 14px;
-    display: flex; gap: 6px; flex-wrap: wrap;
-  }
-  .moment__copy .pill {
-    font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
-    text-transform: uppercase; color: var(--mute);
-    border: 1px solid var(--line-3); padding: 5px 9px; border-radius: 100px;
-  }
-
-  /* Timeline rows with side-by-side before/after screenshots. */
-  .tl-shot {
-    margin-top: 16px;
-    display: grid;
-    grid-template-columns: 180px 1fr 180px;
-    gap: 22px;
-    align-items: center;
-    padding: 18px;
-    border: 1px solid var(--line);
-    background: var(--bg-2);
-    border-radius: 6px;
-  }
-  .tl-shot__cap {
-    text-align: center;
-  }
-  .tl-shot__cap .label {
-    display: block;
-    font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--mute);
-    margin-top: 10px;
-  }
-  .tl-shot__cap .label b { color: var(--gold); font-weight: 500; }
-  .tl-shot__copy h4 {
-    font-family: var(--display); font-size: 17px; font-weight: 500;
-    letter-spacing: -.01em; margin: 0 0 10px; color: var(--text);
-  }
-  .tl-shot__copy p { font-size: 13.5px; line-height: 1.55; margin: 0; color: var(--text-2); }
-  .tl-shot__copy .arrow {
-    text-align: center;
-    font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
-    color: var(--gold); margin: 8px 0;
-  }
-
-  /* The blurred / password-gated zone. */
-  .lock-wrap { position: relative; margin-top: 24px; }
-  .lock-content {
-    filter: blur(16px);
-    transition: filter .4s ease;
-    pointer-events: none;
-    user-select: none;
-  }
-  .lock-wrap.is-unlocked .lock-content {
-    filter: none;
-    pointer-events: auto;
-    user-select: auto;
-  }
-  .lock-overlay {
-    position: absolute; inset: 0;
-    display: flex; align-items: center; justify-content: center;
-    z-index: 5;
-    transition: opacity .35s ease;
-  }
-  .lock-wrap.is-unlocked .lock-overlay {
-    opacity: 0; pointer-events: none;
-  }
-  .lock-card {
-    background: rgba(13, 13, 17, .92);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    border: 1px solid var(--line-3);
-    border-radius: 8px;
-    padding: 28px 30px;
-    max-width: 420px;
-    width: calc(100% - 48px);
-    box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(212,184,106,.12);
-    text-align: center;
-  }
-  .lock-card .lock-eyebrow {
-    font-family: var(--mono); font-size: 10px; letter-spacing: .14em;
-    color: var(--gold); text-transform: uppercase; display: inline-flex;
-    align-items: center; gap: 8px;
-  }
-  .lock-card .lock-eyebrow::before {
-    content: ""; width: 7px; height: 7px; border-radius: 50%;
-    background: var(--gold); box-shadow: 0 0 8px var(--gold-glow);
-  }
-  .lock-card h3 {
-    font-family: var(--display); font-size: 22px; font-weight: 500;
-    letter-spacing: -.01em; line-height: 1.25; color: var(--text);
-    margin: 10px 0 6px;
-  }
-  .lock-card p {
-    font-size: 13px; line-height: 1.55; color: var(--text-2);
-    margin: 0 0 18px;
-  }
-  .lock-form { display: flex; gap: 8px; }
-  .lock-form input {
-    flex: 1; min-width: 0;
-    background: var(--bg-3); color: var(--text);
-    border: 1px solid var(--line); border-radius: 4px;
-    padding: 11px 14px;
-    font-family: var(--mono); font-size: 13px;
-    letter-spacing: .04em;
-    outline: none;
-    transition: border-color .2s ease, box-shadow .2s ease;
-  }
-  .lock-form input:focus {
-    border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(212,184,106,.12);
-  }
-  .lock-form button {
-    background: var(--gold); color: #1A1208;
-    border: 0; border-radius: 4px;
-    padding: 11px 18px;
-    font-family: var(--mono); font-size: 11px; font-weight: 500;
-    letter-spacing: .14em; text-transform: uppercase;
-    cursor: pointer;
-    transition: background .2s ease, transform .1s ease;
-  }
-  .lock-form button:hover { background: var(--gold-2); }
-  .lock-form button:active { transform: translateY(1px); }
-  .lock-hint {
-    margin-top: 14px;
-    font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
-    color: var(--mute); text-transform: uppercase;
-  }
-  .lock-hint a { color: var(--gold); text-decoration: none; }
-  .lock-hint a:hover { text-decoration: underline; }
-  .lock-error {
-    margin-top: 10px;
-    font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
-    color: #FF6B6B; text-transform: uppercase;
-    min-height: 12px;
-    opacity: 0;
-    transition: opacity .2s ease;
-  }
-  .lock-error.is-visible { opacity: 1; }
-
-  /* Mock screenshot grid behind the lock (gets blurred). */
-  .shot-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-    padding: 14px;
-    background: var(--bg-3);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-  }
-  .shot {
-    aspect-ratio: 9 / 19.5;
-    border-radius: 18px;
-    background:
-      linear-gradient(180deg, rgba(255,122,47,.30), rgba(255,59,48,.12) 40%, rgba(20,12,8,.85)),
-      radial-gradient(circle at 50% 30%, rgba(255,213,168,.4), transparent 60%),
-      var(--bg-2);
-    border: 1px solid rgba(255,122,47,.25);
-    position: relative;
-    overflow: hidden;
-  }
-  .shot::after {
-    content: "Bitez"; position: absolute; left: 0; right: 0; top: 38%;
-    text-align: center; font-family: var(--display); font-size: 14px;
-    color: rgba(255,255,255,.85); letter-spacing: .02em;
-  }
-  .shot.alt {
-    background:
-      linear-gradient(180deg, rgba(28,20,16,.65), rgba(10,7,6,.95)),
-      radial-gradient(circle at 50% 25%, rgba(255,122,47,.45), transparent 55%),
-      var(--bg-2);
-  }
-  .shot.alt::after { content: "Tonight's pick"; }
-  .shot.alt2 {
-    background:
-      linear-gradient(180deg, rgba(255,122,47,.18), rgba(28,20,16,.95)),
-      var(--bg-2);
-  }
-  .shot.alt2::after { content: "Why this one"; }
-  .shot.alt3 {
-    background:
-      linear-gradient(180deg, rgba(20,16,12,.95), rgba(10,7,6,1)),
-      radial-gradient(circle at 50% 70%, rgba(255,122,47,.3), transparent 50%),
-      var(--bg-2);
-  }
-  .shot.alt3::after { content: "Settings"; }
-
-  .testflight-cta {
-    margin-top: 22px;
-    display: flex; flex-wrap: wrap; gap: 14px;
-    padding: 18px 20px;
-    border: 1px solid var(--gold); border-radius: 6px;
-    background: rgba(212,184,106,.06);
-    align-items: center; justify-content: space-between;
-  }
-  .testflight-cta .copy {
-    font-size: 14px; color: var(--text);
-  }
-  .testflight-cta .copy b { color: var(--gold); font-weight: 500; }
-  .testflight-cta a {
-    font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
-    text-transform: uppercase; color: var(--gold);
-    border: 1px solid var(--gold); padding: 10px 16px; border-radius: 4px;
-    text-decoration: none;
-    transition: background .2s ease, color .2s ease;
-  }
-  .testflight-cta a:hover { background: var(--gold); color: #1A1208; }
-
-  @media (max-width: 900px) {
-    .ai-arch { grid-template-columns: 1fr; }
-    .ai-arch__mid { flex-direction: row; padding: 8px 0; }
-    .ai-arch__mid .arrow { width: 60px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0 8px; }
-    .stage-grid { grid-template-columns: 1fr; }
-    .layer { grid-template-columns: 50px 1fr; }
-    .layer .tag { display: none; }
-    .tl-row { grid-template-columns: 1fr; gap: 6px; }
-    .moment { grid-template-columns: 1fr; gap: 18px; }
-    .moment__img { max-width: 240px; margin: 0 auto; }
-    .tl-shot { grid-template-columns: 1fr; }
-    .tl-shot__cap { max-width: 200px; margin: 0 auto; }
-    .shot-grid { grid-template-columns: repeat(2, 1fr); }
-    .testflight-cta { flex-direction: column; align-items: flex-start; }
-  }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/home.css?v=3" />
+<link rel="stylesheet" href="../css/case.css?v=6" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
-<body class="project-page">
+<body class="case hud-on" style="--accent:#FFC772">
 
-<script src="../js/main.js" defer></script>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fx-scrim" aria-hidden="true"></div>
+<div class="fx-grain" aria-hidden="true"></div>
+<div class="fx-scan" aria-hidden="true"></div>
 
-<nav class="proj-nav">
-  <a class="proj-nav__brand" href="../index.html">Jestaz<span class="dot"></span></a>
-  <div class="proj-nav__links">
-    <a href="../index.html">Home</a>
-    <a href="../index.html#selected" data-jump="#selected">Works</a>
-    <a href="../index.html#about" data-jump="#about">About</a>
-    <a href="mailto:yxhzdm@gmail.com">Contact</a>
-  </div>
-</nav>
+<div class="arrive" aria-hidden="true"><span>Case 04 / 08 — Bitez</span><span>Loading</span></div>
+<div class="curtain" aria-hidden="true"><span class="curtain__label">Next case</span></div>
+<div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><em class="cursor__label"></em></span></div>
 
-<div class="dotgrid"></div>
-<div class="vignette"></div>
-
-<header class="proj-hero">
-  <div class="proj-hero__eyebrow">
-    <span class="swatch"></span>
-    <span>[ iOS APP · PRODUCT AI · LIVE ON APP STORE · 2026 ]</span>
-  </div>
-  <h1 class="h-display proj-hero__title">Bitez · <span style="color: var(--gold);">on-device AI for what to eat.</span></h1>
-  <p class="proj-hero__sub">You're hungry. You open the app. It picks <em>one</em> restaurant for you — not fifty — and explains why in a sentence you'd actually want to read. <strong>This case study is about giving the AI only the jobs it's good at (reading what you typed, writing the friendly explanation) and keeping every real decision somewhere the user can see. Plus the hardest design problem of single-pick recommenders: making the user feel heard even when the algorithm picks the same place again.</strong></p>
+<header class="nav">
+  <a class="nav__brand" href="../index.html" data-transition>Jestaz Yao<i></i></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="../index.html#work" data-transition><span>Work</span></a>
+    <a href="../index.html#selected" data-transition><span>Archive</span></a>
+    <a href="../index.html#about" data-transition><span>About</span></a>
+    <a href="mailto:yxhzdm@gmail.com"><span>Contact</span></a>
+    <a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener"><span>Résumé ↗</span></a>
+  </nav>
+  <a class="nav__next" href="../demon-rising/index.html" data-transition><i>Next</i> Demon Rising →</a>
+  <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
 </header>
 
-<section class="proj-meta proj-meta--five">
-  <div class="proj-meta__cell"><span class="k">→ CORE NEED</span><span class="v">"I'm hungry. Tell me one place to go right now — and why." Replace endless feeds with a single confident pick the user can audit, change their mind on, and trust again next time.</span></div>
-  <div class="proj-meta__cell"><span class="k">→ STATUS</span><span class="v">Live on the App Store · launched 2026 · iterated with internal + external testers throughout the beta phase · every build paired to a specific piece of tester feedback.</span></div>
-  <div class="proj-meta__cell"><span class="k">→ MY ROLE</span><span class="v">Co-founder · Product AI designer + iOS engineer. I designed and built the entire app — prompt design, on-device LLM integration, recommender, hallucination guards, sticky reasoning, transparent UI for non-obvious algorithm decisions, brand and visual system.</span></div>
-  <div class="proj-meta__cell"><span class="k">→ TEAM</span><span class="v">Co-founder: <strong>Akhil Tadiparthi</strong> — runs <strong>Duo Craft</strong> (the publishing entity on the App Store listing), holds the Apple Developer account, and handles incorporation, legal, finance, and distribution. The split lets me focus 100% on product and build.</span></div>
-  <div class="proj-meta__cell"><span class="k">→ STACK</span><span class="v">SwiftUI · iOS 17/26 · Apple Foundation Models (on-device LLM) · Google Places (New) · WeatherKit · MetricKit · 100% on-device, no backend.</span></div>
-</section>
+<nav class="chapters" aria-label="Chapters"></nav>
+<div class="hud hud--bl" aria-hidden="true"><span>Case 04 · Bitez</span><span class="hud__sep">/</span><span data-clock>--:--:--</span><span class="hud__sep">/</span><span>NYC</span></div>
+<div class="hud hud--br" aria-hidden="true"><span class="hud__scene"><b data-ch>CH.01</b></span><span class="hud__rail"><i data-progress></i></span></div>
 
-<div class="proj-section">
-  <div class="proj-stats" style="grid-template-columns: repeat(4, 1fr); margin-top: 0;">
-    <div class="proj-stat"><div class="v">2</div><div class="k">Apple Foundation Models touchpoints · narrowly scoped</div></div>
-    <div class="proj-stat"><div class="v">100%</div><div class="k">picks ship with user-auditable reasoning</div></div>
-    <div class="proj-stat"><div class="v">0</div><div class="k">hallucinated narrations · model output rejected if unanchored</div></div>
-    <div class="proj-stat"><div class="v">1/day</div><div class="k">typical Google Places call per user, after caching kicks in</div></div>
-  </div>
-</div>
+<main>
 
-<section class="proj-section">
-  <span class="eyebrow">01 / THE CORE NEED</span>
-  <h2 class="h-display">"Just tell me where to eat" is a <em>decision</em> request — not a discovery request.</h2>
-  <p class="lede">Existing apps treat hunger like a research project. Open Yelp, Google Maps, OpenTable — every one shows a 50-item list sorted by something opaque, and transfers the work of deciding from app to user. The actual job-to-be-done is <strong>"hand me a single confident pick, with the reasoning I can audit, in the time it takes me to put my shoes on."</strong> The product builds outward from that one act.</p>
-
-  <div class="proj-points">
-    <div class="proj-point">
-      <span class="n">→ DECISION FATIGUE</span>
-      <h4>50 options ≠ help.</h4>
-      <p>Showing more transfers cognitive load onto the user. A confident product picks one. The only way to do that without being wrong a lot is to have a <strong>reasoning system the user can interrogate</strong> when they disagree.</p>
+  <!-- ============ HERO ============ -->
+  <header class="c-hero" data-stop="top" data-chapter="Overview">
+    <div class="c-hero__eyebrow reveal" style="--d:0">
+      <span class="chip"><span class="led"></span>Live on the App Store</span>
+      <span class="chip chip--ghost">iOS · Product AI · co-founder · 2026</span>
     </div>
-    <div class="proj-point">
-      <span class="n">→ TRUST DEFICIT</span>
-      <h4>Recommendations need receipts.</h4>
-      <p>"We picked this because of X, Y, Z" beats "trending now." Every reason is sourced (rating · weather · your taste · distance · time · budget) and shown explicitly. <strong>Showing the work is what makes one-pick viable.</strong></p>
-    </div>
-    <div class="proj-point">
-      <span class="n">→ MOMENT-AWARENESS</span>
-      <h4>Mood + weather + budget + history all matter.</h4>
-      <p>The same person at noon on Wednesday and 9pm on Friday wants different things. The recommender reads time, weather, learned price tier, recently-presented set, and a single user-chosen mood. The AI's job is to make that read feel <strong>human, not algorithmic</strong>.</p>
-    </div>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">02 / AI ARCHITECTURE</span>
-  <h2 class="h-display">The model translates. <em>Code decides.</em> Both layers are visible to the user.</h2>
-  <p class="lede">This is the central Product AI question on every product I design: <strong>what is the model allowed to decide?</strong> In Bitez the answer is narrow on purpose. The LLM (Apple Foundation Models, on-device) gets two jobs — both about turning messy human language into something deterministic code can work with, or rendering deterministic code's output in human language. Everything that affects the actual recommendation runs through plain Swift.</p>
-
-  <div class="ai-arch">
-    <div class="ai-arch__col">
-      <span class="lbl">→ LLM SIDE · Apple Foundation Models</span>
-      <h4>Reads intent. Writes warmth.</h4>
-      <ul>
-        <li><b>Parse free-text dish requests.</b> "Curry-something hearty" / "ramyon" / "fish that doesn't smell." Returns a typed <code>DishIntent</code> the recommender can use.</li>
-        <li><b>Narrate the pick in friend-voice.</b> One warm sentence + 3 short reasons, grounded only in the deterministic reasoning facts. Tone the user actually wants to read.</li>
-        <li><b>Nothing the user can't override.</b> Both outputs are advisory; the underlying signals are always visible if AI fails or hallucinates.</li>
-      </ul>
-    </div>
-
-    <div class="ai-arch__mid">
-      <span>HANDOFF</span>
-      <div class="arrow"></div>
-      <span>JSON</span>
-      <div class="arrow"></div>
-      <span>SCORING</span>
-    </div>
-
-    <div class="ai-arch__col alt">
-      <span class="lbl alt">→ CODE SIDE · deterministic recommender</span>
-      <h4>Picks the place. Justifies the pick.</h4>
-      <ul>
-        <li><b>Weighted scoring</b> across rating, distance, walkability, cuisine match, mood bias, budget tier, learned history, and a recently-presented penalty for variety.</li>
-        <li><b>The reasoning engine</b> mines facts from sourced signals — Ratings, Weather, Your taste, Distance, Time, Your budget — each carrying a strength score the UI ranks.</li>
-        <li><b>Honesty fact for budget mismatch:</b> if a $$ wins for a $$$$ user, the engine surfaces a dedicated fact explaining why — turned a perceived bug into the most-loved feature in testing.</li>
-      </ul>
-    </div>
-  </div>
-
-  <p class="lede" style="margin-top:32px; text-align:center; font-family:var(--mono); color:var(--gold); font-size:14px; letter-spacing:.08em;">[ MODEL READS · CODE DECIDES · MODEL NARRATES ]</p>
-</section>
-
-<!-- ─────────────────────────────────────────────────────────────
-     SECTION 03 — Two AI moments, shown.
-     This is the heart of the Product AI case study: each of the two
-     model touchpoints, rendered in a real screenshot with the prose
-     describing what the LLM is doing in that exact frame.
-     ───────────────────────────────────────────────────────────── -->
-<section class="proj-section">
-  <span class="eyebrow">03 / TWO AI MOMENTS, SHOWN</span>
-  <h2 class="h-display">Both AI touchpoints, captured <em>in the live app</em>.</h2>
-  <p class="lede">Apple's on-device LLM has two narrow, high-leverage jobs in Bitez. Below are real frames from the live App Store build — the model isn't simulated, the screenshots aren't mockups. Each one shows exactly what the LLM contributes and what's still being decided by deterministic code underneath.</p>
-
-  <div class="moment">
-    <div class="moment__img">
-      <div class="locked-img" data-bb-lock>
-        <img class="device-shot"
-             src="../site-media/bestbite/04-calibration-live-data.png"
-             alt="Bitez calibration screen — Found 20 spots near 113564, Filtering by $$$$ budget, Matching French, Locking in Spicy lover" />
-        <span class="locked-img__hint">Enter password below to view</span>
-      </div>
-    </div>
-    <div class="moment__copy">
-      <span class="role">Moment 01 · PARSE</span>
-      <h4>Free-text dish intent → structured cuisine, mood, and flags.</h4>
-      <p>The calibration screen replays everything the user just said. The last row — <strong>"Locking in Spicy lover"</strong> — is the Foundation Models output. The user didn't pick "Spicy" from a list; they typed it (or "curry-something hearty", or "fish that doesn't smell"), and Apple's on-device LLM extracted it into a typed <code>DishIntent</code> the recommender knows how to use.</p>
-      <div class="quote">User input: <em>"curry-something hearty"</em><br/>LLM output: <code>{ dish: "curry", cuisine: "Indian", isHearty: true }</code></div>
-      <p>The model never picks the restaurant. It only converts messy phrasing into structured fields. A 110-entry keyword dictionary acts as the safety net — instant on common cases, the LLM only runs when the dictionary can't pin a cuisine. The result feels like the app understood you.</p>
-      <div class="stack">
-        <span class="pill">Apple Foundation Models</span>
-        <span class="pill">@Generable schema</span>
-        <span class="pill">Keyword fallback · 110+ entries</span>
-        <span class="pill">5s timeout race</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="moment">
-    <div class="moment__img">
-      <div class="locked-img" data-bb-lock>
-        <img class="device-shot"
-             src="../site-media/bestbite/05-pick-budget-honesty.png"
-             alt="Bitez pick view — Nami Nori West Village, friend-voice narration above, budget honesty fact below explaining why $$ won when user said $$$$" />
-        <span class="locked-img__hint">Enter password below to view</span>
-      </div>
-    </div>
-    <div class="moment__copy">
-      <span class="role">Moment 02 · NARRATE</span>
-      <h4>Sourced reasoning facts → one warm sentence the user actually wants to read.</h4>
-      <p>The line above the restaurant name — <em>"Jestaz, Out of everything nearby, Nami Nori West Village is the one. Trust me."</em> — is the model speaking. But it's not free-styling. It's reading the deterministic reasoning facts (rating, distance, walking time, mood, weather, recently-presented penalty, the budget-honesty fact below) and rewriting them in one sentence.</p>
-      <div class="quote">Hallucination guard: the line is rejected if it doesn't mention the <em>restaurant name</em>, <em>cuisine</em>, or <em>user's named dish</em>. If it fails, the template version takes over and the user never knows.</div>
-      <p>Underneath, the deterministic reasoning is still visible — every fact is sourced (BUDGET in this frame), strength-ranked, and auditable. <strong>The AI adds warmth; it doesn't replace the math.</strong> When a user changes their budget and the same place wins, the reasoning row labelled "Still your best match" is sticky — AI narration can't overwrite the honest fact underneath.</p>
-      <div class="stack">
-        <span class="pill">@Generable AINarrationSchema</span>
-        <span class="pill">Hallucination guard</span>
-        <span class="pill">Grounded on facts</span>
-        <span class="pill">Sticky reasoning</span>
-      </div>
-    </div>
-  </div>
-
-  <p class="lede" style="margin-top:32px;">Two bounded jobs. Both about <em>language</em> — reading user phrasing, writing the explanation. Neither one ever decides anything that touches money, distance, or the actual pick.</p>
-</section>
-
-<!-- ─────────────────────────────────────────────────────────────
-     SECTION 03.5 — The learning loop.
-     Bitez gets smarter the more you use it — without ever sending
-     your taste data anywhere. This is the section that defends the
-     "privacy by default" promise against the "but doesn't it need
-     data to be useful?" pushback. The answer is: yes, and the
-     data is the only thing the user actually generates — local
-     counts of what they actually committed to. Cap the math so
-     it can't override explicit preferences, and the loop becomes
-     a quiet upgrade instead of a creepy profile.
-     ───────────────────────────────────────────────────────────── -->
-<section class="proj-section">
-  <span class="eyebrow">04 / THE LEARNING LOOP</span>
-  <h2 class="h-display">Bitez gets smarter every visit — and the data never <em>leaves</em> your phone.</h2>
-  <p class="lede">The privacy promise and the personalization promise usually fight. A normal app says: <em>"to recommend better, we need your behaviour."</em> Then it ships that behaviour to a server, models you, and the more it knows the better it pretends to be. Bitez does the opposite: every "I'm going" tap is a private signal recorded in a counter on the device. After 5 commits the recommender knows what you actually pick — without anyone else knowing anything.</p>
-
-  <div class="ai-arch" style="margin-top: 32px;">
-    <div class="ai-arch__col">
-      <span class="lbl">EXPLICIT (what you typed)</span>
-      <h4>Onboarding declaration.</h4>
-      <ul style="margin: 0; padding-left: 18px; line-height: 1.7; font-size: 14.5px;">
-        <li><b>cuisines: [italian, korean]</b> — the chips you tapped at sign-up</li>
-        <li><b>budget: $$</b> — the tier you said you live at</li>
-        <li><b>dietary: [vegetarian]</b> — declared filters</li>
-        <li><b>maxDistance: nearby</b> — how far you said you'll walk</li>
-      </ul>
-      <p style="margin-top: 14px; font-size: 13px; color: var(--text-dim);">These are <em>what you said</em>. Treated as ground truth at cold start, because the app doesn't have anything else to go on yet.</p>
-    </div>
-    <div class="ai-arch__sep" aria-hidden="true">→</div>
-    <div class="ai-arch__col">
-      <span class="lbl">IMPLICIT (what you actually do)</span>
-      <h4>Local on-device counts.</h4>
-      <ul style="margin: 0; padding-left: 18px; line-height: 1.7; font-size: 14.5px;">
-        <li><code>likedCuisines: ["japanese": 5, "italian": 1]</code></li>
-        <li><code>likedPriceLevels: [3: 4, 2: 1]</code></li>
-        <li><code>recentVisits: [last 10 "I'm going" snapshots]</code></li>
-        <li><code>seen: [skipped IDs for current session]</code></li>
-      </ul>
-      <p style="margin-top: 14px; font-size: 13px; color: var(--text-dim);">These are <em>what you actually picked</em>. Live counters, never reset on app close, never synced anywhere. The user who declared $$ but keeps choosing $$$ gets a quiet $$$ bias from then on — without ever being told "you're a $$$ person now."</p>
-    </div>
-  </div>
-
-  <p class="lede" style="margin-top: 36px;">The math is deliberately bounded. Implicit signals are <strong>+bonus on top of the explicit framework</strong>, never a replacement for it. A user who declared "no Japanese" gets that respected even if they accidentally tapped one Japanese place — the explicit veto wins. Implicit cuisine gets up to <code>+18</code> in Special mood; price-tier learning caps at <code>+6</code> as a tiebreaker. The recommender can lean into what you do, but it can't override what you said.</p>
-
-  <p class="lede" style="margin-top: 14px;">What the app deliberately <em>doesn't</em> learn is just as important: no negative dampening on cuisines you skipped (that's a confirmation-bias loop where you stop seeing whole categories), no time-of-day × cuisine cross-tables (would overfit in 1.0 with 3-5 data points and pin a user to one mood-shape forever), no cross-user collaborative filtering at all (would require an account and a server — kills the privacy promise dead). Each one is queued as a 2.0 candidate when there's enough usage data to make the math honest.</p>
-
-  <div class="layout-2col" style="margin-top: 32px;">
-    <div class="layout-2col__cell">
-      <h4 style="font-family: var(--display); font-weight: 500; font-size: 17px; letter-spacing: -.01em; margin: 0 0 10px;">Where the user sees it.</h4>
-      <p style="font-size: 14.5px; line-height: 1.65; color: var(--text-dim);">Settings → <em>Recent visits</em>. Five most recent "I'm going" taps, tap to re-open in Google Maps or Apple Maps. The only visible surface of the learning data — everything else lives quietly inside the scorer. Users who want to see the model see it; users who don't, don't.</p>
-    </div>
-    <div class="layout-2col__cell">
-      <h4 style="font-family: var(--display); font-weight: 500; font-size: 17px; letter-spacing: -.01em; margin: 0 0 10px;">Where the design discipline shows up.</h4>
-      <p style="font-size: 14.5px; line-height: 1.65; color: var(--text-dim);">Reset everything in Settings is one tap. The "you're being learned about" anxiety is mitigated by making the data visibly cheap to throw away. The privacy promise isn't a clause buried in the EULA — it's an action button two screens deep.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ─────────────────────────────────────────────────────────────
-     SECTION 05 — Two modes, two pools.
-     The Eat / Cafe split is architectural, not a filter chip:
-     different Google fetch, different scoring branch, different
-     cache pool, different Settings section. This section makes
-     the case that giving the recommender two CONTEXTS instead of
-     one universal "find food" pool is the cleanest answer to
-     "I'm hungry" vs "I want to sit and work for 2 hours."
-     ───────────────────────────────────────────────────────────── -->
-<section class="proj-section">
-  <span class="eyebrow">05 / TWO MODES, TWO POOLS</span>
-  <h2 class="h-display">A user looking for dinner and a user looking for a cafe are <em>different products</em>. The toggle reflects that.</h2>
-  <p class="lede">Most restaurant-finder apps put a "Cafes" filter chip on the same list and call it a feature. That's wrong, because the success criteria genuinely differ — a dinner pick is rated on food quality, price tier, occasion fit; a cafe pick is rated on dwell-time signals (real seating, wifi-mention rate, noise level, room to spread out a laptop for two hours). Same word, "place to eat," very different shopping list. Bitez doesn't share the pool. The corner toggle is the visible surface of an architectural split.</p>
-
-  <div class="ai-arch" style="margin-top: 32px;">
-    <div class="ai-arch__col">
-      <span class="lbl">EAT MODE</span>
-      <h4>"I want a meal."</h4>
-      <ul style="margin: 0; padding-left: 18px; line-height: 1.7; font-size: 14.5px;">
-        <li><b>Google types pulled:</b> cuisine-specific <code>*_restaurant</code> types based on the user's saved cuisines (or generic <code>restaurant</code> when none)</li>
-        <li><b>Excluded at API:</b> <code>cafe</code>, <code>coffee_shop</code>, <code>tea_house</code> primaries — Starbucks structurally cannot appear in Eat results</li>
-        <li><b>Rank by:</b> <code>POPULARITY</code> — surfaces the strong, well-reviewed options</li>
-        <li><b>Scoring branch:</b> dish keywords, cuisine match, mood-shifted budget, dietary tags, dish-intent text from the search box</li>
-        <li><b>UI:</b> Mood chips (Quick / Special), dish-intent search button, Cuisines + Dietary visible in Settings</li>
-      </ul>
-    </div>
-    <div class="ai-arch__sep" aria-hidden="true">⇄</div>
-    <div class="ai-arch__col">
-      <span class="lbl">CAFE MODE</span>
-      <h4>"I want to sit and stay."</h4>
-      <ul style="margin: 0; padding-left: 18px; line-height: 1.7; font-size: 14.5px;">
-        <li><b>Google types pulled:</b> <code>cafe</code>, <code>coffee_shop</code>, <code>bakery</code>, <code>breakfast_restaurant</code>, <code>brunch_restaurant</code> (cafes registered as breakfast spots are common in NYC)</li>
-        <li><b>Excluded at API:</b> <code>restaurant</code>, <code>bar</code>, <code>fast_food_restaurant</code> primaries — actual restaurants don't sneak into Cafe results just because they serve coffee</li>
-        <li><b>Rank by:</b> <code>DISTANCE</code> — popularity drags in Magnolia/Levain 30 min away; the local independent that's actually walkable wins</li>
-        <li><b>Scoring branch:</b> review-count as capacity proxy, <code>dineIn</code> for real seating, <code>editorialSummary</code> scanned for "cozy / quiet / intimate," price tier INVERTED so $-$$ wins</li>
-        <li><b>UI:</b> Mood chips hidden (no Quick/Special — irrelevant to working from a cafe); dish intent disabled; "Cafe extras" Settings (Real seating preferred, Outdoor preferred, Quieter places preferred)</li>
-      </ul>
-    </div>
-  </div>
-
-  <p class="lede" style="margin-top: 32px;">The cache layer follows the split. Each fetch signature carries the context as its first axis (<code>"dining"</code> vs <code>"cafe"</code>), so the two pools never overlap or evict each other in the 8-signature LRU bundle. A user who toggles back and forth doesn't lose what they had — the cafe pool sleeps while the dining pool is active and vice-versa. The Settings sheet adapts: cuisines and dietary sections vanish when the context is Cafe (they describe meals, not work spots); "Cafe extras" appears in their place. Two contexts, two scorers, two Settings shapes — one navigation shell.</p>
-
-  <p class="lede" style="margin-top: 14px;">The design question that made this section worth writing: <strong>when should a product give the user a context switch vs a filter?</strong> A filter says "here's the same data, sliced differently." A context says "here's a different question, asked differently, answered differently." The threshold I held: if the WINNING signals change shape — not just weights, but which signals enter the math at all — then it's a context, not a filter. Dinner picks weight dish keywords; cafe picks weight dwell-time signals. Different shape. Two modes earned the split.</p>
-</section>
-
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
-  .ds-flow { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:26px; }
-  @media (max-width:900px){ .ds-flow{ grid-template-columns:repeat(2,1fr);} }
-  @media (max-width:540px){ .ds-flow{ grid-template-columns:1fr;} }
-  .ds-layer { border:1px solid var(--line); background:var(--bg-2); border-radius:6px; padding:18px; }
-  .ds-layer .lbl { font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); }
-  .ds-layer h4 { font-family:var(--display); font-size:16px; font-weight:500; margin:8px 0 6px; color:var(--text); letter-spacing:-.01em; }
-  .ds-layer p { font-size:12.5px; line-height:1.5; color:var(--text-2); margin:0; }
-  .ds-layer .ct { font-family:var(--mono); font-size:11px; color:var(--mute); margin-top:8px; display:block; }
-  .ds-block { margin-top:30px; }
-  .ds-block > .cap { font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); margin-bottom:14px; }
-  .ds-block > .cap b { color:var(--gold); font-weight:500; }
-  .ds-swgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
-  @media (max-width:760px){ .ds-swgrid{ grid-template-columns:repeat(3,1fr);} }
-  .ds-sw { border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--bg-2); }
-  .ds-sw .chip { height:62px; }
-  .ds-sw .meta { padding:8px 10px; }
-  .ds-sw .nm { font-family:var(--mono); font-size:10.5px; color:var(--text); letter-spacing:.02em; }
-  .ds-sw .hx { font-family:var(--mono); font-size:9.5px; color:var(--mute); margin-top:2px; }
-  .ds-surfaces { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
-  @media (max-width:640px){ .ds-surfaces{ grid-template-columns:1fr;} }
-  .ds-mode { border:1px solid var(--line); border-radius:10px; padding:16px; }
-  .ds-mode .mlbl { font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:12px; display:block; }
-  .ds-mode .srow { display:flex; gap:8px; }
-  .ds-mode .scol { flex:1; text-align:center; }
-  .ds-mode .sbox { height:40px; border-radius:6px; border:1px solid rgba(128,128,128,.25); }
-  .ds-mode .stxt { font-family:var(--mono); font-size:8.5px; margin-top:5px; display:block; }
-  .ds-type { margin-top:6px; display:grid; gap:2px; }
-  .ds-type .trow { display:grid; grid-template-columns:140px 1fr; align-items:baseline; gap:18px; padding:9px 0; border-top:1px solid var(--line); }
-  .ds-type .trow:first-child { border-top:0; }
-  .ds-type .tk { font-family:var(--mono); font-size:10.5px; color:var(--gold); letter-spacing:.04em; }
-  .ds-type .tv { font-family:'Inter',sans-serif; color:var(--text); line-height:1.05; }
-  .ds-scale { display:grid; gap:7px; margin-top:4px; }
-  .ds-scale .row { display:flex; align-items:center; gap:14px; }
-  .ds-scale .row .k { font-family:var(--mono); font-size:10.5px; color:var(--text-2); width:120px; }
-  .ds-scale .row .bar { height:14px; border-radius:3px; background:linear-gradient(90deg,#FF3B30,#FF9500); }
-  .ds-radius { display:flex; flex-wrap:wrap; gap:14px; margin-top:4px; }
-  .ds-radius .ri { text-align:center; }
-  .ds-radius .rb { width:58px; height:58px; background:linear-gradient(135deg,#FF3B30,#FF7A18); }
-  .ds-radius .rk { font-family:var(--mono); font-size:9.5px; color:var(--mute); margin-top:6px; display:block; }
-  .ds-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
-  .ds-tags span { font-family:var(--mono); font-size:11px; color:var(--text-2); border:1px solid var(--line); background:var(--bg-2); border-radius:999px; padding:6px 12px; }
-  .ds-tags span b { color:var(--gold); font-weight:500; }
-</style>
-<section class="proj-section">
-  <span class="eyebrow">06 / DESIGN SYSTEM</span>
-  <h2 class="h-display">A design system <em>lifted from the code</em> — not drawn beside it.</h2>
-  <p class="lede">Bitez ships with its own design system, and every value in it was extracted straight from the shipped SwiftUI — so the source of truth is the app, and the design file can't drift away from what users actually see. It's structured the way a production library should be: raw <strong>primitives</strong> feed <strong>semantic</strong> tokens (with real Light/Dark modes), which feed a <strong>component set</strong>, which assemble into <strong>screen patterns</strong>. Screens are built only by composing component instances &mdash; never hand-drawn &mdash; so a token change ripples everywhere at once.</p>
-  <div class="proj-stats" style="grid-template-columns: repeat(4, 1fr); margin-top:6px;">
-    <div class="proj-stat"><div class="v">35</div><div class="k">raw color primitives</div></div>
-    <div class="proj-stat"><div class="v">23&times;2</div><div class="k">semantic tokens &middot; Light + Dark modes</div></div>
-    <div class="proj-stat"><div class="v">~30</div><div class="k">components &middot; 46 icons &middot; variants + slots</div></div>
-    <div class="proj-stat"><div class="v">9</div><div class="k">screen patterns &middot; 100% instance-built</div></div>
-  </div>
-  <div class="ds-flow">
-    <div class="ds-layer"><span class="lbl">&rarr; LAYER 1 &middot; PRIMITIVES</span><h4>Raw values</h4><p>The literal palette from <code>BBColor</code> &mdash; brand reds, warm accents, ink darks, neutrals, alphas. No semantics yet.</p><span class="ct">35 colors</span></div>
-    <div class="ds-layer"><span class="lbl">&rarr; LAYER 2 &middot; SEMANTIC</span><h4>Meaning + modes</h4><p>surface / text / border / brand / status. Each aliases a primitive per mode, so Light and Dark are one switch.</p><span class="ct">23 tokens &times; 2 modes</span></div>
-    <div class="ds-layer"><span class="lbl">&rarr; LAYER 3 &middot; TYPE + NUMBER</span><h4>Rhythm</h4><p>A 30-style Inter ramp grounded in real iOS sizes, plus a half-step spacing scale, radius, sizing and stroke tokens.</p><span class="ct">30 text styles &middot; 42 number tokens</span></div>
-    <div class="ds-layer"><span class="lbl">&rarr; LAYER 4 &middot; COMPONENTS &rarr; PATTERNS</span><h4>Assembly</h4><p>Buttons, chips, inputs, list rows, pills, the pick-screen blocks, the driving suite &mdash; composed into 9 full screens.</p><span class="ct">~30 components &rarr; 9 patterns</span></div>
-  </div>
-  <div class="ds-block">
-    <div class="cap">Color &middot; <b>brand + accent + status</b> (the values the app actually paints with)</div>
-    <div class="ds-swgrid">
-      <div class="ds-sw"><div class="chip" style="background:#FF3B30"></div><div class="meta"><div class="nm">brand/tint</div><div class="hx">#FF3B30</div></div></div>
-      <div class="ds-sw"><div class="chip" style="background:#E0271C"></div><div class="meta"><div class="nm">brand/tint-press</div><div class="hx">#E0271C</div></div></div>
-      <div class="ds-sw"><div class="chip" style="background:#FF9500"></div><div class="meta"><div class="nm">brand/accent</div><div class="hx">#FF9500</div></div></div>
-      <div class="ds-sw"><div class="chip" style="background:#FFD5A8"></div><div class="meta"><div class="nm">accent/peach</div><div class="hx">#FFD5A8</div></div></div>
-      <div class="ds-sw"><div class="chip" style="background:#F5E6D3"></div><div class="meta"><div class="nm">accent/sand</div><div class="hx">#F5E6D3</div></div></div>
-      <div class="ds-sw"><div class="chip" style="background:#D4A574"></div><div class="meta"><div class="nm">accent/tan</div><div class="hx">#D4A574</div></div></div>
-      <div class="ds-sw"><div class="chip" style="background:#34C759"></div><div class="meta"><div class="nm">status/success</div><div class="hx">#34C759</div></div></div>
-      <div class="ds-sw"><div class="chip" style="background:#FFCC00"></div><div class="meta"><div class="nm">status/warning</div><div class="hx">#FFCC00</div></div></div>
-      <div class="ds-sw"><div class="chip" style="background:#FF9500"></div><div class="meta"><div class="nm">status/severe</div><div class="hx">#FF9500</div></div></div>
-      <div class="ds-sw"><div class="chip" style="background:#0E0E12"></div><div class="meta"><div class="nm">ink-950</div><div class="hx">#0E0E12</div></div></div>
-      <div class="ds-sw"><div class="chip" style="background:#1F1F26"></div><div class="meta"><div class="nm">ink-800</div><div class="hx">#1F1F26</div></div></div>
-      <div class="ds-sw"><div class="chip" style="background:#F2F2F7"></div><div class="meta"><div class="nm">gray-50</div><div class="hx">#F2F2F7</div></div></div>
-    </div>
-    <div class="ds-surfaces">
-      <div class="ds-mode" style="background:#F2F2F7;">
-        <span class="mlbl" style="color:#1C1C1E;">&#9680; Light mode &middot; semantic surfaces</span>
-        <div class="srow">
-          <div class="scol"><div class="sbox" style="background:#F2F2F7;"></div><span class="stxt" style="color:#48484A;">surface/bg</span></div>
-          <div class="scol"><div class="sbox" style="background:#FFFFFF;"></div><span class="stxt" style="color:#48484A;">surface/card</span></div>
-          <div class="scol"><div class="sbox" style="background:#1C1C1E;"></div><span class="stxt" style="color:#48484A;">text/primary</span></div>
-          <div class="scol"><div class="sbox" style="background:#FF3B30;"></div><span class="stxt" style="color:#48484A;">brand/tint</span></div>
+    <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Bitez</span></span></h1>
+    <p class="c-hero__sub reveal" style="--d:3">The on-device AI that <em>picks one.</em></p>
+    <div class="c-hero__grid">
+      <div class="reveal" style="--d:4">
+        <p class="c-hero__lede">You're hungry. You open the app. It picks <strong>one</strong> restaurant — not fifty — and explains why in a sentence you'd actually want to read. The AI gets only the jobs it's good at: <strong>reading what you typed and writing the explanation.</strong> Every real decision happens in code the user can see — including the hardest moment for any single-pick product: making someone feel heard when the algorithm picks the same place again.</p>
+        <div class="c-hero__ctas">
+          <a class="btn btn--solid" href="https://apps.apple.com/us/app/bitez/id6773829209" target="_blank" rel="noopener">Download on the App Store ↗</a>
         </div>
       </div>
-      <div class="ds-mode" style="background:#0E0E12;">
-        <span class="mlbl" style="color:#FFFFFF;">&#9681; Dark mode &middot; same tokens, re-aliased</span>
-        <div class="srow">
-          <div class="scol"><div class="sbox" style="background:#0E0E12;"></div><span class="stxt" style="color:#9A9AA0;">surface/bg</span></div>
-          <div class="scol"><div class="sbox" style="background:#1F1F26;"></div><span class="stxt" style="color:#9A9AA0;">surface/card</span></div>
-          <div class="scol"><div class="sbox" style="background:#FFFFFF;"></div><span class="stxt" style="color:#9A9AA0;">text/primary</span></div>
-          <div class="scol"><div class="sbox" style="background:#FF3B30;"></div><span class="stxt" style="color:#9A9AA0;">brand/tint</span></div>
+      <dl class="c-meta reveal" style="--d:5">
+        <div><dt>My role</dt><dd>Co-founder · Product AI designer + iOS engineer. Designed and built the entire app: prompts, on-device LLM, recommender, guards, transparent UI, brand and system.</dd></div>
+        <div><dt>Team</dt><dd>Co-founder Akhil Tadiparthi runs Duo Craft (the App Store publisher) — incorporation, legal, finance, distribution.</dd></div>
+        <div><dt>Stack</dt><dd>SwiftUI · iOS 17 / 26 · Apple Foundation Models · Google Places (New) · WeatherKit · MapKit · Vision · 100% on-device, no backend</dd></div>
+        <div><dt>Process</dt><dd>26 builds, each paired to a specific tester observation.</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <div class="c-stats" style="--cols:5">
+    <div class="c-stat glass reveal" style="--d:0"><b data-count="2">2</b><span>AI touchpoints · narrowly scoped</span></div>
+    <div class="c-stat glass reveal" style="--d:1"><b data-count="100%">100%</b><span>Picks ship with auditable reasoning</span></div>
+    <div class="c-stat glass reveal" style="--d:2"><b data-count="0">0</b><span>Unanchored narrations shown</span></div>
+    <div class="c-stat glass reveal" style="--d:3"><b>~1/day</b><span>Google Places call per user, cached</span></div>
+    <div class="c-stat glass reveal" style="--d:4"><b data-count="26">26</b><span>Tester-driven builds</span></div>
+  </div>
+
+  <!-- ============ 01 CORE NEED ============ -->
+  <section class="c-sec" data-stop data-chapter="The core need">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>01</b> — The core need</span>
+        <h2 class="sec-title split">“Just tell me where to eat” is a <em>decision</em> request — not a discovery request.</h2>
+      </div>
+      <p class="sec-lede reveal">Yelp, Maps and OpenTable treat hunger like research: a fifty-item list sorted by something opaque, and the work of deciding handed back to you. The real job is a single confident pick, with reasoning you can audit, in the time it takes to put your shoes on.</p>
+    </div>
+    <div class="gov" style="grid-template-columns:repeat(3,1fr)">
+      <div class="gov__c glass reveal" style="--d:0"><span class="adv__k">Decision fatigue</span><h3 style="margin-top:12px">50 options ≠ help.</h3><p>A confident product picks one. The only way to do that without being wrong a lot is a reasoning system the user can interrogate when they disagree.</p></div>
+      <div class="gov__c glass reveal" style="--d:1"><span class="adv__k">Trust deficit</span><h3 style="margin-top:12px">Recommendations need receipts.</h3><p>Every reason is sourced — rating · weather · your taste · distance · time · budget — and shown. Showing the work is what makes one-pick viable.</p></div>
+      <div class="gov__c glass reveal" style="--d:2"><span class="adv__k">Moment-awareness</span><h3 style="margin-top:12px">Noon Wednesday ≠ 9pm Friday.</h3><p>Time, weather, learned price tier, the recently-shown set and one chosen mood. The AI's job is to make that read feel human, not algorithmic.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 02 AI ARCHITECTURE (stepper) ============ -->
+  <section class="stepper" data-stop data-chapter="Reads · decides · narrates">
+    <div class="stepper__pin">
+      <div class="stepper__stage">
+        <div class="stepper__head">
+          <div>
+            <span class="eyebrow"><b>02</b> — AI architecture</span>
+            <h2><em>The model reads. Code decides. The model narrates.</em> Both layers are visible to the user — real frames from the App Store build.</h2>
+          </div>
+          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span></span><small>/ 03</small></div>
         </div>
-      </div>
-    </div>
-  </div>
-  <div class="ds-block">
-    <div class="cap">Type &middot; <b>Inter ramp</b>, real iOS sizes (display &rarr; label)</div>
-    <div class="ds-type">
-      <div class="trow"><span class="tk">display/lg &middot; 40</span><span class="tv" style="font-weight:900; font-size:40px; letter-spacing:-.5px;">I'll pick. You eat.</span></div>
-      <div class="trow"><span class="tk">heading/sm &middot; 22</span><span class="tv" style="font-weight:700; font-size:22px;">Good evening, Jestaz</span></div>
-      <div class="trow"><span class="tk">friend-line &middot; 22</span><span class="tv" style="font-weight:600; font-size:22px;">Lucia's pours pizza by the slice.</span></div>
-      <div class="trow"><span class="tk">body/md &middot; 14</span><span class="tv" style="font-weight:400; font-size:14px;">Hand-stretched dough, tomato, fresh basil.</span></div>
-      <div class="trow"><span class="tk">label/sm &middot; 10</span><span class="tv" style="font-weight:700; font-size:10px; letter-spacing:.8px; text-transform:uppercase;">Order this &middot; why I picked it</span></div>
-    </div>
-  </div>
-  <div class="ds-block" style="display:grid; grid-template-columns:1fr 1fr; gap:36px;">
-    <div>
-      <div class="cap">Spacing &middot; <b>half-step scale</b></div>
-      <div class="ds-scale">
-        <div class="row"><span class="k">space/1 &middot; 4</span><span class="bar" style="width:4px;"></span></div>
-        <div class="row"><span class="k">space/2 &middot; 8</span><span class="bar" style="width:8px;"></span></div>
-        <div class="row"><span class="k">space/3 &middot; 12</span><span class="bar" style="width:12px;"></span></div>
-        <div class="row"><span class="k">space/4 &middot; 16</span><span class="bar" style="width:16px;"></span></div>
-        <div class="row"><span class="k">space/6 &middot; 24</span><span class="bar" style="width:24px;"></span></div>
-        <div class="row"><span class="k">space/8 &middot; 32</span><span class="bar" style="width:32px;"></span></div>
-        <div class="row"><span class="k">space/10 &middot; 40</span><span class="bar" style="width:40px;"></span></div>
-      </div>
-    </div>
-    <div>
-      <div class="cap">Radius &middot; <b>sm &rarr; full</b></div>
-      <div class="ds-radius">
-        <div class="ri"><div class="rb" style="border-radius:8px;"></div><span class="rk">sm&middot;8</span></div>
-        <div class="ri"><div class="rb" style="border-radius:12px;"></div><span class="rk">xl&middot;12</span></div>
-        <div class="ri"><div class="rb" style="border-radius:16px;"></div><span class="rk">3xl&middot;16</span></div>
-        <div class="ri"><div class="rb" style="border-radius:18px;"></div><span class="rk">4xl&middot;18</span></div>
-        <div class="ri"><div class="rb" style="border-radius:999px;"></div><span class="rk">full</span></div>
-      </div>
-    </div>
-  </div>
-  <div class="ds-block">
-    <div class="cap">Component library &middot; <b>every reusable surface, as a real variant component</b></div>
-    <div class="ds-tags"><span>Button <b>&times;6</b></span><span>IconButton <b>&times;4</b></span><span>Chip <b>&times;5</b></span><span>Tile <b>&times;4</b></span><span>Input <b>&times;5</b></span><span>Toggle <b>&times;3</b></span><span>ToggleRow</span><span>StatusPill <b>&times;5</b></span><span>Banner <b>&times;3</b></span><span>ProgressBar</span><span>ContextToggle</span><span>ListRow <b>&times;3</b></span><span>PickTopBar</span><span>ActionsBar</span><span>FriendLine</span><span>RestaurantIdentity</span><span>FirstPickBadge</span><span>DishCard</span><span>ViewFoodCTA</span><span>ReasoningBlock</span><span>ReviewCard</span><span>MoodTile</span><span>DrivingTopBar</span><span>DrivingStatsRow</span><span>DrivingMicButton <b>&times;3</b></span><span>CalibrationStep <b>&times;3</b></span><span>Icons <b>&times;46</b></span></div>
-  </div>
-  <p class="lede" style="margin-top:30px;">The point isn't the swatch grid &mdash; it's the <strong>discipline</strong>. Because the system was reverse-built from shipped code and screens are assembled only from instances, the design file is a faithful mirror of the product, not a hopeful sketch of it. One token edit re-themes every screen; one component fix propagates to every place it appears.</p>
-</section>
-
-
-
-<!-- ─────────────────────────────────────────────────────────────
-     SECTION 06 — The transparency problem.
-     ───────────────────────────────────────────────────────────── -->
-<section class="proj-section">
-  <span class="eyebrow">07 / THE TRANSPARENCY PROBLEM</span>
-  <h2 class="h-display">When the user moves but the recommendation <em>doesn't</em>.</h2>
-  <p class="lede">A user opens Settings, drags budget from <strong>$$</strong> to <strong>$$$$</strong>, taps Save &amp; refresh. The recommender re-ranks. The same restaurant wins. Mathematically the algorithm is right: a 4.5★ place 12 minutes away beats every $$$$ option in the user's radius on signal weight. <strong>Perceptually the app is broken.</strong> The user changed the input. They expect the output to change. When it doesn't, the algorithm has three seconds to defend itself out loud — or it loses the user.</p>
-
-  <p class="lede" style="margin-top: 14px;">This is the design problem most "smart" recommenders lose on. Yelp shows fifty options so the user feels in control. A single-pick product can't do that — and that's exactly the problem worth solving. <strong>This is the signature moment of the case study because it's the test of whether transparent reasoning is a real design discipline or just a buzzword.</strong></p>
-
-  <div class="moment" style="margin-top: 36px;">
-    <div class="moment__img">
-      <div class="locked-img" data-bb-lock>
-        <img class="device-shot"
-             src="../site-media/bestbite/05-pick-budget-honesty.png"
-             alt="Pick view defending an off-tier choice with five visible design moves" />
-        <span class="locked-img__hint">Enter password below to view</span>
-      </div>
-    </div>
-    <div class="moment__copy">
-      <span class="role">The fix · five visible layers</span>
-      <h4>Same pick. Visibly defended on five fronts, in one screen.</h4>
-      <p>The feedback came from a real tester. Direct quote, not paraphrased: <em>"my friend keep saying after you change the budget range, it's giving you the same restaurant."</em> One line of feedback, five layered design moves in response. The same place wins — but everything <strong>around</strong> the place changes loudly enough that the user understands the algorithm <em>did</em> run, and <em>did</em> hear them.</p>
-    </div>
-  </div>
-
-  <div class="layer-stack">
-    <div class="layer">
-      <span class="n">→ 01</span>
-      <span class="desc"><b>The price-tier badge gets visibly louder.</b> "$$ <em>below your $$$$</em>" rendered inline under the rating row. The single most direct answer to "did my $$$$ change even take effect?" — yes, we read $$$$, and yes, we picked $$ anyway. The user knows the signal landed before they read another line.</span>
-      <span class="tag">UI EMPHASIS</span>
-    </div>
-    <div class="layer">
-      <span class="n">→ 02</span>
-      <span class="desc"><b>The budget honesty fact.</b> A sticky reasoning row, surfacing every time pick.priceLevel != profile.budget: "<em>You said $$$$ but $$ won — it beats your higher-tier options here on rating, distance, or what you actually keep eating.</em>" Sticky means AI narration cannot overwrite it. The reasoning shows its work, in plain language, every time.</span>
-      <span class="tag">NARRATIVE</span>
-    </div>
-    <div class="layer">
-      <span class="n">→ 03</span>
-      <span class="desc"><b>"Still your strongest match" chip.</b> When the user-driven refresh re-ranks to the same restaurant, a small confirmation chip surfaces: <em>"This is my strongest match for you right now — trust it."</em> Tells the user explicitly the algorithm ran AND landed here again — not "nothing happened".</span>
-      <span class="tag">RUN CONFIRMATION</span>
-    </div>
-    <div class="layer">
-      <span class="n">→ 04</span>
-      <span class="desc"><b>Recently-presented penalty.</b> Inside the recommender: a <code>−25</code> score penalty against any restaurant the user has been shown in the recent past. Doesn't reshape the whole ranking, but gives the algorithm a small variety nudge so cold relaunches don't always land on yesterday's pick. Pure code, invisible to the user — but the user feels the variety.</span>
-      <span class="tag">ALGORITHM NUDGE</span>
-    </div>
-    <div class="layer">
-      <span class="n">→ 05</span>
-      <span class="desc"><b>Post-save confirmation toast.</b> "Updated — showing your top $$$$ picks" appears briefly after Save &amp; refresh, before the user has read anything else on screen. The change is acknowledged the moment it happens, not retroactively inferred from a different pick that never came.</span>
-      <span class="tag">ACK</span>
-    </div>
-  </div>
-
-  <p class="lede" style="margin-top: 32px;">The recommendation didn't change. <strong>Everything around it did.</strong> Five visible design moves, ranging from a single inline phrase to a recommender-level score penalty, all in service of one outcome: <em>the user understands the algorithm heard them, even when the result lands in the same place.</em> The friend who'd called it broken never raised that complaint again.</p>
-
-  <p class="lede" style="margin-top: 18px; font-family: var(--mono); font-size: 13px; color: var(--gold); letter-spacing: .04em;">[ ALGORITHM HOLDS &nbsp;·&nbsp; UI DEFENDS &nbsp;·&nbsp; USER UNDERSTANDS ]</p>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">08 / FEEDING THE AI WITHOUT PAYING TWICE</span>
-  <h2 class="h-display">On-device AI is free. The <em>ground truth</em> it anchors to isn't.</h2>
-  <p class="lede">Apple's Foundation Models run free on the user's phone. Google Places (New) — the data the recommender grounds every reasoning fact against — does not. A naive build hits the API on every screen open and burns the unit economics inside a week. Three small caching choices, each protecting the AI's accuracy without paying for it more than once a day.</p>
-
-  <div class="stage-grid">
-    <div class="stage">
-      <div class="head"><span>01 · POOLS</span></div>
-      <h4>Multi-pool cache.</h4>
-      <p>Eight LRU pools by query signature — toggling Italian → Korean → Italian is free after the second visit.</p>
-    </div>
-    <div class="stage">
-      <div class="head"><span>02 · TIME</span></div>
-      <h4>Local "open now" math.</h4>
-      <p>Fetch the weekly schedule once, compute open / closed locally against the device clock. The pool stays valid 24 hours, not 30 minutes.</p>
-    </div>
-    <div class="stage">
-      <div class="head"><span>03 · EMERGENCY</span></div>
-      <h4>Weather-triggered refetch.</h4>
-      <p>Severe-weather alerts at the user's coordinate enter the cache signature → automatic miss → live refetch right when local hours actually shift.</p>
-    </div>
-  </div>
-
-  <p class="lede" style="margin-top:32px; text-align:center; font-family:var(--mono); color:var(--gold); font-size:14px; letter-spacing:.08em;">[ NAIVE: 1 API CALL / APP OPEN &nbsp; → &nbsp; STAGED: ~1 / DAY / USER ]</p>
-</section>
-
-<!-- ─────────────────────────────────────────────────────────────
-     SECTION 05 / ITERATION — based on real beta feedback.
-     Every row pairs a tester / user moment with what shipped.
-     This is the part most "shipped product" case studies skip.
-     ───────────────────────────────────────────────────────────── -->
-<section class="proj-section">
-  <span class="eyebrow">09 / TESTER-DRIVEN ITERATION</span>
-  <h2 class="h-display">Every beta build was paired to a specific <em>tester observation</em>.</h2>
-  <p class="lede">Iteration is the proof that the product is being validated by real people, not assumed from the inside. Each release below pairs an actual quote from a beta tester with the design / engineering response that shipped in answer. The point isn't speed — it's that the loop is closed: feedback in, fix out, ship, repeat. Nothing reverse-engineered for the case study.</p>
-
-  <div class="timeline">
-    <div class="tl-row">
-      <span class="build">01</span>
-      <span class="body">
-        <span class="feedback">"This app keeps recommending closed restaurants."</span>
-        <span class="fix"><b>Hard-filter rule:</b> drop only <em>confirmed-closed</em> places from Google's <code>openNow</code>; keep <em>unknown</em> hours in the pool but bias them lower. Pool got smaller, pool got more honest. Three days later this got smarter: Stage 2 computes "open now" locally from the cached weekly schedule.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">02</span>
-      <span class="body">
-        <span class="feedback">"It just showed me a strip club."</span>
-        <span class="fix"><b>Three-layer venue filter:</b> primary-type denylist (night_club, casino, adult_entertainment), secondary-type denylist (any matching tag), and a name-token blocklist for places whose primary type lies but whose name doesn't. Plus excludedTypes pushed to Google at fetch time.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">03</span>
-      <span class="body">
-        <span class="feedback">"After I changed the budget, the same restaurant came back."</span>
-        <span class="fix"><b>Four moves at once:</b> heavier price-tier weight in the scorer, a much larger visible <code>$$</code> badge, a "Still your top pick" confirmation chip when re-ranking legitimately picks the same place, and a <code>-25</code> recently-presented penalty so cold relaunches don't always land on yesterday's pick.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">04</span>
-      <span class="body">
-        <span class="feedback">"Why did you pick $$ when I said $$$$?"</span>
-        <span class="fix"><b>The budget honesty fact:</b> a dedicated reasoning row appears when the pick is off-tier — <em>"You said $$$$ but $$ won — it beats your higher-tier options on rating, distance, or what you actually keep eating."</em> Sticky (AI narration can't replace it), visible the entire time the pick stays on screen.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">05</span>
-      <span class="body">
-        <span class="feedback">"I kept tapping Skip and the screen froze."</span>
-        <span class="fix"><b>Two-layer freeze defense:</b> 5-second timeout race around every AI call (TaskGroup against a sleep), and a 2.5-second LoaderOverlay kill-switch that force-hides any stuck spinner. The unhappy path now has the same care as the happy one.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">06</span>
-      <span class="body">
-        <span class="feedback">"What's this 'Range requires lowerBound &lt;= upperBound' crash?"</span>
-        <span class="fix"><b>Triple-layer markdown defense:</b> escape every dynamic field with a <code>markdownSafe</code> extension, balance-check <code>**</code> / <code>_</code> counts at the <code>AttributedString.markdown()</code> entry, and sanitize AI-generated reasons before they reach the parser. Same crash had recurred — this stop-shipped it.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">07</span>
-      <span class="body">
-        <span class="feedback">"The more I use it, the less API budget should burn."</span>
-        <span class="fix"><b>Cost optimization Stages 1 + 2:</b> multi-pool cache (8 LRU signatures) so toggling cuisines is free after the first visit, plus 24-hour cache backed by locally-computed open/closed math. Combined cumulative API savings: ~60-80% depending on session pattern.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">08</span>
-      <span class="body">
-        <span class="feedback">"What if there's a storm — won't hours be wrong?"</span>
-        <span class="fix"><b>Stage 3 — WeatherKit emergency refetch.</b> Severe / extreme weather alerts at the user's coordinate enter the cache signature, automatically busting the 24-hour cache exactly when local schedules become unreliable. Home banner: <em>"Winter Storm Warning — hours may vary."</em> Honest signal, free API.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">09</span>
-      <span class="body">
-        <span class="feedback">"App crashed in Foundation Models again."</span>
-        <span class="fix"><b>Crash-crumb pattern.</b> UserDefaults flag set before each AI call, cleared on normal return. Next launch sees it stuck → previous run died inside Apple's framework → disable AI for this session, escalate to permanent after two strikes. App never crashes inside the same Apple bug twice in a row.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">10</span>
-      <span class="body">
-        <span class="feedback">"I want to find a cafe to sit and work from — not a restaurant."</span>
-        <span class="fix"><b>Cafe as a parallel app context.</b> Eat / Cafe pill at the top of Home switches the entire experience. The two modes share the UI shell and almost nothing else: different Google fetch (cafe / coffee_shop / bakery / breakfast_restaurant types, with <code>restaurant</code> excluded by <code>excludedPrimaryTypes</code> only so cafes carrying "restaurant" as a SECONDARY tag still pass), a separate <code>cafeScore</code> branch (review count proxies capacity, <code>dineIn</code> confirms real seating, <code>editorialSummary</code> scanned for "quiet / cozy / intimate", price tier inverted so $-$$ wins), a separate cache pool, and DISTANCE ranking instead of POPULARITY — so the local independent beats Magnolia Bakery 30 minutes away. Mood and dish intent are disabled in Cafe context: they describe meals, not work spots.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">11</span>
-      <span class="body">
-        <span class="feedback">"I switched Eat → Cafe → Eat and the same cafe showed up as my dinner pick — with a warning sticker."</span>
-        <span class="fix"><b>Mock-data fallback excised, in-memory pool wiped on every context switch.</b> The first ship had a defensive layer that fell back to MockData (Greenleaf Kitchen et al.) when Google returned empty, fronted by a "Showing sample picks" sticker. Honest in dev mode — dishonest the moment a real user sees a place that doesn't exist. Removed the fallback, removed the banner, and tightened the lifecycle so any context flip clears <code>restaurants = []</code> before the new fetch can race. No pool leakage between modes; failures now produce a true empty state with a clear "set your city" CTA, not fake picks dressed up as real ones.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">12</span>
-      <span class="body">
-        <span class="feedback">"It recommended Bob's Donuts at 11 PM — closes at 11:30."</span>
-        <span class="fix"><b>Hours math became a first-class scoring concern.</b> Added <code>minutesUntilClose()</code> to the Restaurant model — runway computed locally from <code>regularHours</code> + device clock, no extra API call. Recommender now penalizes &lt;30 min runway by <code>-40</code> (effectively buries it), 30–60 by <code>-22</code>, 60–120 by <code>-8</code> — in both Eat and Cafe modes. Pick card swaps the generic "Open now" for a concrete <em>"Open until 11 PM"</em>, and when runway drops under an hour a red <em>"Closing in 35 min"</em> pill renders right under the meta row with a clock-with-exclamation glyph. Same data drives the score and the warning; no chance of disagreement.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">13</span>
-      <span class="body">
-        <span class="feedback">"Some guy named Shakil Ahmad just showed up as a bakery 25 miles away."</span>
-        <span class="fix"><b>Two-layer junk gate.</b> Pattern observed in the wild: someone creates a Google Maps "business" profile with their own personal name, tags it "Bakery", uploads an office-building exterior photo, 0 reviews, 0 rating, "Claim this business" flag — and Google's API surfaces it ranked by distance. The <code>(rating == 0 &amp;&amp; reviewCount == 0)</code> combo is now a hard reject at the provider layer. Plus a defensive distance gate that drops any computed result beyond 1.5× the requested search radius regardless of name or quality — Google occasionally ships places with miscoded lat/lng that pass the API's own radius check.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">14</span>
-      <span class="body">
-        <span class="feedback">"Allow 'Bitez<br>这个icon 现在怎么有两个缺口?<br>食物也有缺口?<br>Bitez' to use your location?"</span>
-        <span class="fix"><b>The submission-day catch.</b> The <code>CFBundleDisplayName</code> key in <code>Info.plist</code> had been silently corrupted — chat-debug content from an earlier session had embedded itself into the production app name. iOS injects that string verbatim into the system permission popup. Caught in real-device testing the day before App Store submission would have shipped — a guaranteed Apple review rejection. Fixed both Debug and Release configurations and replaced the location-permission description with the proper brand copy. Confidence in real-device dogfooding restored.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">15</span>
-      <span class="body">
-        <span class="feedback">"It said 4 min walk but Maps took me 18 minutes — there's a highway between us."</span>
-        <span class="fix"><b>MKDirections for the recommended pick only.</b> After the recommender selects a place, fire ONE MKDirections call (Apple Maps' free pedestrian routing API) for that specific pick. Single-flight — any new pick cancels the previous request, no TaskGroup races (the parallel version had crashed under iOS 26 beta). Only fires when straight-line haversine says ≥5 min away, since that's where freeways, water, and bridge crossings make geometry lie. The walk-time label on the card updates the moment Apple's route returns — typically 200–800ms. Haversine stays the cheap baseline; MKDirections is the truth pass.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">16</span>
-      <span class="body">
-        <span class="feedback">"I typed 11364 in Settings and got 'Set your city' — but Onboarding accepted the same zip just fine."</span>
-        <span class="fix"><b>Onboarding / Settings parity for location input.</b> Centralized the city → coordinates translation in one <code>resolveCityToCoordinates</code> method called by both surfaces. Three-layer geocode: raw input → 5-digit ZIP gets a <code>", USA"</code> suffix (CLGeocoder's well-known blind spot) → 1.1-second pause + retry to recover from rate-limit throttling. Process-cache so repeated lookups of the same text never hit Apple. <strong>Plus a stricter rule on top:</strong> both surfaces now require the city field to contain at least one letter — pure-digit ZIPs are rejected at validation with an inline "Type Bayside instead of 11364" hint. Stops the failure before it can happen.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">17</span>
-      <span class="body">
-        <span class="feedback">"Is this 'WHAT REVIEWERS LOVE' card AI-generated, or actual review text? I can't tell."</span>
-        <span class="fix"><b>Source-attributed summary, three paths, three badges.</b> One review-summary card body, three possible sources, three visually distinct attribution rows so the user always knows what they're reading. On-device AI synthesis → <em>✦ APPLE INTELLIGENCE · ON-DEVICE</em> (sparkle icon, accent purple). Google's editorial blurb verbatim → <em>FROM GOOGLE'S EDITORIAL SUMMARY</em> (warm orange). First positive review unedited → <em>FROM A RECENT REVIEW</em>. A negative-tone token list (<code>"terrible"</code>, <code>"avoid"</code>, <code>"would not recommend"</code> ...) is scanned at every layer so the "what reviewers <em>love</em>" promise on the card title can't be falsified by a 1-star rant slipping through.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">18</span>
-      <span class="body">
-        <span class="feedback">"Every time I open the app I have to look at 'What kind of bite tonight?' before I can see a pick. Annoying."</span>
-        <span class="fix"><b>Mood Gate removed from the auto-show paths.</b> Two paths used to dump the user onto the full-screen mood selector — post-onboarding entry and re-entry after a 30-minute idle window. Both were redundant: Home already shows the mood chips and the dish-text search button right under the greeting. Removed both auto-show triggers; the gate code stays in the project for users who specifically want the screen via the search button, but it never auto-appears. <strong>Fewer screens, no functionality lost</strong> — the kind of removal that's harder to justify than an addition.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">19</span>
-      <span class="body">
-        <span class="feedback">"Why is Starbucks showing up when I asked for dinner?"</span>
-        <span class="fix"><b>Eat / Cafe pool separation tightened at the API layer.</b> Added <code>cafe</code>, <code>coffee_shop</code>, and <code>tea_house</code> to dining mode's <code>excludedPrimaryTypes</code> — Google never returns a coffee-shop primary place when the user picked Eat, so the Starbucks-as-dinner case is structurally impossible. The reverse already excludes restaurant/bar/fast-food primaries from cafe mode. Bakery stays in Eat (Levain, Tartine, etc. are real food destinations). The two contexts are now truly disjoint pools — not just differently-scored views of the same pool.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">20</span>
-      <span class="body">
-        <span class="feedback">"After one AI timeout I lost AI for the rest of the session — and after two crashes I lost AI for good. Way too aggressive."</span>
-        <span class="fix"><b>AI auto-disable removed; replaced with user-controlled toggle.</b> The old "AI failed once → disable session" / "AI failed twice → disable forever" defense was meant to stop crash loops on iOS 26 beta, but the cure was worse: a single transient timeout could lose the user AI for hours. Every nil result is now just logged; every new pick gets a fresh AI attempt. The only ways AI gets disabled now are (a) the explicit "Skip AI summaries" Settings toggle (the user picks when iOS reliability isn't worth the wait), or (b) the in-session breadcrumb that protects against an immediate crash loop. A migration on first launch of this build clears stale "permanently disabled" UserDefaults flags from older builds, so users whose AI got stuck off in earlier sessions get it back automatically.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">21</span>
-      <span class="body">
-        <span class="feedback">"I keep trying to use this at red lights but the buttons are tiny and the friend line is hard to read at a glance."</span>
-        <span class="fix"><b>Driving mode as a whole UI shell, not a layout tweak.</b> Detection aggregates three independent signals — CarPlay scene connect (<code>UISceneSession.Role</code> raw-string match, no CarPlay entitlement needed), AVAudioSession current route containing <code>bluetoothA2DP</code> / <code>bluetoothHFP</code> / <code>carAudio</code>, and <code>CMMotionActivityManager</code> reporting <code>automotive</code> at non-low confidence. Any one fires, the entire <code>PickView</code> swaps for <code>DrivingPickView</code>: pure-black background, 54pt restaurant name, 140pt Skip / I'm going buttons, friend line as the deterministic template (AI's 25-second timeout doesn't fit a stoplight). Auto-narrate via <code>AVSpeechSynthesizer</code> with <code>.duckOthers</code> + <code>voicePrompt</code> mode plays the friend line over CarPlay audio. Voice input via <code>SFSpeechRecognizer</code> (on-device when available) — tap mic, say "ramen", get a fresh pick. Settings → Diagnostics has a sticky <em>Force driving view</em> toggle for demoing without an actual car. False positives (Bluetooth headphones on a walk) get a "Use normal view" pill in the top-right.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">22</span>
-      <span class="body">
-        <span class="feedback">"View their menu just bounces me to a sketchy website. I want to see what the food actually looks like first."</span>
-        <span class="fix"><b>Killed the external-link CTA. Built an in-app gallery ranked by Apple Vision.</b> "See the place" sheet renders every photo Google has for the restaurant (up to 8) as a 2-column grid. Each image runs through <code>VNClassifyImageRequest</code> on-device: 60+ food-related identifier tokens (food, dish, pizza, ramen, salad, burger, ...) compute a max food confidence; anti-tokens (storefront, facade, sign, person, building) above 0.5 zero it out. Photos sort food-first so the burger photo floats above the storefront, but storefronts stay visible — the user wanted to "see the place," not just the food. Zero network round-trips for classification, zero permission prompts, ~25–80ms per image on A15+. The original website still lives as "View their store" at the bottom of the sheet — one tap further, no longer the front door.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">23</span>
-      <span class="body">
-        <span class="feedback">"The review on this card — is that a real review? Can I see the other ones?"</span>
-        <span class="fix"><b>Review-summary card became an expand surface.</b> Source attribution stayed (editorial / review badges), but when the source is a positive review snippet and Google returned 2+ usable ones, a tap-anywhere "SHOW N REVIEWS" toggle reveals all of them. Each expanded review gets its OWN quote glyph + body + thin separator — the first prototype shared a single quote icon at the top-left of the card and the two stacked reviews read like one giant run-on quote. Empty-string snippets are filtered out before counting, so "SHOW 3 REVIEWS" can't disagree with the number you see on expand. Single-snippet and editorial cards stay tap-disabled but render at full opacity — replacing the previous <code>Button + .disabled</code> implementation that dimmed the whole card and looked broken on the very places that didn't need a toggle.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">24</span>
-      <span class="body">
-        <span class="feedback">"Why are random places with 5 ratings showing up? Those don't feel real."</span>
-        <span class="fix"><b>Quality gate tightened at the provider layer.</b> Old rule rejected only when rating==0 AND reviewCount<3. New rule rejects ANY place with reviewCount<3 regardless of star rating — the same gate that caught the "Shakil Ahmad - Bakery" unclaimed-listing pattern now also catches the more subtle "1× 5-star review from an owner-aligned account" pattern that flatters a brand-new listing into looking established. Applied upstream of type filtering so it kicks in for Eat AND Cafe modes. Cache version v16 → v17 so existing users' first session on the new build repopulates the pool with the new floor — no waiting for the 24-hour cache to age out.</span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">25</span>
-      <span class="body">
-        <span class="feedback">A multi-day Foursquare experiment ending in a delete. The story is the discipline.</span>
-        <span class="fix">
-          <b>Why I tried Foursquare in the first place.</b> Google Places — the only data source the app uses — has documented gaps. There's no structured <em>noise level</em> ("is this place quiet enough to read in?"), no structured <em>wifi</em> info ("can I open a laptop here?"), and no review-source voice distinct from Google's own reviewer base. For the Cafe mode I'd just shipped (builds 10 / 11), those three gaps are exactly what users care about. Foursquare publicly advertised all three as <em>structured fields</em> with a generous 180k-call / month free tier. On paper the integration looked free: a single per-pick enrichment call gives me the missing axes, and "FROM A FOURSQUARE TIP — DIFFERENT CROWD" surfaces a non-Google review voice as a separate card so the user sees the place through two crowds, not one. Did the full build: created a Service API key, switched to the new <code>places-api.foursquare.com</code> host, added Bearer-prefixed auth + the required <code>X-Places-Api-Version</code> date header, modeled the per-pick enrichment (<code>foursquareNoiseLevel</code> / <code>foursquareHasWifi</code> / <code>foursquareTips</code> / <code>foursquareVerified</code>), wired it into <code>cafeScore</code> as the strongest noise signal (quiet → +24, very_loud → −28), and shipped the blue-accented review-source card.
-          <br><br>
-          <b>Why I deleted it.</b> Foursquare's free tier returned 429 "no API credits remaining" on every app request — but a curl test from the same machine, same key, same minute returned 200 with 179,960 monthly requests still on the counter. The diff between the two requests was the <code>fields=</code> parameter: <code>attributes</code> and <code>tips</code> — the exact two fields I was integrating Foursquare to get — are categorized as <strong>Premium Data</strong> and require per-call paid credits even when free-tier quota is untouched. Without those fields, the integration provided exactly one usable signal: the <code>verified</code> boolean. One boolean is not worth a per-pick HTTP round-trip, the 429 log noise, the extra cache-invalidation surface, the schema risk on the <code>Restaurant</code> model. Two options: pay for Premium credits to keep the original value proposition, or accept that the free-tier reduction made the integration a net loss. I chose the second one. Deleted enricher, the AppCoordinator hook, the four Restaurant fields, the Recommender wiring, the blue tip card. Cache version bumped v17 → v18 so the on-disk shape matches in-memory. Left a stub file with this rationale so a future me doesn't try the same experiment twice.
-          <br><br>
-          <strong>What's documented here is the deletion, not the build.</strong> Shipping a feature and removing it once the economics break is a separate discipline from never building it.
-        </span>
-      </span>
-    </div>
-
-    <div class="tl-row">
-      <span class="build">26</span>
-      <span class="body">
-        <span class="feedback">A recurring fatal-error "Range requires lowerBound &lt;= upperBound" crash, traced into <code>libswiftCore</code> on a background queue inside FoundationModels.</span>
-        <span class="fix"><b>FoundationModels turned off until iOS 26.6.</b> Hard-killed both <code>narrate()</code> (friend-line + reasoning rewrite) and the AI fallback inside <code>parseDishIntent</code>. Every escalation of input sanitization across the last weeks — <code>asciiOnly</code>, <code>markdownBalanced</code>, escape-all-markdown, AttributedString parser short-circuit — bought roughly a week of stability before a new edge case landed in the tokenizer. The trap is a Swift precondition inside Apple's framework, on a background queue, untouchable by <code>try?</code> and unreachable from our code. Friendlier and more honest to route around: <code>ReasoningEngine</code>'s deterministic friend-line templates and the 80+ entry keyword-dictionary dish parser cover the same UX surface (warmer copy lost, never crashes). Re-enable is two <code>return nil</code> deletions when iOS 26.6+ ships a tokenizer fix. <strong>The honest story is choosing reliability over a marginally-warmer sentence</strong> — the same kind of trade-off as build 25's delete.</span>
-      </span>
-    </div>
-  </div>
-
-  <!-- New before/after diptych — proof that the build-19 separation and
-       the build-20 Settings AI controls actually ship in the running app.
-       Both shots come from real iPhone-17-simulator testing on Jun 2. -->
-  <div class="tl-shot" style="margin-top:36px;">
-    <div class="tl-shot__cap">
-      <div class="locked-img" data-bb-lock>
-        <img class="device-shot" src="../site-media/bestbite/07-starbucks-in-eat-jun02.png" alt="Starbucks Coffee Company appearing in Eat mode — pre-fix" />
-        <span class="locked-img__hint">Enter password</span>
-      </div>
-      <span class="label">BEFORE BUILD 19 · <b>Starbucks in Eat mode</b></span>
-    </div>
-    <div class="tl-shot__copy">
-      <h4>The Eat / Cafe boundary was a scoring suggestion, not a structural rule.</h4>
-      <p>Picture left: Eat mode, $$$$ budget, recommender picks <strong>Starbucks Coffee Company</strong>. Even with the "below your $" honesty fact rendered, this is a category miss — the user asked for dinner. The cafe pool and the dining pool used to share a Google search and differ only in scoring weights. Build 19 split them at the API layer: cafe primaries are excluded from Eat fetches, restaurant primaries are excluded from Cafe fetches, and the two contexts become truly disjoint pools.</p>
-      <div class="arrow">↓ THIS IS NOW STRUCTURALLY IMPOSSIBLE ↓</div>
-      <p style="font-size: 12.5px; margin-top: 6px;">"Closest match in your range" pill on the card was correct — Starbucks really was the closest 4-min-walk venue. The bug was the pool, not the scorer.</p>
-    </div>
-    <div class="tl-shot__cap">
-      <div class="locked-img" data-bb-lock>
-        <img class="device-shot" src="../site-media/bestbite/08-settings-ai-toggle-jun02.png" alt="Settings screen showing Skip AI summaries toggle and Try AI again now button" />
-        <span class="locked-img__hint">Enter password</span>
-      </div>
-      <span class="label">AFTER BUILD 20 · <b>User-controlled AI</b></span>
-    </div>
-  </div>
-
-  <p class="lede" style="margin-top:32px;">Reading this top-to-bottom is the design discipline: <strong>every fix paid down a specific human moment</strong>. Not a sprint plan, not a roadmap — feedback in, fix out, ship.</p>
-
-  <!-- Before / after diptych: the Mood Gate is the screen that
-       changed most across the iteration. early builds used 4 hard-coded
-       moods. Current build has 2 moods + an AI free-text input. -->
-  <div class="tl-shot">
-    <div class="tl-shot__cap">
-      <div class="locked-img" data-bb-lock>
-        <img class="device-shot" src="../site-media/bestbite/01-mood-gate-v1-may20.png" alt="Mood Gate v1 — 4 mood cards, no AI input" />
-        <span class="locked-img__hint">Enter password</span>
-      </div>
-      <span class="label">EARLY BUILD · <b>4 moods, no AI</b></span>
-    </div>
-    <div class="tl-shot__copy">
-      <h4>The mood gate went from a 4-card menu to a 2-card + free-text input.</h4>
-      <p>Day-zero hypothesis: pick a mood, get a place. Day-ten reality: testers wanted to <em>say what they wanted</em>. Removing "I'm hungry" and "Comfort food" cut the mood taxonomy in half; adding the free-text input gave the LLM its first job (PARSE) and let users phrase real cravings — "ramyon", "fish that doesn't smell", "curry-something hearty".</p>
-      <div class="arrow">↓ AI ENTERED HERE ↓</div>
-      <p style="font-size: 12.5px; margin-top: 6px;">The "Try 'curry' or 'something spicy'" placeholder is a hint and a contract: speak normally, the app understands. Apple Foundation Models parses, the keyword dictionary is the safety net.</p>
-    </div>
-    <div class="tl-shot__cap">
-      <div class="locked-img" data-bb-lock>
-        <img class="device-shot" src="../site-media/bestbite/06-mood-gate-v3-may30.png" alt="Mood Gate v3 — 2 mood cards plus an AI free-text input" />
-        <span class="locked-img__hint">Enter password</span>
-      </div>
-      <span class="label">CURRENT BUILD · <b>2 moods + AI input</b></span>
-    </div>
-  </div>
-</section>
-
-<!-- ─────────────────────────────────────────────────────────────
-     SECTION 08.5 / ADAPTIVE LAYERS — context-aware product surface.
-     Four layered "the app reshapes around you" stories, each with
-     a real screenshot from the TestFlight build on Jun 3.
-     ───────────────────────────────────────────────────────────── -->
-<section class="proj-section">
-  <span class="eyebrow">09·5 / ADAPTIVE LAYERS</span>
-  <h2 class="h-display">The product <em>reshapes around you</em> — never the reverse.</h2>
-  <p class="lede">Most "smart" food apps make the user adapt to the product: pick a filter, scroll a list, calibrate to what the UI offers. Bitez does the opposite — the app watches what's around the user (CarPlay connected, Bluetooth audio paired, motion classifier says automotive) and reshapes the entire surface in response. The same discipline extends to travel mode and environment preferences. Three examples of one belief: <strong>the product owes the user flexibility, not the other way around.</strong></p>
-
-  <div class="adaptive-grid" style="margin-top:32px; display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:24px;">
-
-    <div class="adaptive-card">
-      <div class="locked-img" data-bb-lock>
-        <img class="device-shot" src="../site-media/bestbite/09-driving-mode.png" alt="Bitez driving mode — black background, 54pt restaurant name, big skip / I'm going buttons, voice mic" />
-        <span class="locked-img__hint">Enter password</span>
-      </div>
-      <span class="label" style="display:block; margin-top:14px; font-family:var(--mono); font-size:11px; color:var(--gold); letter-spacing:.12em;">A · IN-CAR SHELL</span>
-      <h4 style="margin-top:6px;">CarPlay or Bluetooth audio paired → entire UI swaps.</h4>
-      <p style="font-size:13.5px; color:var(--mute); margin-top:6px;">Detection aggregates three independent signals — CarPlay scene role (raw-string match, no entitlement), AVAudioSession route containing <code>bluetoothA2DP</code> / <code>carAudio</code>, and <code>CMMotionActivityManager</code> reporting <code>automotive</code> at non-low confidence. Any one fires, <code>PickView</code> swaps for <code>DrivingPickView</code>: pure-black, 54pt restaurant name, 140pt buttons, voice-only input (<code>SFSpeechRecognizer</code>), auto-narrated friend line over CarPlay audio (<code>AVSpeechSynthesizer</code> with <code>.duckOthers</code>). Bluetooth headphones on a walk → "Use normal view" pill in the top-right escapes back.</p>
-    </div>
-
-    <div class="adaptive-card">
-      <div class="locked-img" data-bb-lock>
-        <img class="device-shot" src="../site-media/bestbite/10-travel-modes.png" alt="Bitez Settings — 4-tab travel mode picker Walk / Bus & Subway / Bike / Drive with Drive selected" />
-        <span class="locked-img__hint">Enter password</span>
-      </div>
-      <span class="label" style="display:block; margin-top:14px; font-family:var(--mono); font-size:11px; color:var(--gold); letter-spacing:.12em;">B · TRAVEL MODE</span>
-      <h4 style="margin-top:6px;">4 modes, real ETAs from Apple Maps.</h4>
-      <p style="font-size:13.5px; color:var(--mute); margin-top:6px;">Walk / Bus &amp; Subway / Bike / Drive. The selected tab decides which transport type goes to <code>MKDirections</code> (<code>.walking</code> / <code>.transit</code> / <code>.automobile</code>) — real Apple Maps ETAs, free of API cost. Bike has no native Apple API, so falls back to a tuned speed-multiplier estimate. The same selection reshapes the candidate-pool filter: a 100-minute walk preference becomes a 100-minute drive radius when the user picks Drive, so a place 2 hours' walk away (30 min by car) enters the queue. <strong>The same Wider preference means different things to different users — that's the point.</strong></p>
-    </div>
-
-    <div class="adaptive-card">
-      <div class="locked-img" data-bb-lock>
-        <img class="device-shot" src="../site-media/bestbite/11-settings-extras.png" alt="Bitez Settings extras — Pet-friendly preferred, Easy parking matters, Skip AI summaries, Try AI again now, Force driving view diagnostic" />
-        <span class="locked-img__hint">Enter password</span>
-      </div>
-      <span class="label" style="display:block; margin-top:14px; font-family:var(--mono); font-size:11px; color:var(--gold); letter-spacing:.12em;">C · ENVIRONMENT &amp; CONTROL</span>
-      <h4 style="margin-top:6px;">Pet · parking · AI on/off · force-on driving view.</h4>
-      <p style="font-size:13.5px; color:var(--mute); margin-top:6px;">Environment toggles bias scoring without burning extra API calls (Google returns the same pool either way — the recommender just lifts pet-friendly and easy-parking places higher when these are on). The Apple Intelligence block lets the user kill AI summaries with one tap if iOS is acting up, AND retry mid-session — auto-disable was removed because a single transient timeout used to lose AI for hours. Bottom: <em>Force driving view</em> in Diagnostics, persisting across launches so the in-car layout can be demoed without an actual car. <strong>Every control the user might need is a single toggle deep.</strong></p>
-    </div>
-
-  </div>
-
-  <p class="lede" style="margin-top:36px;">Three context layers, one principle: <strong>read the user's situation, reshape to match it, never the reverse.</strong> The in-car shell reads the car. The travel mode picker reads the user's intent. The environment toggles read declared preference. Each one removes an instance of "you'd think this app cared, but it doesn't" — the kind of small misalignment that adds up to the user closing the tab.</p>
-</section>
-
-
-<!-- ─────────────────────────────────────────────────────────────
-     SECTION 06 / WALKTHROUGH — password-gated, sessionStorage.
-     ───────────────────────────────────────────────────────────── -->
-
-<section class="proj-section" id="walkthrough">
-  <span class="eyebrow">10 / APP WALKTHROUGH</span>
-  <h2 class="h-display">The actual product, the screens, the <em>live App Store build</em>.</h2>
-  <p class="lede">Everything above explains <em>why</em> Bitez is built the way it is. What follows is <em>what it actually looks like</em> — the real screens, the interaction patterns, and how to try it yourself. The app is live on the App Store — download it and try the real thing.</p>
-
-  <div class="lock-wrap" id="lockWrap">
-    <div class="lock-content">
-      <div class="shot-grid">
-        <img class="device-shot" src="../site-media/bestbite/02-welcome.png"
-             alt="Bitez welcome screen — I'll pick. You eat." />
-        <img class="device-shot" src="../site-media/bestbite/03-onboarding-cuisines.png"
-             alt="Bitez onboarding step 3 — cuisine preferences with Surprise me button" />
-        <img class="device-shot" src="../site-media/bestbite/04-calibration-live-data.png"
-             alt="Bitez calibration screen showing live Google data" />
-        <img class="device-shot" src="../site-media/bestbite/05-pick-budget-honesty.png"
-             alt="Bitez pick view with budget honesty fact" />
-      </div>
-
-      <div class="testflight-cta">
-        <div class="copy">
-          <b>Try Bitez on your iPhone</b><br/>
-          Live on the App Store · iOS 17+ · free download.
+        <div class="steps">
+          <div class="step"><div class="fe fe--phone">
+            <div><span class="fe__n"><span class="w"><span>MOMENT 01 · PARSE · APPLE FOUNDATION MODELS</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>Messy words in, typed fields out.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">“Curry-something hearty”, “ramyon”, “fish that doesn't smell” become a typed <code>DishIntent</code> the recommender can use. The calibration screen's last row — “Locking in Spicy lover” — is the model's output.</p>
+              <ul class="fe__pts step__fade" style="--d:2"><li><code>@Generable</code> schema, strict types.</li><li>A 110-entry keyword dictionary answers first; the model only runs when it can't.</li><li>5-second timeout race — the model never blocks a pick.</li></ul></div>
+            <div class="fe__frame is-phone"><img src="../site-media/bitez/04-calibration-live-data.jpg" alt="Calibration screen: Locking in Spicy lover, parsed by the on-device model" loading="lazy" /></div>
+          </div></div>
+          <div class="step"><div class="fe fe--phone">
+            <div><span class="fe__n"><span class="w"><span>THE MIDDLE · PLAIN SWIFT</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>Code picks the place, and justifies it.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">Weighted scoring across rating, distance, walkability, cuisine match, mood bias, budget tier, learned history and a recently-shown penalty. A reasoning engine mines sourced facts, each with a strength score the UI ranks.</p>
+              <ul class="fe__pts step__fade" style="--d:2"><li>Nothing that touches money, distance or the pick is decided by the model.</li><li>Budget mismatch gets its own honesty fact — the most-loved feature in testing.</li><li>If AI fails, every signal is still on screen.</li></ul></div>
+            <div class="fe__frame is-phone"><img src="../site-media/bitez/03-onboarding-cuisines.jpg" alt="Onboarding: cuisines the user picks, the explicit inputs to the recommender" loading="lazy" /></div>
+          </div></div>
+          <div class="step"><div class="fe fe--phone">
+            <div><span class="fe__n"><span class="w"><span>MOMENT 02 · NARRATE · GROUNDED</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>One warm sentence, anchored to the facts.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">“Out of everything nearby, Nami Nori West Village is the one. Trust me.” The model rewrites the deterministic facts in a friend's voice — and the line is rejected if it doesn't name the restaurant, cuisine or your dish.</p>
+              <ul class="fe__pts step__fade" style="--d:2"><li>Hallucination guard → template fallback the user never notices.</li><li>Sticky reasoning rows the narration can't overwrite.</li><li>The AI adds warmth; it doesn't replace the math.</li></ul></div>
+            <div class="fe__frame is-phone"><img src="../site-media/bitez/05-pick-budget-honesty.jpg" alt="Pick screen: friend-voice line above the restaurant, with the budget honesty fact" loading="lazy" /></div>
+          </div></div>
         </div>
-        <a href="https://apps.apple.com/us/app/bitez/id6773829209" target="_blank" rel="noopener">Download on App Store ↗</a>
-      </div>
-
-      <p style="margin-top: 24px; color: var(--text-2); font-size: 14px; line-height: 1.55;">
-        Detailed walkthrough notes: the mood gate logic, the calibration animation with live
-        restaurant count, the reasoning chip behavior on a budget mismatch, the
-        recently-presented penalty for variety, the offline / mock-data banner system, the
-        Apple Maps fallback for food deserts, and the in-app implicit history learning loop.
-      </p>
-    </div>
-
-    <!-- Lock overlay neutralized — app is live on the App Store.
-         Kept the elements with empty content so the JS that targets
-         #lockForm / #lockInput / #lockError doesn't error in console. -->
-    <div class="lock-overlay" style="display:none;" aria-hidden="true">
-      <div class="lock-card" role="dialog" aria-labelledby="lockTitle">
-        <h3 id="lockTitle">Live on the App Store.</h3>
-        <form class="lock-form" id="lockForm" autocomplete="off">
-          <input type="password" id="lockInput" />
-          <button type="submit">Open</button>
-        </form>
-        <div class="lock-error" id="lockError"></div>
+        <nav class="stepper__nav" aria-label="AI architecture"><span class="stepper__fill"></span>
+          <button><i>01</i>Parse</button><button><i>02</i>Decide</button><button><i>03</i>Narrate</button>
+        </nav>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="proj-section">
-  <span class="eyebrow">11 / WHAT I LEARNED</span>
-  <h2 class="h-display">Product AI isn't about <em>adding more model</em>. It's about deciding what the model isn't allowed to do.</h2>
-  <p class="lede">Product AI isn't about adding more model. It's about <strong>deciding precisely where the model adds value the rest of the system can't</strong>. In Bitez the model parses messy human input into typed data and rewrites deterministic facts in human voice — both irreducibly language tasks. Everything else (which restaurant, which budget, which hours, which signals matter most tonight) is plain Swift the user can audit. That separation is what made the AI feel <em>present</em> without ever being <em>in charge</em>.</p>
+  <!-- ============ 03 LEARNING LOOP ============ -->
+  <section class="c-sec" data-stop data-chapter="Learning loop">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>03</b> — The learning loop</span>
+        <h2 class="sec-title split">Smarter every visit — and the data <em>never leaves your phone.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Privacy and personalization usually fight. Here every “I'm going” tap is a private counter on the device. After five commits the recommender knows what you actually pick — without anyone else knowing anything.</p>
+    </div>
+    <div class="split-2">
+      <div class="codecard glass reveal" style="--d:0"><span class="adv__k">Explicit · what you said</span><h3>Onboarding declaration.</h3>
+<pre>cuisines: [<b>italian</b>, <b>korean</b>]
+budget:   <b>$$</b>
+dietary:  [<b>vegetarian</b>]
+maxDistance: <b>nearby</b></pre><p>Ground truth at cold start — and an explicit veto always wins. “No Japanese” is respected even after an accidental Japanese tap.</p></div>
+      <div class="codecard glass reveal" style="--d:1"><span class="adv__k">Implicit · what you do</span><h3>Local on-device counts.</h3>
+<pre>likedCuisines:   ["japanese": <b>5</b>, "italian": <b>1</b>]
+likedPriceLevels:[3: <b>4</b>, 2: <b>1</b>]
+recentVisits:    last <b>10</b> “I'm going”
+seen:            skipped this session</pre><p>A bonus on top, never a replacement: implicit cuisine up to +18, price tier capped at +6 as a tiebreaker. Never synced anywhere.</p></div>
+    </div>
+    <p class="note reveal"><strong style="color:var(--text)">Deliberately not learned:</strong> no negative dampening on skipped cuisines (a confirmation-bias loop), no time × cuisine tables (overfits on 3–5 data points), no cross-user filtering (needs a server — kills the privacy promise). Recent visits are visible in Settings, and “Reset everything” is one tap — the data is visibly cheap to throw away.</p>
+  </section>
 
-  <p class="lede" style="margin-top:32px; font-style:italic;">A single confident pick. Two AI moments — read intent, write warmth. Reasoning the user can audit. Infrastructure that doesn't cost more than it earns. <strong>That's the product. The case study is a tour of the design decisions holding those four things together.</strong></p>
-</section>
+  <!-- ============ 04 TWO MODES ============ -->
+  <section class="c-sec" data-stop data-chapter="Two modes">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>04</b> — Two modes, two pools</span>
+        <h2 class="sec-title split">Dinner and a café to work from are <em>different products.</em></h2>
+      </div>
+      <p class="sec-lede reveal">A filter says “same data, sliced differently.” A context says “a different question, answered differently.” The rule I held: if the <strong>winning signals change shape</strong> — not just weight — it's a context. Dinner weighs dish keywords; a café weighs dwell time.</p>
+    </div>
+    <div class="split-2">
+      <div class="codecard glass reveal" style="--d:0"><span class="adv__k">Eat mode</span><h3>“I want a meal.”</h3><ul class="mode__list">
+        <li><span>Fetch</span>Cuisine-specific restaurant types from your saved cuisines.</li>
+        <li><span>Excluded</span>cafe, coffee_shop, tea_house primaries — Starbucks structurally can't appear.</li>
+        <li><span>Rank by</span>Popularity — strong, well-reviewed options.</li>
+        <li><span>Scores</span>Dish keywords, cuisine match, mood-shifted budget, dietary tags, dish intent.</li></ul></div>
+      <div class="codecard glass reveal" style="--d:1"><span class="adv__k">Café mode</span><h3>“I want to sit and stay.”</h3><ul class="mode__list">
+        <li><span>Fetch</span>cafe, coffee_shop, bakery, breakfast and brunch types.</li>
+        <li><span>Excluded</span>restaurant, bar and fast-food primaries.</li>
+        <li><span>Rank by</span>Distance — the walkable independent beats the famous bakery 30 minutes away.</li>
+        <li><span>Scores</span>Review count as capacity, real seating, “cozy / quiet” in the summary, price inverted so $–$$ wins.</li></ul></div>
+    </div>
+    <p class="note reveal">The cache follows the split: context is the first axis of every fetch signature, so the two pools never evict each other; Settings swaps cuisines and dietary for “café extras”. Two scorers, two Settings shapes — one navigation shell.</p>
+  </section>
 
-<nav class="proj-next">
-  <div>
-    <span class="label">[ INDEX ]</span>
-    <a href="../index.html#selected" data-magnet="0.1">← All Featured Work</a>
-  </div>
-  <div style="text-align:right;">
-    <span class="label">[ NEXT ]</span>
-    <a href="director.html" data-magnet="0.1">Director · <span class="sub">Supply Chain MAS</span> →</a>
-  </div>
-</nav>
+  <!-- ============ 05 TRANSPARENCY ============ -->
+  <section class="c-sec" data-stop data-chapter="The transparency problem">
+    <span class="eyebrow reveal"><b>05</b> — The transparency problem</span>
+    <h2 class="sec-title split">When the user moves but the <em>recommendation doesn't.</em></h2>
+    <div class="with-phone">
+      <div>
+        <p class="sec-lede reveal">A user drags budget from $$ to $$$$ and refreshes. The same restaurant wins — mathematically right, perceptually broken. The algorithm has three seconds to defend itself out loud, or it loses the user.</p>
+        <q class="quote-xl reveal">my friend keep saying after you change the budget range, it's giving you the same restaurant.</q>
+        <p class="quote-src reveal">Real tester feedback · unedited</p>
+      </div>
+      <figure class="phone reveal" style="flex:none;width:min(22vw,300px)"><img src="../site-media/bitez/05-pick-budget-honesty.jpg" alt="Pick screen with the $$ below your $$$$ badge and the budget honesty fact" loading="lazy" /><figcaption>The fix, on one screen</figcaption></figure>
+    </div>
+    <div class="layers5">
+      <div class="l5 glass reveal" style="--d:0"><span class="k">01</span><b>A louder price badge.</b><p>“$$ below your $$$$” inline under the rating — yes, we read your $$$$.</p><i>UI EMPHASIS</i></div>
+      <div class="l5 glass reveal" style="--d:1"><span class="k">02</span><b>The budget honesty fact.</b><p>“You said $$$$ but $$ won — it beats your higher-tier options here.” Sticky; AI can't overwrite it.</p><i>NARRATIVE</i></div>
+      <div class="l5 glass reveal" style="--d:2"><span class="k">03</span><b>“Still your strongest match.”</b><p>A chip that says the algorithm ran — and landed here again.</p><i>RUN CONFIRMATION</i></div>
+      <div class="l5 glass reveal" style="--d:3"><span class="k">04</span><b>A −25 recency penalty.</b><p>A small variety nudge so cold relaunches don't land on yesterday's pick.</p><i>ALGORITHM NUDGE</i></div>
+      <div class="l5 glass reveal" style="--d:4"><span class="k">05</span><b>A post-save toast.</b><p>“Updated — showing your top $$$$ picks,” the moment it happens.</p><i>ACK</i></div>
+    </div>
+    <p class="note reveal">The recommendation didn't change. Everything around it did. The friend who'd called it broken never raised it again.</p>
+  </section>
 
-<footer class="site-foot">
-  <div class="site-foot__grid">
-    <div class="site-foot__brand">
-      <div class="h-display">Jestaz Yao</div>
-      <div style="font-family:var(--mono);font-size:11px;color:var(--mute);">[ PRODUCT DESIGNER · NYC ]</div>
+  <!-- ============ 06 COST ============ -->
+  <section class="c-sec" data-stop data-chapter="Feeding the AI">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>06</b> — Feeding the AI without paying twice</span>
+        <h2 class="sec-title split">On-device AI is free. <em>The ground truth isn't.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Foundation Models run free on the phone; Google Places — what every reasoning fact is grounded in — does not. A naive build calls it on every open. Three caching choices protect accuracy without paying more than once a day.</p>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ WORK</span>
-      <a href="director.html">Director · Supply Chain MAS</a>
-      <a href="rag.html">Visual RAG Memory Map</a>
-      <a href="../index.html#selected">All projects</a>
+    <div class="gov" style="grid-template-columns:repeat(3,1fr)">
+      <div class="gov__c glass reveal" style="--d:0"><span class="adv__k">01 · Pools</span><h3 style="margin-top:12px">Eight LRU signatures.</h3><p>Toggling Italian → Korean → Italian is free after the second visit.</p></div>
+      <div class="gov__c glass reveal" style="--d:1"><span class="adv__k">02 · Time</span><h3 style="margin-top:12px">“Open now”, computed locally.</h3><p>Fetch the weekly schedule once; the pool stays valid 24 hours, not 30 minutes.</p></div>
+      <div class="gov__c glass reveal" style="--d:2"><span class="adv__k">03 · Emergency</span><h3 style="margin-top:12px">Weather-triggered refetch.</h3><p>Severe-weather alerts enter the cache signature — a live refetch exactly when hours become unreliable.</p></div>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ ELSEWHERE</span>
-      <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+    <div class="c-stats" style="--cols:2;padding:0;margin-top:14px">
+      <div class="c-stat glass reveal"><b>1 / open</b><span>Naive · one Places call every app open</span></div>
+      <div class="c-stat glass reveal" style="--d:1"><b>~1 / day</b><span>Staged · per user · ~60–80% API savings</span></div>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ CONTACT</span>
-      <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+  </section>
+
+  <!-- ============ 07 BUILD LOG ============ -->
+  <section class="c-sec" data-stop data-chapter="26 builds">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>07</b> — Tester-driven iteration</span>
+        <h2 class="sec-title split">Every build paired to <em>a real tester sentence.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Feedback in, fix out, ship, repeat — nothing reverse-engineered for the case study. Twenty-six builds; a few of them below.</p>
     </div>
-  </div>
-  <div class="site-foot__legal">
-    <span>[ © 2026 JESTAZ YAO ]</span>
-    <span>NEW YORK CITY · WORKING GLOBALLY</span>
+    <div class="gallery reveal">
+      <div class="gallery__track">
+        <article class="gcard gcard--build glass"><span class="n">BUILD 01</span><q>This app keeps recommending closed restaurants.</q><p>Drop only confirmed-closed places; keep unknown hours but bias them lower. Three days later: “open now” computed locally from the cached schedule.</p></article>
+        <article class="gcard gcard--build glass"><span class="n">BUILD 02</span><q>It just showed me a strip club.</q><p>A three-layer venue filter — primary type, secondary type, and a name-token blocklist — plus excluded types pushed to Google at fetch time.</p></article>
+        <article class="gcard gcard--build glass"><span class="n">BUILD 05</span><q>I kept tapping Skip and the screen froze.</q><p>A 5-second timeout race around every AI call and a 2.5-second kill-switch for any stuck spinner. The unhappy path gets the same care.</p></article>
+        <article class="gcard gcard--build glass"><span class="n">BUILD 12</span><q>It recommended Bob's Donuts at 11 PM — closes at 11:30.</q><p>Closing runway became a score: under 30 minutes −40. The card says “Open until 11 PM”, and a red “Closing in 35 min” pill appears under an hour.</p></article>
+        <article class="gcard gcard--build glass"><span class="n">BUILD 13</span><q>Some guy named Shakil Ahmad just showed up as a bakery 25 miles away.</q><p>0 rating + 0 reviews is a hard reject, and anything beyond 1.5× the search radius is dropped — Google ships miscoded coordinates.</p></article>
+        <article class="gcard gcard--build glass"><span class="n">BUILD 14</span><q>Allow “Bitez 这个icon 现在怎么有两个缺口?” to use your location?</q><p>A corrupted display name had leaked into the system permission prompt — caught on a real device the day before submission. Guaranteed rejection, avoided.</p></article>
+        <article class="gcard gcard--build glass"><span class="n">BUILD 15</span><q>It said 4 min walk but Maps took me 18 minutes — there's a highway.</q><p>One MKDirections call for the chosen pick only, single-flight, when straight-line says ≥5 minutes. Haversine is the baseline; Apple Maps is the truth pass.</p></article>
+        <article class="gcard gcard--build glass"><span class="n">BUILD 17</span><q>Is this “What reviewers love” card AI-generated, or actual review text?</q><p>Three sources, three badges: Apple Intelligence on-device, Google's editorial summary, or a recent review — with a negative-tone scan so the title can't lie.</p></article>
+        <article class="gcard gcard--build glass"><span class="n">BUILD 18</span><q>Every time I open the app I have to look at “What kind of bite tonight?”</q><p>The mood gate stopped auto-showing. Fewer screens, no functionality lost — the kind of removal that's harder to justify than an addition.</p></article>
+        <article class="gcard gcard--build glass"><span class="n">BUILD 22</span><q>View their menu just bounces me to a sketchy website.</q><p>An in-app gallery ranked by Apple Vision on-device: food photos float above storefronts, ~25–80 ms per image, zero network, zero prompts.</p></article>
+      </div>
+      <div class="gallery__hint"><span>Drag or swipe →</span><span>10 of 26 builds</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 08 BEFORE / AFTER ============ -->
+  <section class="c-sec" data-stop data-chapter="Before / after">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>08</b> — Before / after</span>
+        <h2 class="sec-title split">Where the AI <em>entered</em> — and where a rule became <em>structural.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Two pairs of real frames. On the left, the day-zero hypothesis; on the right, what testers taught it to become.</p>
+    </div>
+    <div class="ba-phones">
+      <div class="ba-pair reveal">
+        <figure class="phone phone--sm"><img src="../site-media/bitez/01-mood-gate-v1-may20.jpg" alt="Early mood gate with four moods and no free text" loading="lazy" /><figcaption>Early · 4 moods, no AI</figcaption></figure>
+        <figure class="phone phone--sm"><img src="../site-media/bitez/06-mood-gate-v3-may30.jpg" alt="Current mood gate with two moods and a free-text craving input" loading="lazy" /><figcaption>Now · 2 moods + free text</figcaption></figure>
+        <p class="ba-note">Testers wanted to <strong>say</strong> what they wanted. Halving the mood taxonomy and adding free text gave the model its first job — PARSE.</p>
+      </div>
+      <div class="ba-pair reveal" style="--d:1">
+        <figure class="phone phone--sm"><img src="../site-media/bitez/07-starbucks-in-eat-jun02.jpg" alt="Before build 19: Starbucks recommended in Eat mode" loading="lazy" /><figcaption>Before build 19 · Starbucks for dinner</figcaption></figure>
+        <figure class="phone phone--sm"><img src="../site-media/bitez/08-settings-ai-toggle-jun02.jpg" alt="After build 20: user-controlled AI toggle in Settings" loading="lazy" /><figcaption>After build 20 · AI the user controls</figcaption></figure>
+        <p class="ba-note">The Eat / Café boundary was a scoring suggestion; it became disjoint pools at the API. And AI auto-disable became a toggle the user owns.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 09 ADAPTIVE ============ -->
+  <section class="c-sec" data-stop data-chapter="Adaptive layers">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>09</b> — Adaptive layers</span>
+        <h2 class="sec-title split">The product reshapes around you — <em>never the reverse.</em></h2>
+      </div>
+      <p class="sec-lede reveal">CarPlay, Bluetooth audio, or the motion classifier saying “automotive” — any one swaps the whole UI. Travel mode reshapes both the ETA and the candidate pool. The product owes the user flexibility.</p>
+    </div>
+    <div class="phones">
+      <figure class="phone"><img src="../site-media/bitez/09-driving-mode.jpg" alt="Driving mode: black UI, 54pt name, 140pt buttons, voice input" loading="lazy" /><figcaption>In-car shell · voice only</figcaption></figure>
+      <figure class="phone"><img src="../site-media/bitez/10-travel-modes.jpg" alt="Travel modes: walk, transit, bike, drive with real Apple Maps ETAs" loading="lazy" /><figcaption>Travel mode · real ETAs</figcaption></figure>
+      <figure class="phone"><img src="../site-media/bitez/12-vision-gallery.jpg" alt="See the place: gallery ranked food-first by Apple Vision" loading="lazy" /><figcaption>Vision-ranked gallery</figcaption></figure>
+      <figure class="phone"><img src="../site-media/bitez/11-settings-extras.jpg" alt="Settings: pet, parking, AI on/off, force driving view" loading="lazy" /><figcaption>Environment &amp; control</figcaption></figure>
+    </div>
+    <p class="note reveal">Driving mode: pure black, 54pt restaurant name, 140pt Skip / I'm going, the friend line read aloud over CarPlay with <code>.duckOthers</code>, and on-device voice input — say “ramen”, get a fresh pick. Headphones on a walk get a “Use normal view” escape.</p>
+  </section>
+
+  <!-- ============ 10 DESIGN SYSTEM ============ -->
+  <section class="c-sec" data-stop data-chapter="Design system">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>10</b> — Design system</span>
+        <h2 class="sec-title split">Lifted from the code — <em>not drawn beside it.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Every value extracted from the shipped SwiftUI, so the design file can't drift from what users see: 35 primitives → 23 semantic tokens × light / dark → ~30 components and 46 icons → 9 screen patterns, 100% instance-built.</p>
+    </div>
+    <div class="split-2">
+      <div class="codecard glass reveal"><span class="adv__k">Color · what the app paints with</span>
+        <div class="swatches">
+          <span><i style="background:#FF3B30"></i>brand/tint</span><span><i style="background:#E0271C"></i>tint-press</span><span><i style="background:#FF9500"></i>accent</span><span><i style="background:#FFD5A8"></i>peach</span><span><i style="background:#F5E6D3"></i>sand</span><span><i style="background:#D4A574"></i>tan</span>
+          <span><i style="background:#34C759"></i>success</span><span><i style="background:#FFCC00"></i>warning</span><span><i style="background:#FF9500"></i>severe</span><span><i style="background:#0E0E12"></i>ink-950</span><span><i style="background:#1F1F26"></i>ink-800</span><span><i style="background:#F2F2F7"></i>gray-50</span>
+        </div></div>
+      <div class="codecard glass reveal" style="--d:1"><span class="adv__k">Type · Inter, real iOS sizes</span>
+        <div class="ramp">
+          <div><span>display/lg · 40</span><b style="font-size:32px;font-weight:600;letter-spacing:-.02em">I'll pick. You eat.</b></div>
+          <div><span>heading/sm · 22</span><b style="font-size:20px;font-weight:500">Good evening, Jestaz</b></div>
+          <div><span>friend-line · 22</span><b style="font-size:19px;font-weight:400;font-style:italic">Lucia's pours pizza by the slice.</b></div>
+          <div><span>body/md · 14</span><span style="font-family:var(--sans);font-size:14px;color:var(--text-2)">Hand-stretched dough, tomato, fresh basil.</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ============ 11 HARD CALLS ============ -->
+  <section class="c-sec" data-stop data-chapter="Hard calls">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>11</b> — Hard calls</span>
+        <h2 class="sec-title split">Shipping a feature and <em>deleting it</em> is its own discipline.</h2>
+      </div>
+      <p class="sec-lede reveal">Two decisions where the honest move was to remove something that worked on paper.</p>
+    </div>
+    <div class="dec">
+      <article class="dec__c glass reveal" style="--d:0"><span class="dec__k">Build 25 · Foursquare</span><h3>Built in full. Then deleted.</h3>
+        <div class="dec__row"><span>Why</span>Google has no structured noise, wifi or second review voice — exactly what Café mode needs. Foursquare advertised all three free.</div>
+        <div class="dec__row"><span>Found</span>The two fields that mattered were paid Premium Data even with free quota untouched; only a single boolean was left.</div>
+        <div class="dec__row"><span>Call</span>Removed the enricher, model fields and card; bumped the cache version; left a stub explaining why.</div></article>
+      <article class="dec__c glass reveal" style="--d:1"><span class="dec__k">Build 26 · Foundation Models</span><h3>Reliability over a warmer sentence.</h3>
+        <div class="dec__row"><span>Found</span>A recurring precondition crash inside Apple's tokenizer, on a background queue, unreachable by <code>try?</code>.</div>
+        <div class="dec__row"><span>Tried</span>Four rounds of input sanitization — each bought about a week.</div>
+        <div class="dec__row"><span>Call</span>AI narration off until iOS 26.6; deterministic templates and the dictionary parser cover the same UX. Re-enabling is two lines.</div></article>
+    </div>
+  </section>
+
+  <!-- ============ 12 LEARNED ============ -->
+  <section class="c-sec statement" data-stop data-chapter="What I learned">
+    <span class="eyebrow reveal"><b>12</b> — What I learned</span>
+    <p class="scrub">One pick is only as trustworthy as its receipts. <em>Give the model language, keep the decisions in code</em> — and when the answer doesn't move, make everything around it speak.</p>
+    <p class="sec-lede reveal">The product's best moments came from removal: a mood screen, a fallback, an integration, even the model itself when it couldn't be trusted to stay up.</p>
+  </section>
+
+  <!-- ============ NEXT ============ -->
+  <section class="next" data-stop data-chapter="Next case" style="--next:#FF7A5C">
+    <span class="next__k">Next case · 05 / 08</span>
+    <a class="next__link" href="../demon-rising/index.html" data-transition data-cursor="Enter">
+      <span class="next__title">Demon Rising</span>
+      <span class="next__sub">The Council — an LLM in the game loop.</span>
+    </a>
+    <div class="next__row">
+      <a class="btn btn--solid" href="../demon-rising/index.html" data-transition>Open the case study</a>
+      <a class="btn" href="mystnight.html" data-transition>← Previous · MystNight</a>
+      <a class="btn" href="../index.html#work" data-transition>All work</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__row">
+    <span>© 2026 Jestaz Yao</span>
+    <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="https://github.com/ChengzhiYao" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+    <a href="#" data-top>Back to top ↑</a>
   </div>
 </footer>
 
-<script>
-/* ─────────────────────────────────────────────────────────────
-   Password gate for the walkthrough section.
-   • One-time entry per browser session (sessionStorage).
-   • Compares against a sha-256 hash so the plaintext password
-     isn't visible in view-source. Pure visual gating — the
-     blurred content is still in the page DOM. Good enough to
-     filter casual visitors; not a secret-keeping mechanism.
-   • Current password: 1145  (rotate by replacing PWD_HASH below
-     with: echo -n YOURPASS | shasum -a 256 )
-   ───────────────────────────────────────────────────────────── */
-(function () {
-  // sha-256 of "1145"
-  const PWD_HASH = 'a5bef651c8e3fd6cc63c43cd6bc1341af97d78af828f152c0f40d5a06570bd34';
-  const STORAGE_KEY = 'bestbite_walkthrough_unlocked';
-
-  const wrap   = document.getElementById('lockWrap');
-  const form   = document.getElementById('lockForm');
-  const input  = document.getElementById('lockInput');
-  const errorEl= document.getElementById('lockError');
-
-  function applyUnlocked() {
-    // The big walkthrough block.
-    wrap.classList.add('is-unlocked');
-    // Every inline locked screenshot on the page (AI Moments hero
-    // shots, Transparency-Problem pick, Mood-Gate diptych).
-    document.querySelectorAll('[data-bb-lock]')
-      .forEach(el => el.classList.add('is-unlocked'));
-    // Body flag lets us hide the discoverability banner at the top.
-    document.body.classList.add('is-walkthrough-unlocked');
-  }
-
-  // App is now live on the App Store — auto-unlock all gated visuals.
-  applyUnlocked();
-
-  async function sha256(text) {
-    const buf = new TextEncoder().encode(text);
-    const hash = await crypto.subtle.digest('SHA-256', buf);
-    return Array.from(new Uint8Array(hash))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-  }
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const attempt = (input.value || '').trim();
-    if (!attempt) return;
-    const hash = await sha256(attempt);
-    if (hash === PWD_HASH) {
-      sessionStorage.setItem(STORAGE_KEY, '1');
-      errorEl.classList.remove('is-visible');
-      applyUnlocked();
-    } else {
-      errorEl.classList.add('is-visible');
-      input.value = '';
-      input.focus();
-    }
-  });
-})();
-</script>
-
-<script src="../js/main.js"></script>
+<noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
+<script src="../js/vendor/lenis.min.js"></script>
+<script type="module" src="../js/cases/bitez.js?v=1"></script>
 </body>
 </html>
