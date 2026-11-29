@@ -110,3 +110,9 @@ const pals = [
 const camFor = (i, c, small) => { if (!small) return c; c[2] *= 1.45; c[3] *= .05; c[4] = 1.0; return c; };
 
 runCase({ forms, cams, pals, camFor });
+
+/* embedded live demo: click to interact, so the page scroll is never trapped */
+document.querySelectorAll('.embed').forEach(el => {
+  el.querySelector('.embed__shield')?.addEventListener('click', () => el.classList.add('is-live'));
+  el.addEventListener('mouseleave', () => el.classList.remove('is-live'));
+});

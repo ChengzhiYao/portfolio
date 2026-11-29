@@ -229,7 +229,12 @@
       </div>
       <p class="sec-lede reveal">Every chunk embedded, projected to 2D with UMAP, k-means clustered and LLM-labelled. Every dot is a chunk; every colour a topic. Query mode lights the top-K and draws lines to them. RAG becomes navigation, not retrieval.</p>
     </div>
-    <figure class="shot glass reveal"><img src="../site-media/rag/map.jpg" alt="The knowledge-base map: labelled topic clusters with a chunk tooltip" loading="lazy" /></figure>
+    <div class="embed reveal">
+      <div class="embed__bar"><i></i><i></i><i></i><span>memory-map.jestazyao.com · live demo</span></div>
+      <iframe src="https://memory-map.jestazyao.com/" title="Visual RAG memory map — live demo" loading="lazy"></iframe>
+      <button class="embed__shield" type="button" data-cursor="Try"><span>Click to explore the live memory map</span></button>
+    </div>
+    <p class="cap-mono reveal">Live, read-only web demo · 40 synthetic memories for a fictional customer, “Acme Cloud” · try a sample query. The desktop app runs the same map over your own files.</p>
     <div class="tok-row reveal"><span class="tok">cursor-anchored wheel zoom</span><span class="tok">drag pan · 5 px click/drag threshold</span><span class="tok">hover tooltip with match-% bar</span><span class="tok">query → top-K + connecting lines</span><span class="tok">+ / − / 0 / F</span></div>
   </section>
 
@@ -313,6 +318,6 @@
 
 <noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
 <script src="../js/vendor/lenis.min.js"></script>
-<script type="module" src="../js/cases/rag.js?v=1"></script>
+<script type="module" src="../js/cases/rag.js?v=2"></script>
 </body>
 </html>
