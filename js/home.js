@@ -173,8 +173,37 @@ frames.forEach((f, i) => f.addEventListener('click', e => {
   scrollToY(pinTop + i * vh + 2, 1.4);  // a side card rotates to the front
 }, true));
 
+/* phones: swipe the stage sideways to turn the ring; a released scroll settles on the nearest project */
+if (!fine) {
+  const stage = $('.work__stage');
+  let sx = 0, sy = 0, touching = false, settleT = null;
+  const curK = () => clamp(Math.round((getScroll() - pinTop) / vh), 0, N_WORK - 1);
+  const armSettle = () => {
+    clearTimeout(settleT);
+    settleT = setTimeout(() => {
+      if (touching) return;
+      const s = getScroll();
+      if (s < pinTop - 2 || s > pinTop + (N_WORK - 1) * vh + 2) return;
+      const y = pinTop + curK() * vh + 2;
+      if (Math.abs(s - y) > 6) scrollToY(y, .8);
+    }, 160);
+  };
+  stage.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; touching = true; clearTimeout(settleT); }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    touching = false;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      clearTimeout(settleT);
+      scrollToY(pinTop + clamp(curK() + (dx < 0 ? 1 : -1), 0, N_WORK - 1) * vh + 2, 1.0);
+    } else armSettle();
+  }, { passive: true });
+  addEventListener('touchend', () => { touching = false; }, { passive: true });
+  addEventListener('scroll', () => { if (!touching) armSettle(); }, { passive: true });
+}
+
 /* ring: every card's depth, light and focus come from its angle to the viewer */
 function updateRing(p, mouseNX, mouseNY) {
+  const small = isSmall();
   const target = -p * STEP;
   ringA = reduce ? target : lerp(ringA, target, .14);
   const tiltX = -11 + mouseNY * 3, tiltY = mouseNX * 4;
@@ -182,7 +211,8 @@ function updateRing(p, mouseNX, mouseNY) {
   frames.forEach((f, i) => {
     let rel = ((i * STEP + ringA) % 360 + 540) % 360 - 180;   // -180..180, 0 = facing you
     const c = Math.cos(rel * Math.PI / 180), front = Math.max(0, c);
-    f.style.opacity = (.12 + .88 * Math.pow(front, 1.6)).toFixed(3);
+    f.style.opacity = (small ? Math.pow(front, 4) * .9 + (Math.abs(rel) < STEP / 2 ? .1 : 0) : .12 + .88 * Math.pow(front, 1.6)).toFixed(3);
+    f.style.pointerEvents = small && Math.abs(rel) > STEP * 1.5 ? 'none' : '';
     f.style.filter = `blur(${((1 - front) * 5).toFixed(2)}px) brightness(${(.45 + .55 * front).toFixed(3)})`;
     f.classList.toggle('is-front', Math.abs(rel) < STEP / 2);
   });
