@@ -1,1773 +1,408 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Demon Rising — Case Study</title>
-<meta name="description" content="Demon Rising — a dark-fantasy roguelike auto-battler. A solo-developed game project built in Godot 4. Released on Steam (v1.5). Portfolio case study.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20fill='%230A0612'/%3E%3Ctext%20x='50%25'%20y='62%25'%20text-anchor='middle'%20font-family='-apple-system,sans-serif'%20font-weight='700'%20font-size='18'%20fill='%23E9B949'%3ED%3C/text%3E%3Ccircle%20cx='24'%20cy='22'%20r='2.5'%20fill='%23D23B52'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="screenshots/steam_1920x1080_1.png">
-<meta property="og:title" content="Demon Rising — AI Product Design Case Study">
-<meta property="og:description" content="A roguelike where the AI co-author is optional. Cross-run memory, fourth-wall break, and an offline-first dialogue brain — designed for reliability without a model.">
-<meta property="og:image" content="https://www.jestazyao.com/demon-rising/screenshots/devlog_update08.png">
-<meta property="og:type" content="article">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Demon Rising — AI Product Design Case Study">
-<meta name="twitter:image" content="https://www.jestazyao.com/demon-rising/screenshots/devlog_update08.png">
-<style>
-  @font-face {
-    font-family: 'PressStart';
-    src: url('PressStart2P.ttf') format('truetype');
-    font-display: swap;
-  }
-
-  :root{
-    --bg:#0a0612;
-    --bg2:#0d0818;
-    --panel:#150c24;
-    --panel2:#1d1235;
-    --gold:#e9b949;
-    --gold-bright:#ffd87a;
-    --crimson:#d23b52;
-    --crimson-bright:#ef6076;
-    --cyan:#6fb0e8;
-    --purple:#b07ce0;
-    --text:#e9e1d2;
-    --dim:#9b8fa8;
-    --line:rgba(233,185,73,0.32);
-  }
-
-  *{ box-sizing:border-box; margin:0; padding:0; }
-
-  /* ===== Demon Rising — game-styled scrollbar (matches DS iframe) ===== */
-  *::-webkit-scrollbar { width:14px; height:14px; }
-  *::-webkit-scrollbar-track {
-    background:#0a0612;
-    border-left:1px solid #3a1d3e;
-    border-right:1px solid #3a1d3e;
-    box-shadow:inset 0 0 0 1px #150c24;
-  }
-  *::-webkit-scrollbar-thumb {
-    background:linear-gradient(180deg,#5a2a8a 0%,#3a1d3e 50%,#5a2a8a 100%);
-    border:1px solid var(--crimson);
-    box-shadow:inset 0 0 4px rgba(210,59,82,.5);
-  }
-  *::-webkit-scrollbar-thumb:hover {
-    background:linear-gradient(180deg,var(--gold-bright) 0%,#a6804d 50%,var(--gold-bright) 100%);
-    border-color:var(--gold);
-    box-shadow:inset 0 0 6px rgba(233,185,73,.7), 0 0 10px rgba(233,185,73,.4);
-  }
-  *::-webkit-scrollbar-thumb:active {
-    background:var(--gold-bright);
-    border-color:#fff;
-  }
-  *::-webkit-scrollbar-corner { background:#0a0612; }
-  *::-webkit-scrollbar-button { display:none; }
-  html { scrollbar-width:thin; scrollbar-color:var(--crimson) #0a0612; }
-
-  html,body{ background:var(--bg); }
-
-  body{
-    font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    color:var(--text);
-    line-height:1.7;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-
-  /* ambient background — dark purple vignette + faint grid */
-  body::before{
-    content:"";
-    position:fixed; inset:0; z-index:-2;
-    background:
-      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(120,40,90,0.28), transparent 70%),
-      radial-gradient(ellipse 70% 60% at 50% 110%, rgba(60,30,110,0.30), transparent 70%),
-      linear-gradient(180deg,#0b0714,#0a0612 60%,#080410);
-  }
-  body::after{
-    content:"";
-    position:fixed; inset:0; z-index:-1; pointer-events:none;
-    background-image:
-      linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
-    background-size:46px 46px;
-    mask-image:radial-gradient(ellipse 70% 70% at 50% 40%, #000 30%, transparent 80%);
-  }
-
-  a{ color:var(--gold-bright); text-decoration:none; }
-
-  .pixel{ font-family:'PressStart',monospace; }
-
-  .wrap{ max-width:1120px; margin:0 auto; padding:0 28px; }
-
-  /* ---------- pixel-framed panel (gold corner brackets) ---------- */
-  .panel{
-    position:relative;
-    background:linear-gradient(160deg,var(--panel),var(--panel2));
-    border:1px solid var(--line);
-  }
-  .panel .br{ position:absolute; width:14px; height:14px; pointer-events:none; }
-  .panel .br.tl{ top:-1px; left:-1px; border-top:3px solid var(--gold); border-left:3px solid var(--gold); }
-  .panel .br.tr{ top:-1px; right:-1px; border-top:3px solid var(--gold); border-right:3px solid var(--gold); }
-  .panel .br.bl{ bottom:-1px; left:-1px; border-bottom:3px solid var(--gold); border-left:3px solid var(--gold); }
-  .panel .br.br2{ bottom:-1px; right:-1px; border-bottom:3px solid var(--gold); border-right:3px solid var(--gold); }
-
-  /* ---------- section divider (gold line + diamond) ---------- */
-  .divider{
-    display:flex; align-items:center; gap:14px;
-    margin:0 auto 14px; max-width:340px;
-  }
-  .divider::before,.divider::after{
-    content:""; height:2px; flex:1;
-    background:linear-gradient(90deg,transparent,var(--gold),transparent);
-  }
-  .divider span{ color:var(--gold); font-size:11px; }
-
-  /* ---------- HERO ---------- */
-  header{
-    min-height:auto;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; padding:110px 28px 60px;
-    position:relative;
-  }
-  .eyebrow{
-    color:var(--crimson-bright); font-size:10px; letter-spacing:3px;
-    margin-bottom:26px;
-  }
-  h1.title{
-    font-family:'PressStart',monospace;
-    font-size:clamp(34px,7.2vw,86px);
-    line-height:1.12;
-    color:var(--gold-bright);
-    text-shadow:0 4px 0 #5a3a08, 0 0 28px rgba(233,185,73,0.45);
-    letter-spacing:1px;
-  }
-  .tagline{
-    margin:28px auto 0; max-width:680px;
-    font-size:clamp(15px,2vw,19px); color:var(--text);
-  }
-  .tagline strong{ color:var(--crimson-bright); font-weight:600; }
-  .tags{
-    display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
-    margin-top:30px;
-  }
-  .tag{
-    font-family:'PressStart',monospace; font-size:8px;
-    padding:9px 13px; color:var(--gold);
-    border:1px solid var(--line); background:rgba(20,12,36,0.7);
-  }
-  .trailer-wrap{ width:100%; max-width:560px; margin:46px auto 0; }
-.video-link:hover img{ opacity:1; transform:scale(1.03); }
-.video-link:hover .play-btn{ transform:translate(-50%,-50%) scale(1.12); background:#fff; }
-.video-cap{ display:block; text-align:center; margin-top:12px; font-size:12px; color:var(--dim); }
-  .scroll-hint{
-    margin-top:46px; color:var(--dim); font-size:9px;
-    font-family:'PressStart',monospace; animation:bob 1.8s ease-in-out infinite;
-  }
-  @keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(7px); } }
-
-  /* ---------- generic section ---------- */
-  section{ padding:80px 0; }
-  .kicker{
-    font-family:'PressStart',monospace; font-size:10px;
-    color:var(--crimson-bright); letter-spacing:2px;
-    text-align:center; margin-bottom:14px;
-  }
-  h2{
-    font-family:'PressStart',monospace;
-    font-size:clamp(20px,3.4vw,32px);
-    color:var(--gold-bright);
-    text-align:center; line-height:1.3;
-    text-shadow:0 3px 0 #4a2f06;
-    margin-bottom:8px;
-  }
-  .section-sub{
-    text-align:center; color:var(--dim); max-width:620px;
-    margin:0 auto 48px; font-size:15px;
-  }
-
-  /* ---------- overview / quick facts ---------- */
-  .overview{
-    display:grid; grid-template-columns:1.5fr 1fr; gap:30px; align-items:start;
-  }
-  .overview .lead p{ margin-bottom:16px; color:var(--text); }
-  .overview .lead p:first-child{ font-size:17px; }
-  .facts{ padding:26px; }
-  .facts h3{
-    font-family:'PressStart',monospace; font-size:11px;
-    color:var(--gold); margin-bottom:18px; letter-spacing:1px;
-  }
-  .fact{ display:flex; justify-content:space-between; gap:14px;
-    padding:10px 0; border-bottom:1px dashed rgba(155,143,168,0.25); font-size:14px; }
-  .fact:last-child{ border-bottom:0; }
-  .fact .k{ color:var(--dim); font-size:11px; font-family:'PressStart',monospace; }
-  .fact .v{ color:var(--text); text-align:right; }
-
-  /* ---------- feature cards ---------- */
-  .features{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
-  .feature{ padding:26px 24px 28px; transition:transform .15s ease, border-color .15s ease; }
-  .feature:hover{ transform:translateY(-5px); border-color:var(--gold); }
-  .feature .ico{ font-size:26px; margin-bottom:14px; }
-  .feature h3{
-    font-family:'PressStart',monospace; font-size:12px;
-    color:var(--gold-bright); line-height:1.5; margin-bottom:12px;
-  }
-  .feature p{ color:var(--dim); font-size:14px; }
-  .feature p .hl{ color:var(--text); }
-
-  /* ---------- gallery ---------- */
-  .gallery{ display:flex; flex-direction:column; align-items:center; gap:28px; max-width:none; margin:0; padding:0; }
-  .shot{
-    width:80%; max-width:900px;
-    position:relative; cursor:pointer; overflow:hidden;
-    border:1px solid var(--line); background:#000; line-height:0;
-    transition:border-color .15s ease, transform .15s ease;
-  }
-  .shot:hover{ border-color:var(--gold); transform:translateY(-3px); }
-  .shot img{ width:100%; height:auto; display:block; image-rendering:pixelated; }
-  .gallery-note{ text-align:center; color:var(--dim); font-size:12px; margin-top:22px; }
-
-  /* lightbox */
-  .lightbox{
-    display:none; position:fixed; inset:0; z-index:99;
-    background:rgba(4,2,8,0.94); align-items:center; justify-content:center;
-    padding:36px; cursor:zoom-out;
-  }
-  .lightbox.on{ display:flex; }
-  .lightbox img{ max-width:min(85vw,1100px); max-height:min(85vh,720px); object-fit:contain; border:1px solid var(--gold); box-shadow:0 30px 80px rgba(0,0,0,0.7); }
-
-  /* ---------- case study ---------- */
-  .case{ max-width:860px; margin:0 auto; }
-  .case h3{
-    font-family:'PressStart',monospace; font-size:14px;
-    color:var(--gold-bright); margin:42px 0 16px;
-    padding-left:14px; border-left:3px solid var(--crimson);
-    line-height:1.5;
-  }
-  .case h3:first-child{ margin-top:0; }
-  .case p{ color:var(--text); margin-bottom:14px; }
-  .case p.muted{ color:var(--dim); }
-  .pillars{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:8px 0 6px; }
-  .pillar{ padding:20px; }
-  .pillar .n{ font-family:'PressStart',monospace; font-size:18px; color:var(--crimson-bright); }
-  .pillar h4{ font-size:15px; color:var(--gold); margin:8px 0 6px; }
-  .pillar p{ font-size:13px; color:var(--dim); margin:0; }
-  .case ul{ margin:6px 0 16px 4px; list-style:none; }
-  .case li{ position:relative; padding-left:26px; margin-bottom:11px; color:var(--text); }
-  .case li::before{ content:"\25C6"; position:absolute; left:0; top:1px; color:var(--gold); font-size:11px; }
-  .case li b{ color:var(--gold-bright); font-weight:600; }
-
-
-  /* ---------- case study v6 additions ---------- */
-  .case ol{ margin:6px 0 16px 4px; counter-reset:case-ol; list-style:none; }
-  .case ol > li{ position:relative; padding-left:38px; margin-bottom:14px; color:var(--text); }
-  .case ol > li::before{
-    counter-increment:case-ol;
-    content:counter(case-ol);
-    position:absolute; left:0; top:1px;
-    font-family:'PressStart',monospace; font-size:10px;
-    color:var(--crimson-bright);
-    border:1px solid var(--crimson); border-radius:3px;
-    width:22px; height:22px; line-height:20px; text-align:center;
-  }
-  .case ol > li b{ color:var(--gold-bright); font-weight:600; }
-  .case code{
-    font-family:Menlo,Monaco,Consolas,monospace; font-size:12px;
-    color:var(--gold-bright); background:rgba(233,185,73,0.10);
-    padding:1px 6px; border-radius:3px;
-  }
-  .case-figure{ margin:28px auto 18px; text-align:center; max-width:640px; }
-  .case-figure img{
-    max-width:100%; height:auto;
-    border:1px solid var(--line); background:#0a0612;
-  }
-  .case-figure figcaption{
-    margin-top:10px; font-size:12px; color:var(--dim);
-    max-width:620px; margin-left:auto; margin-right:auto; line-height:1.55;
-  }
-  .expr-strip{
-    display:grid; grid-template-columns:repeat(5,1fr);
-    gap:8px; max-width:520px; margin:0 auto;
-  }
-  .expr-strip img{
-    width:100%; height:auto; aspect-ratio:1; object-fit:cover;
-    border:1px solid var(--line);
-    image-rendering:pixelated; background:#0a0612;
-  }
-
-  /* ---------- devlog timeline (v6) ---------- */
-  .devlog-strip{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:14px auto 26px; max-width:720px; }
-  .devlog-cell{
-    display:flex; flex-direction:column;
-    text-decoration:none; background:rgba(20,12,36,0.55);
-    border:1px solid var(--line); padding:8px;
-    transition:border-color .15s ease, transform .15s ease;
-  }
-  .devlog-cell:hover{ border-color:var(--gold); transform:translateY(-3px); }
-  .devlog-cell img{
-    width:100%; height:auto; aspect-ratio:16/9; object-fit:cover;
-    background:#000; border:1px solid rgba(255,255,255,0.06);
-  }
-  .devlog-cap{
-    font-size:11px; line-height:1.55; color:var(--dim);
-    margin-top:8px;
-  }
-  .devlog-cap b{ color:var(--gold-bright); }
-
-  /* ---------- inline trailer video (v6) ---------- */
-  .video-frame{
-    position:relative;
-    width:100%; aspect-ratio:16/9;
-    border:1px solid var(--gold);
-    box-shadow:0 18px 40px rgba(0,0,0,0.6);
-    overflow:hidden;
-    background:#0a0612;
-  }
-  .video-frame video.video-link{
-    position:absolute; inset:0;
-    width:100%; height:100%;
-    object-fit:contain;
-    background:transparent;
-    display:block;
-  }
-  .video-frame video.video-link:focus{ outline:2px solid var(--gold-bright); outline-offset:-2px; }
-@media (max-width:780px){
-    .devlog-strip{ grid-template-columns:1fr; }
-  }
-
-
-  /* ---------- top-fixed HUD nav (matches main portfolio nav) ---------- */
-  .hud-nav{
-    position:fixed; top:18px; left:0; right:0; z-index:80;
-    display:flex; align-items:center; justify-content:space-between;
-    padding:0 28px;
-    pointer-events:none;
-    font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    font-size:12px;
-    letter-spacing:.02em;
-  }
-  .hud-nav > *{ pointer-events:auto; }
-  .hud-brand{
-    font-size:17px; font-weight:500; letter-spacing:-.02em;
-    color:var(--text);
-    display:inline-flex; align-items:baseline; gap:5px;
-    text-decoration:none;
-  }
-  .hud-brand .dot{
-    width:5px; height:5px;
-    background:var(--gold); border-radius:50%;
-    display:inline-block; transform:translateY(-1px);
-    box-shadow:0 0 8px rgba(233,185,73,0.5);
-  }
-  .hud-pills{
-    display:flex; align-items:center; gap:6px;
-    background:rgba(15,9,28,0.72);
-    backdrop-filter:blur(10px);
-    -webkit-backdrop-filter:blur(10px);
-    border:1px solid var(--line);
-    border-radius:999px;
-    padding:4px;
-  }
-  .hud-chip{
-    padding:6px 14px;
-    border-radius:999px;
-    font-size:12px;
-    color:var(--dim);
-    background:transparent;
-    text-decoration:none;
-    transition:color .2s, background .2s;
-    white-space:nowrap;
-  }
-  .hud-chip:hover{ color:var(--gold-bright); }
-  .hud-chip.is-active{
-    color:#0d0818;
-    background:var(--gold);
-  }
-  @media (max-width:780px){
-    .hud-nav{ padding:0 16px; top:12px; }
-    .hud-pills{ padding:3px; gap:2px; }
-    .hud-chip{ padding:5px 10px; font-size:11px; }
-  }
-
-
-  /* ---------- v1.5 case helpers (case-stack sub-grid + outcome callout) ---------- */
-  .case-stack{
-    display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
-    margin:8px 0 18px;
-  }
-  .case-stack .stack-cell{
-    border:1px solid var(--line); padding:14px 12px;
-    background:rgba(20,12,36,0.55);
-  }
-  .case-stack .stack-cell .label{
-    font-family:'PressStart',monospace; font-size:9px;
-    color:var(--crimson-bright); letter-spacing:1px;
-    margin-bottom:6px;
-  }
-  .case-stack .stack-cell .body{ font-size:13px; color:var(--text); line-height:1.55; }
-  .case .outcome{
-    margin:18px 0 4px; padding:12px 16px;
-    border-left:3px solid var(--gold);
-    background:rgba(233,185,73,0.06);
-    font-size:13px; color:var(--dim);
-    font-family:'PressStart',monospace; letter-spacing:1px;
-    line-height:1.7;
-  }
-  .case .outcome b{ color:var(--gold); font-weight:400; }
-  /* tighter top spacing for case body when used inside a post-launch section */
-  section.post-launch .case h3:first-child{ margin-top:8px; }
-  @media (max-width:780px){
-    .case-stack{ grid-template-columns:1fr; }
-  }
-
-  /* ---------- footer ---------- */
-  footer{ padding:70px 0 60px; text-align:center; border-top:1px solid var(--line); margin-top:30px; }
-  .footer-actions{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin:24px 0 30px; }
-  .btn{
-    font-family:'PressStart',monospace; font-size:10px;
-    padding:16px 22px; border:1px solid var(--gold);
-    color:var(--gold-bright); background:rgba(20,12,36,0.85);
-    transition:background .15s ease, transform .15s ease;
-  }
-  .btn:hover{ background:rgba(233,185,73,0.16); transform:translateY(-3px); }
-  .btn.primary{ background:linear-gradient(160deg,#3a1320,#5a1c2e); border-color:var(--crimson); color:var(--crimson-bright); }
-  .btn.primary:hover{ background:linear-gradient(160deg,#4a1828,#6a2236); }
-  .placeholder-note{
-    color:var(--dim); font-size:11px; max-width:560px; margin:0 auto;
-  }
-  .copyright{ color:var(--dim); font-size:11px; margin-top:26px; }
-
-  @media (max-width:860px){
-    .overview{ grid-template-columns:1fr; }
-    .features{ grid-template-columns:1fr; }
-.pillars{ grid-template-columns:1fr; }
-  }
-</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Demon Rising · The Council — Jestaz Yao</title>
+<meta name="description" content="Demon Rising: a dark-fantasy roguelike auto-battler on Steam where you play the Demon Lord. A local LLM runs the court — designed fallback-first, so the game is whole without it. 86% run completion." />
+<meta name="theme-color" content="#050507" />
+<meta property="og:title" content="Demon Rising · The Council — Jestaz Yao" />
+<meta property="og:image" content="../site-media/demon/shot-1.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/home.css?v=3" />
+<link rel="stylesheet" href="../css/case.css?v=8" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
-<body>
+<body class="case hud-on" style="--accent:#FF7A5C">
 
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fx-scrim" aria-hidden="true"></div>
+<div class="fx-grain" aria-hidden="true"></div>
+<div class="fx-scan" aria-hidden="true"></div>
 
-<!-- top-fixed nav (matches main portfolio) -->
-<div class="hud-nav">
-  <a class="hud-brand" href="../index.html">Jestaz<span class="dot"></span></a>
-  <nav class="hud-pills">
-    <a class="hud-chip" href="../index.html#hero">Home</a>
-    <a class="hud-chip is-active" href="index.html">Game</a>
-    <a class="hud-chip" href="../projects/director.html">AI System</a>
-    <a class="hud-chip" href="../index.html#selected">Works</a>
-    <a class="hud-chip" href="../index.html#about">About</a>
-    <a class="hud-chip" href="../index.html#contact">Contact</a>
+<div class="arrive" aria-hidden="true"><span>Case 05 / 08 — Demon Rising</span><span>Loading</span></div>
+<div class="curtain" aria-hidden="true"><span class="curtain__label">Next case</span></div>
+<div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><em class="cursor__label"></em></span></div>
+
+<header class="nav">
+  <a class="nav__brand" href="../index.html" data-transition>Jestaz Yao<i></i></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="../index.html#work" data-transition><span>Work</span></a>
+    <a href="../index.html#selected" data-transition><span>Archive</span></a>
+    <a href="../index.html#about" data-transition><span>About</span></a>
+    <a href="mailto:yxhzdm@gmail.com"><span>Contact</span></a>
+    <a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener"><span>Résumé ↗</span></a>
   </nav>
-</div>
-
-<!-- ============ HERO ============ -->
-<header>
-  <div class="eyebrow pixel">AI PRODUCT DESIGN &middot; GAME CASE STUDY</div>
-  <h1 class="title">DEMON&nbsp;RISING</h1>
-  <p class="tagline">A dark-fantasy roguelike auto-battler where you don't play the hero —
-    you play the <strong>Demon Lord</strong>. Raise an army, rule a treacherous court,
-    and watch your battles erupt in synergies.</p>
-  <div class="tags">
-    <span class="tag">ROGUELIKE</span>
-    <span class="tag">AUTO-BATTLER</span>
-    <span class="tag">DARK FANTASY</span>
-    <span class="tag">GODOT 4</span>
-    <span class="tag">SOLO DEV</span>
-    <span class="tag" style="background:#1b2838;border-color:#66c0f4;color:#66c0f4">NOW ON STEAM</span>
-  </div>
-
-  <div class="hero-actions" style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:26px">
-    <a class="btn primary" href="https://store.steampowered.com/app/4753210/Demon_Rising/" target="_blank" rel="noopener" style="background:#1b2838;border-color:#66c0f4;color:#66c0f4">&#9654; PLAY ON STEAM</a>
-    <a class="btn" href="#trailer">&#9660; WATCH TRAILER</a>
-  </div>
-
-  <div class="trailer-wrap" id="trailer">
-    <div class="video-frame">
-      <video class="video-link" controls playsinline preload="metadata"
-        poster="screenshots/steam_1920x1080_1.png"
-        aria-label="Demon Rising trailer">
-        <source src="screenshots/DemonRising.mp4" type="video/mp4">
-        Your browser does not support inline video. <a href="screenshots/DemonRising.mp4">Download the trailer (MP4).</a>
-      </video>
-    </div>
-    <span class="video-cap">Trailer hosted locally &mdash; no third-party tracking.</span>
-  </div>
-
-  <div class="scroll-hint">&#9660;&nbsp; SCROLL</div>
+  <a class="nav__next" href="../projects/director.html" data-transition><i>Next</i> Director →</a>
+  <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
 </header>
 
-<!-- ============ OVERVIEW ============ -->
-<section id="overview">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">THE PROJECT</div>
-    <h2>Rule The Castle</h2>
-    <p class="section-sub">An overview of the game, my role, and the tech behind it.</p>
+<nav class="chapters" aria-label="Chapters"></nav>
+<div class="hud hud--bl" aria-hidden="true"><span>Case 05 · Demon Rising</span><span class="hud__sep">/</span><span data-clock>--:--:--</span><span class="hud__sep">/</span><span>NYC</span></div>
+<div class="hud hud--br" aria-hidden="true"><span class="hud__scene"><b data-ch>CH.01</b></span><span class="hud__rail"><i data-progress></i></span></div>
 
-    <div class="overview">
-      <div class="lead">
-        <p>Demon Rising is a dark-fantasy roguelike auto-battler. You command the Demon
-          Lord's castle: recruit fallen champions, convert captured heroes, and lead an
-          inner circle of officers whose loyalty, ambition, and grudges you have to
-          manage as carefully as the battlefield itself.</p>
-        <p>Every run sends you down a branching world map of battles, elites, markets,
-          treasures and eerie encounters. Between fights you craft your army through
-          talents, class fusion, relics and gear — then watch deterministic auto-battles
-          play out, full of procs, spell chains and brutal combos.</p>
-        <p class="muted">I designed and built the whole game solo. But the part this case
-          study focuses on is the AI-product-design work: the castle's court is driven by
-          a local language model, and making a non-deterministic model feel like a
-          reliable, readable product is the real story. The sections below break down how
-          it was made.</p>
-      </div>
+<main>
 
-      <div class="panel facts">
-        <span class="br tl"></span><span class="br tr"></span>
-        <span class="br bl"></span><span class="br br2"></span>
-        <h3>QUICK FACTS</h3>
-        <div class="fact"><span class="k">ROLE</span><span class="v">AI Product Designer — Interaction Design, AI Integration, Systems &amp; UX</span></div>
-        <div class="fact"><span class="k">SCOPE</span><span class="v">Solo — design &amp; build, end to end</span></div>
-        <div class="fact"><span class="k">ENGINE</span><span class="v">Godot 4 &middot; GDScript</span></div>
-        <div class="fact"><span class="k">AI</span><span class="v">Local LLM in the game loop</span></div>
-        <div class="fact"><span class="k">GENRE</span><span class="v">Roguelike Auto-Battler</span></div>
-        <div class="fact"><span class="k">STATUS</span><span class="v"><a href="https://store.steampowered.com/app/4753210/Demon_Rising/" target="_blank" rel="noopener" style="color:#66c0f4;text-decoration:none">Released on Steam &middot; v1.5</a></span></div>
-      </div>
+  <!-- ============ HERO ============ -->
+  <header class="c-hero" data-stop="top" data-chapter="Overview">
+    <div class="c-hero__eyebrow reveal" style="--d:0">
+      <span class="chip"><span class="led"></span>On Steam · v1.5</span>
+      <span class="chip chip--ghost">Roguelike auto-battler · Godot 4 · solo</span>
     </div>
+    <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Demon Rising</span></span></h1>
+    <p class="c-hero__sub reveal" style="--d:3">You don't play the hero. <em>You play the Demon Lord.</em></p>
+    <div class="c-hero__grid">
+      <div class="reveal" style="--d:4">
+        <p class="c-hero__lede">A dark-fantasy roguelike auto-battler: recruit fallen champions, convert captured heroes, and run a court of officers whose loyalty, ambition and grudges matter as much as the battlefield. I built the whole game solo — but this case study is about the AI product design: the court is run by a <strong>local language model</strong>, and making a non-deterministic model feel like a reliable, readable product is the real story.</p>
+        <div class="c-hero__ctas">
+          <a class="btn btn--solid" href="https://store.steampowered.com/app/4753210/Demon_Rising/" target="_blank" rel="noopener">Play on Steam ↗</a>
+          <a class="btn" href="design-system.html" target="_blank" rel="noopener">Design system ↗</a>
+          <a class="btn" href="ui-kit.html" target="_blank" rel="noopener">Playable UI kit ↗</a>
+        </div>
+      </div>
+      <dl class="c-meta reveal" style="--d:5">
+        <div><dt>Role</dt><dd>AI product designer — interaction design, AI integration, systems &amp; UX.</dd></div>
+        <div><dt>Scope</dt><dd>Solo — design &amp; build, end to end.</dd></div>
+        <div><dt>Engine</dt><dd>Godot 4 · GDScript · Phi-3.5-mini (~3 GB) served locally by Ollama</dd></div>
+        <div><dt>Status</dt><dd>Released on Steam · v1.5 · bilingual EN / ZH</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <div class="c-stats" style="--cols:5">
+    <div class="c-stat glass reveal" style="--d:0"><b data-count="86%">86%</b><span>Run completion · indie roguelikes ~10–25%</span></div>
+    <div class="c-stat glass reveal" style="--d:1"><b>9 / 9</b><span>Visible top-10 runs cleared</span></div>
+    <div class="c-stat glass reveal" style="--d:2"><b>≤ 8s</b><span>Latency budget on any AI turn</span></div>
+    <div class="c-stat glass reveal" style="--d:3"><b data-count="0">0</b><span>Dead-end states in the intent model</span></div>
+    <div class="c-stat glass reveal" style="--d:4"><b data-count="10">10</b><span>LLM call sites · one 3 GB local model</span></div>
   </div>
-</section>
 
-<!-- ============ DESIGN SYSTEM ============ -->
-<section id="design-system">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">DESIGN SYSTEM</div>
-    <h2>The Demon Rising Design System</h2>
-    <p class="section-sub">After shipping the demo I went back and wrote the rules down &mdash; reverse-engineered from <code style="color:var(--gold)">apply_theme.gd</code> and the equipment system, then published as a real, browsable design system. <strong style="color:var(--text)">Click around in the live viewer below</strong> &mdash; sidebar groups switch the canvas in place.</p>
-
-    <!-- One-line attribution + open-in-tab -->
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin:0 auto 22px; max-width:1120px;">
-      <div style="font-family:'PressStart',monospace; font-size:10px; color:var(--dim); letter-spacing:2px;">
-        BUILT IN&nbsp;
-        <span style="color:var(--gold);">CLAUDE&nbsp;DESIGN</span>
-        &nbsp;&middot;&nbsp;SOURCE: <span style="color:var(--text);">demon_castle/</span>
-        &nbsp;&middot;&nbsp;7 COMPONENTS &middot; 17 SPECIMENS &middot; 1 UI KIT
+  <!-- ============ TRAILER ============ -->
+  <section class="cinema" data-stop data-chapter="Trailer">
+    <div class="cinema__sticky">
+      <div class="cinema__cap">
+        <span class="eyebrow"><b>▶</b> Trailer · 74 seconds</span>
+        <h2 class="sec-title split">Rule the castle. <em>Run the court.</em></h2>
+        <p class="sec-lede">Branching world map, deterministic auto-battles full of procs and spell chains, and a round table of officers who argue back.</p>
       </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a href="design-system.html" target="_blank" rel="noopener" style="font-family:'PressStart',monospace; font-size:10px; color:var(--gold-bright); border:1px solid var(--gold); padding:9px 14px; letter-spacing:1px; transition:background .15s ease;" onmouseover="this.style.background='rgba(233,185,73,0.12)'" onmouseout="this.style.background='transparent'">OPEN&nbsp;FULL&nbsp;DS&nbsp;&#8599;</a>
-        <a href="ui-kit.html" target="_blank" rel="noopener" style="font-family:'PressStart',monospace; font-size:10px; color:var(--crimson-bright); border:1px solid var(--crimson); padding:9px 14px; letter-spacing:1px; transition:background .15s ease;" onmouseover="this.style.background='rgba(210,59,82,0.12)'" onmouseout="this.style.background='transparent'">PLAY&nbsp;THE&nbsp;UI&nbsp;KIT&nbsp;&#8599;</a>
+      <div class="cinema__frame" data-cursor="Sound">
+        <video src="../site-media/demon/trailer.mp4" poster="../site-media/demon/trailer-poster.jpg" muted loop playsinline preload="metadata" aria-label="Demon Rising trailer"></video>
+      </div>
+      <button class="cinema__sound" type="button" aria-pressed="false"><span class="cinema__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="cinema__sound-label">Play with sound</span></button>
+      <span class="cinema__hint">Keep scrolling</span>
+    </div>
+  </section>
+
+  <!-- ============ 01 LEADERBOARD ============ -->
+  <section class="c-sec" data-stop data-chapter="Measured on Steam">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>01</b> — Post-launch validation · measured on Steam</span>
+        <h2 class="sec-title split">The leaderboard says the AI design <em>actually worked.</em></h2>
+      </div>
+      <p class="sec-lede reveal">A roguelike with free-text negotiation has many places to quit — the model hangs, an intent doesn't resolve, the council loops. 86% of players who started a run finished one. The AI never blocks the player long enough to make them leave.</p>
+    </div>
+    <div class="lb-wrap">
+      <div class="lb glass reveal">
+        <div class="lb__h"><span>#</span><span>Player</span><span>Score</span><span>Time</span><span>Power</span><span>Status</span></div>
+        <div class="lb__r"><span>1</span><span>FeEscame</span><span>9299</span><span>25m 00s</span><span>1500</span><span class="ok">✓ CLEAR</span></div>
+        <div class="lb__r"><span>2</span><span>Nordlys</span><span>3990</span><span>15m 36s</span><span>1899</span><span class="ok">✓ CLEAR</span></div>
+        <div class="lb__r"><span>3</span><span>syzygy</span><span>3690</span><span>17m 53s</span><span>965</span><span class="ok">✓ CLEAR</span></div>
+        <div class="lb__r"><span>4</span><span>Vetro</span><span>3591</span><span>13m 53s</span><span>3448</span><span class="ok">✓ CLEAR</span></div>
+        <div class="lb__r"><span>5</span><span>Nomnombra</span><span>3514</span><span>21m 23s</span><span>1549</span><span class="ok">✓ CLEAR</span></div>
+        <div class="lb__r"><span>6</span><span>MadKingRo</span><span>3216</span><span>12m 00s</span><span>726</span><span class="ok">✓ CLEAR</span></div>
+        <div class="lb__r"><span>7</span><span>FrozenShi</span><span>2972</span><span>11m 48s</span><span>3255</span><span class="ok">✓ CLEAR</span></div>
+        <div class="lb__r"><span>8</span><span>Ameis Ara</span><span>2825</span><span>45m 16s</span><span>589</span><span class="ok">✓ CLEAR</span></div>
+        <div class="lb__r"><span>9</span><span>tp61tj32c</span><span>2670</span><span>19m 32s</span><span>872</span><span class="ok">✓ CLEAR</span></div>
+        <div class="lb__r me"><span>10</span><span>Me · local best</span><span>9135</span><span>—</span><span>—</span><span>9 clears</span></div>
+        <p class="lb__f">Reconstructed from the live v1.5 capture · data unchanged · every entry above #10 is a real Steam player.</p>
+      </div>
+      <div class="lb-facts">
+        <div class="glass reveal" style="--d:0"><b>4×</b><span>Clear-time spread · 11m 48s to 45m 16s, all clearing. The five-way intent taxonomy fits a speed-runner and a roleplayer.</span></div>
+        <div class="glass reveal" style="--d:1"><b>6×</b><span>Power spread · 589 to 3448, uncorrelated with rank. The AI doesn't quietly favour an optimal build.</span></div>
+        <div class="glass reveal" style="--d:2"><b>#1 = 25 min</b><span>The top score is the long, deliberate run — the system pays players to engage with the AI, not skip it.</span></div>
       </div>
     </div>
+  </section>
 
-    <!-- Live embedded design system -->
-    <div class="panel" style="padding:0; overflow:hidden; background:#0a050f; max-width:1120px; margin:0 auto;">
-      <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-      <iframe
-        src="design-system.html"
-        title="Demon Rising Design System &mdash; live viewer"
-        loading="lazy"
-        style="width:100%; height:820px; border:0; display:block; background:#0a050f;"></iframe>
-    </div>
-    <p style="text-align:center; color:var(--dim); font-size:12px; margin-top:14px;">
-      First load is ~15MB (fonts + portraits embedded). Sidebar = groups &middot; click any leaf to swap the canvas.
-    </p>
-
-    <!-- =========== WHAT'S INSIDE — narrated walkthrough =========== -->
-    <div style="margin-top:60px;">
-
-      <h3 style="font-family:'PressStart',monospace; font-size:13px; color:var(--gold-bright); letter-spacing:1px; margin:0 0 10px;">What's Inside &mdash; A Narrated Walkthrough</h3>
-      <p style="color:var(--dim); font-size:14px; max-width:780px; margin-bottom:28px;">
-        Eight groups in the sidebar, sixteen specimen cards, seven JSX components, and one playable UI kit. The narration below mirrors the sidebar &mdash; read it as a tour, or just click around in the viewer above.
-      </p>
-
-      <div class="features" style="grid-template-columns:repeat(2,1fr);">
-
-        <div class="panel feature">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div style="font-family:'PressStart',monospace; font-size:10px; color:#C9A0FF; letter-spacing:2px; margin-bottom:10px;">01 &middot; COLORS</div>
-          <h3 style="font-size:12px;">Three honest roles, not a hue grid</h3>
-          <p style="font-size:13.5px;">Palette is split by <em>job</em>: <span class="hl">surface</span> (void / panel) builds the canvas, <span class="hl">signature</span> (magenta + gold) is the recognisable edge, <span class="hl">rarity</span> (5 tiers, common&rarr;set) carries meaning. Set pieces are <em>green</em>, not gold, so &quot;rare drop&quot; reads apart from &quot;completes my build.&quot; Both border weight <em>and</em> halo intensity ramp with rarity so colour-blind players can still tell tiers apart.</p>
-        </div>
-
-        <div class="panel feature">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div style="font-family:'PressStart',monospace; font-size:10px; color:#C9A0FF; letter-spacing:2px; margin-bottom:10px;">02 &middot; TYPE</div>
-          <h3 style="font-size:12px;">One pixel face does the work</h3>
-          <p style="font-size:13.5px;">Press Start 2P for every label, button and stat, 14px default. <span class="hl">REEJI Taiko Magic</span> is the CJK fallback &mdash; x-height matched, so bilingual UI doesn't shimmer on font-swap. The three CC0 gothic faces (Necro Romance / Forbidden Denizens / Vampire Ire) are <em>locked</em> to chapter titles and cinematic beats; the rule is what gives them power.</p>
-        </div>
-
-        <div class="panel feature">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div style="font-family:'PressStart',monospace; font-size:10px; color:#C9A0FF; letter-spacing:2px; margin-bottom:10px;">03 &middot; SPACING &amp; EDGES</div>
-          <h3 style="font-size:12px;">Sharp by default, glow as shadow</h3>
-          <p style="font-size:13.5px;">Everything on a <span class="hl">4px grid</span>. Radius 0 everywhere except 4px on buttons and 10px on the loot card (the one place softness earns its keep). No grey drop-shadows anywhere &mdash; depth is coloured: <span style="color:#D94DCC">magenta</span> for panels, <span style="color:#FFD966">gold</span> for CTAs, <span style="color:#FF804D">ember</span> for legendary loot. Pixel-honest, every time.</p>
-        </div>
-
-        <div class="panel feature">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div style="font-family:'PressStart',monospace; font-size:10px; color:#C9A0FF; letter-spacing:2px; margin-bottom:10px;">04 &middot; BRAND</div>
-          <h3 style="font-size:12px;">Logo, frame, voice &mdash; all on one canon</h3>
-          <p style="font-size:13.5px;">The DEMON RISING banner, the four-corner gold-bracket motif, and the second-person dread voice (&quot;your castle&quot;, &quot;your generals&quot;) get specimen cards each. Flavor text examples are pulled straight from the hero roster &mdash; the writing is dry, menacing, and never apologises that the player is the villain.</p>
-        </div>
-
-        <div class="panel feature">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div style="font-family:'PressStart',monospace; font-size:10px; color:#C9A0FF; letter-spacing:2px; margin-bottom:10px;">05 &middot; COMPONENTS</div>
-          <h3 style="font-size:12px;">Seven JSX primitives, three concerns</h3>
-          <p style="font-size:13.5px;"><span class="hl">Controls</span> &mdash; Button (4 variants), Tabs.&nbsp; <span class="hl">Layout</span> &mdash; Panel (the corner-bracket frame), PortraitFrame (rarity-bordered 512&times;512), ItemCard (every loot drop).&nbsp; <span class="hl">Feedback</span> &mdash; Badge (status/rarity pills), StatBar (HP / soul / XP / rage from one component). Each ships a sibling <code style="color:var(--gold)">.d.ts</code> + <code style="color:var(--gold)">.prompt.md</code> so the next agent can use it without reading source.</p>
-        </div>
-
-        <div class="panel feature">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div style="font-family:'PressStart',monospace; font-size:10px; color:#C9A0FF; letter-spacing:2px; margin-bottom:10px;">06 &middot; UI KIT</div>
-          <h3 style="font-size:12px;">A playable Title &rarr; Council &rarr; Battle &rarr; Loot</h3>
-          <p style="font-size:13.5px;">Not a Storybook &mdash; an <em>interactive</em> recreation of the real game flow. Real backgrounds, real portraits, real fonts, composed entirely from the seven primitives above. If the loot screen doesn't feel like a loot screen, the ItemCard is wrong. The kit is the acid test.</p>
-        </div>
-
+  <!-- ============ 02 CORE SYSTEMS ============ -->
+  <section class="c-sec" data-stop data-chapter="The game">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>02</b> — Core systems</span>
+        <h2 class="sec-title split">You don't build a party. <em>You run a court.</em></h2>
       </div>
-
-      <!-- Closing argument: why this matters -->
-      <div class="panel" style="padding:26px 30px; margin-top:32px;">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-        <div style="font-family:'PressStart',monospace; font-size:10px; color:var(--crimson-bright); letter-spacing:2px; margin-bottom:14px;">WHY THIS MATTERS FOR A SOLO DEV</div>
-        <p style="color:var(--text); font-size:15px; margin-bottom:14px;">
-          I'm one person. The cost of an undocumented system is paid every time I open a screen I haven't touched in three weeks and have to re-derive &quot;wait, is set-piece <em>green</em> or is set-piece <em>gold</em>?&quot; The DS is the answer once, written down, with the swatch beside it.
-        </p>
-        <p style="color:var(--text); font-size:15px; margin-bottom:14px;">
-          The acid test was the v1.6 popup canon pass (see <em>The Style System</em> below). Every popup got rewritten against the DS in an afternoon, because the rules were already explicit: <code style="color:var(--gold)">content_margin=0</code>, corner brackets, blood-red CTA, PressStart2P for the verb. Without the system that pass takes a week and three rounds of inconsistency.
-        </p>
-        <p style="color:var(--dim); font-size:14px; margin:0;">
-          Compiler-checked CSS tokens, a real published artefact, JSX primitives that ship a <code style="color:var(--gold)">.prompt.md</code> for the next agent &mdash; that's the difference between &quot;I have a visual style&quot; and &quot;I have a design system.&quot;
-        </p>
-      </div>
-
+      <p class="sec-lede reveal">The deck-builder's build craft, the auto-battler's spectacle, and a layer of character and politics most auto-battlers skip. Pillars: be the villain · deep, legible builds · a world that remembers.</p>
     </div>
+    <div class="adv">
+      <article class="adv__c glass reveal" style="--d:0"><span class="adv__k">Positional auto-battler</span><h3>Set the army, watch it collide.</h3><p>A deterministic simulation with a separate visual replay layer — positions, class skills, spell chains and combo procs.</p></article>
+      <article class="adv__c glass reveal" style="--d:1"><span class="adv__k">9 classes · talent trees</span><h3>Real fantasies, not stat blocks.</h3><p>Charging heavies, blinking assassins, war-priests, lifesteal vampires — three-path talents and dual-class fusion.</p></article>
+      <article class="adv__c glass reveal" style="--d:2"><span class="adv__k">The Round Table Council</span><h3>Officers argue. You type back.</h3><p>Top officers debate proposals, run by a local LLM. Persuade them, settle disputes by sparring, rule through politics.</p></article>
+      <article class="adv__c glass reveal" style="--d:3"><span class="adv__k">Living minions</span><h3>Every follower has a voice.</h3><p>Talk to them between battles, read the room, and manage loyalty before ambition turns to mutiny.</p></article>
+      <article class="adv__c glass reveal" style="--d:4"><span class="adv__k">Roguelike runs</span><h3>No two runs alike.</h3><p>A branching world map, starting relics, a refreshing black market and dark random encounters.</p></article>
+      <article class="adv__c glass reveal" style="--d:5"><span class="adv__k">Fuse your army</span><h3>Three become one.</h3><p>Merge followers into stronger forms or combine two classes into one demon — reshape the roster mid-run.</p></article>
+    </div>
+    <div class="gallery reveal">
+      <div class="gallery__track">
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/demon/shot-1.jpg" alt="Demon Rising: battle" loading="lazy" draggable="false" /></div></figure>
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/demon/shot-2.jpg" alt="Demon Rising: council" loading="lazy" draggable="false" /></div></figure>
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/demon/shot-3.jpg" alt="Demon Rising: world map" loading="lazy" draggable="false" /></div></figure>
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/demon/shot-4.jpg" alt="Demon Rising: systems" loading="lazy" draggable="false" /></div></figure>
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/demon/shot-5.jpg" alt="Demon Rising: screenshot" loading="lazy" draggable="false" /></div></figure>
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/demon/shot-6.jpg" alt="Demon Rising: screenshot" loading="lazy" draggable="false" /></div></figure>
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/demon/shot-7.jpg" alt="Demon Rising: screenshot" loading="lazy" draggable="false" /></div></figure>
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/demon/shot-8.jpg" alt="Demon Rising: screenshot" loading="lazy" draggable="false" /></div></figure>
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/demon/shot-9.jpg" alt="Demon Rising: screenshot" loading="lazy" draggable="false" /></div></figure>
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/demon/shot-10.jpg" alt="Demon Rising: screenshot" loading="lazy" draggable="false" /></div></figure>
+      </div>
+      <div class="gallery__hint"><span>Drag or swipe →</span><span>10 Steam screenshots</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 03 THE THESIS ============ -->
+  <section class="c-sec" data-stop data-chapter="The thesis">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>03</b> — The thesis</span>
+        <h2 class="sec-title split">AI lives <em>inside the loop,</em> not on top of it.</h2>
+      </div>
+      <p class="sec-lede reveal">Most AI-native games are AI-first: the loop is wrapped around a model, and when the model is slow, offline or wrong, the experience breaks where it was load-bearing. Here the loop comes first. Six steps; the model touches three — Council, Boss, Next Run — and each has a deterministic answer underneath. Pull the model out and the game still plays.</p>
+    </div>
+    <figure class="embed reveal" style="background:#0A0612"><img src="../site-media/demon/player-loop.png" alt="The player loop: six steps, the model touches three; every one has a deterministic answer underneath" loading="lazy" style="width:100%;display:block" /></figure>
+    <div class="gov" style="grid-template-columns:repeat(3,1fr)">
+      <div class="gov__c glass reveal" style="--d:0"><span class="adv__k">Rule 01</span><h3 style="margin-top:12px">Build the substrate before the model.</h3><p>Memory, state, retrieval and identity are product surfaces — build them as if no model exists.</p></div>
+      <div class="gov__c glass reveal" style="--d:1"><span class="adv__k">Rule 02</span><h3 style="margin-top:12px">Cap the dependency with a contract.</h3><p>How little can the model be allowed to do before the experience stops working? When the answer is nothing, you can ship.</p></div>
+      <div class="gov__c glass reveal" style="--d:2"><span class="adv__k">Rule 03</span><h3 style="margin-top:12px">Design the relationship, not the prompt.</h3><p>The relationship between player and system is the actual design surface.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 04 DEVLOGS (stepper) ============ -->
+  <section class="stepper" data-stop data-chapter="Three devlogs">
+    <div class="stepper__pin">
+      <div class="stepper__stage">
+        <div class="stepper__head">
+          <div>
+            <span class="eyebrow"><b>04</b> — Three devlogs, three iterations</span>
+            <h2>The design that made the First Hero shippable happened <em>in the two devlogs before her.</em></h2>
+          </div>
+          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>06</span><span>07</span><span>08</span></span><small>/ devlog</small></div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>DEVLOG 06 · THE LONG WAR · CHAPTER ZERO</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>The foundation that was secretly a memory layer.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">A three-boss campaign spine with persistent castle state, and a generic “record” type any entity could write into. Two devlogs later, the same store held cross-run character memory.</p>
+              <ul class="fe__pts step__fade" style="--d:2"><li>Trade-off: an authored spine over pure procedural variance.</li><li>Gain: a story players can summarise, not “I died because RNG.”</li><li>Lesson: build the infrastructure for the feature you can't see yet.</li></ul></div>
+            <div class="fe__frame"><img src="../site-media/demon/devlog-06.jpg" alt="Devlog 06 — The Long War" loading="lazy" /></div>
+          </div></div>
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>DEVLOG 07 · CLASS SETS · CHAPTER ONE</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>Identity before flexibility.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">Nine classes shared one generic pool of buffs, so players said “I want crit,” not “I want Blood Hunter.” Each class got a signature weapon, armour, relic and talent path.</p>
+              <ul class="fe__pts step__fade" style="--d:2"><li>Trade-off: weaker cross-class hybrids, accepted.</li><li>Stage-gated sets — the same shape later reused for the First Hero's topics.</li><li>Lesson: constraint is what makes voice legible — for classes and for LLMs.</li></ul></div>
+            <div class="fe__frame"><img src="../site-media/demon/devlog-07.jpg" alt="Devlog 07 — Class Sets" loading="lazy" /></div>
+          </div></div>
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>DEVLOG 08 · THE FIRST HERO REMEMBERS</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>The game starts watching you back.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">Cross-run memory, hidden affinity, a fourth-wall break, and an offline-first dialogue brain — the memory layer of devlog 06 meeting the vocabulary discipline of devlog 07.</p>
+              <ul class="fe__pts step__fade" style="--d:2"><li>Memory designed at the system level, not the model level.</li><li>She exists whether or not a model is in the loop.</li><li>The LLM is optional — never the centrepiece.</li></ul></div>
+            <div class="fe__frame"><img src="../site-media/demon/devlog-08.jpg" alt="Devlog 08 — The First Hero Remembers" loading="lazy" /></div>
+          </div></div>
+        </div>
+        <nav class="stepper__nav" aria-label="Devlogs"><span class="stepper__fill"></span>
+          <button><i>06</i>The Long War</button><button><i>07</i>Class Sets</button><button><i>08</i>The First Hero</button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 THE COUNCIL ============ -->
+  <section class="c-sec" data-stop data-chapter="The Council">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>05</b> — The Round Table Council</span>
+        <h2 class="sec-title split">Designing on top of an <em>unreliable co-author.</em></h2>
+      </div>
+      <p class="sec-lede reveal">The officers argue a proposal; you type a reply; something has to decide what your reply means. A model is non-deterministic, sometimes slow, occasionally wrong. A game can't answer that with an endless spinner. So the question was never “what prompt?” — it was how to build a reliable, legible experience on an unreliable component.</p>
+    </div>
+    <div class="intents reveal">
+      <span><b>agree</b></span><span><b>refuse</b></span><span><b>modify</b></span><span><b>counter</b></span><span><b>silence</b></span>
+    </div>
+    <div class="flow" style="grid-template-columns:repeat(4,1fr)">
+      <div class="flow__s glass reveal" style="--d:0"><span class="flow__k">01 · SKIP</span><b>Local logic first</b><p>When a keyword pass is enough, the model is never called.</p></div>
+      <div class="flow__s glass reveal" style="--d:1"><span class="flow__k">02 · LLM</span><b>Only when warm</b><p>Five-way intent classification inside a ≤ 8 s budget.</p></div>
+      <div class="flow__s glass reveal" style="--d:2"><span class="flow__k">03 · FALLBACK</span><b>Keyword classifier</b><p>If the model hangs or returns garbage, intent resolves in under a second.</p></div>
+      <div class="flow__s glass reveal" style="--d:3"><span class="flow__k">04 · NEVER STUCK</span><b>Silence bubble</b><p>If both fail, a personality-keyed silence fires and the game continues.</p></div>
+    </div>
+    <p class="note reveal">An in-fiction <strong style="color:var(--text)">herald</strong> translates the classification back to the player in plain language — the trust signal that lets someone spend ten minutes on one council. The principle that came out of it: the AI is an enhancement layer, not a dependency.</p>
+  </section>
+
+  <!-- ============ 06 THE FIRST HERO ============ -->
+  <section class="c-sec" data-stop data-chapter="The First Hero">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>06</b> — The First Hero</span>
+        <h2 class="sec-title split">A character who <em>remembers you</em> across every run.</h2>
+      </div>
+      <p class="sec-lede reveal">The only character who survives every run. She tracks how often you come back, who won, what you named her, and small confessions — birthday, why you play, what you fear. A five-stage arc on a hidden 0–1000 affinity the player never sees: slow narrative compound interest.</p>
+    </div>
+    <div class="layers5">
+      <div class="l5 glass reveal" style="--d:0"><span class="k">S1–S3</span><b>Just an NPC.</b><p>Generic boss lines, neutral face, LLM gated off. She has to earn her interior life.</p></div>
+      <div class="l5 glass reveal" style="--d:1"><span class="k">S4 · THE BREAK</span><b>Thirteen seconds.</b><p>Glitch shaders, low-passed music, forced silent options — she admits she's been watching you come back.</p></div>
+      <div class="l5 glass reveal" style="--d:2"><span class="k">S5</span><b>Self-awareness.</b><p>She knows it's been five days, that it's Thursday evening where you are, and why you said you keep coming back.</p></div>
+      <div class="l5 glass reveal" style="--d:3"><span class="k">1000 AFFINITY</span><b>A one-way ending.</b><p>Accept her offer and the game permanently deletes her save. A relationship has to be able to actually leave.</p></div>
+      <div class="l5 glass reveal" style="--d:4"><span class="k">ANCHOR TAGS</span><b>Stage-2 choices, stage-4 callbacks.</b><p>Moment-of-truth choices write permanent tags she quotes back weeks later.</p></div>
+    </div>
+    <div class="fh reveal">
+      <figure><img src="../site-media/demon/fh-normal.webp" alt="First Hero portrait: neutral" loading="lazy" /><figcaption>normal · pre-awakening</figcaption></figure>
+      <figure><img src="../site-media/demon/fh-smile.webp" alt="First Hero portrait: smile" loading="lazy" /><figcaption>smile</figcaption></figure>
+      <figure><img src="../site-media/demon/fh-very_happy.webp" alt="First Hero portrait: very happy" loading="lazy" /><figcaption>very happy</figcaption></figure>
+      <figure><img src="../site-media/demon/fh-surprised.webp" alt="First Hero portrait: surprised" loading="lazy" /><figcaption>surprised</figcaption></figure>
+      <figure><img src="../site-media/demon/fh-sad.webp" alt="First Hero portrait: sad" loading="lazy" /><figcaption>sad</figcaption></figure>
+    </div>
+    <p class="note reveal"><strong style="color:var(--text)">Expression as state, not skin.</strong> Fourteen portraits, one decision function — <code>pick_for_line</code> reads tags, then outcome, then sentiment. One rule on top: before she awakens, the face is always neutral. That gate is what makes the awakening land.</p>
+  </section>
+
+  <!-- ============ 07 OFFLINE FIRST ============ -->
+  <section class="c-sec" data-stop data-chapter="Offline-first">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>07</b> — The offline-first closed loop</span>
+        <h2 class="sec-title split">NO LLM REQUIRED. <em>She always speaks.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Every line she says goes through a three-layer chain. The game runs every emotional beat without ever contacting a model; when one is present, it's extra expressiveness over a system that already works.</p>
+    </div>
+    <div class="gov" style="grid-template-columns:repeat(3,1fr)">
+      <div class="gov__c glass reveal" style="--d:0"><span class="adv__k">Layer 1 · live model</span><h3 style="margin-top:12px">Only when warm.</h3><p>Full context — stage, affinity, what you just said, her memory file, time since your last visit. Cold or unreachable? Skipped silently, never a stall.</p></div>
+      <div class="gov__c glass reveal" style="--d:1"><span class="adv__k">Layer 2 · authored + retrieval</span><h3 style="margin-top:12px">Enough to ship alone.</h3><p>Hand-written lines tagged by emotion, stage and outcome, scored against the same context object.</p></div>
+      <div class="gov__c glass reveal" style="--d:2"><span class="adv__k">Layer 3 · safety net</span><h3 style="margin-top:12px">Never empty.</h3><p>A small set keyed only on stage and outcome. Not expressive — just always there.</p></div>
+    </div>
+    <p class="note reveal">Free text is first-class: three written replies plus a text field, same chain, with a lightweight sentiment classifier setting the affinity delta. Eight player-fact slots (birthday, given name, why you play, what you fear…) can be quoted in any later session — on your real birthday she greets you on the title screen.</p>
+  </section>
+
+  <!-- ============ 08 VOICE PIPELINE ============ -->
+  <section class="c-sec" data-stop data-chapter="Voice pipeline">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>08</b> — Flagship update · v1.3 · ~220 commits</span>
+        <h2 class="sec-title split">A 3 GB local model that sounds like <em>ten distinct characters.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Phi-3.5-mini wanted to be a helpful narrator — the wrong thing for a stoic vampire knight. It couldn't be retrained or replaced, so every behaviour it wouldn't do on its own was engineered around it. Nine systems, none of them a model upgrade.</p>
+    </div>
+    <div class="acc reveal">
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">01 · 02</span><span class="acc__t">Voice cards and three tics per character.</span><span class="acc__take">Identity collapse, fixed in one commit.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Voice card</span><p>Eight personality archetypes, each with a hand-written card and three few-shot lines, built by one <code>VoiceLib.build_persona_block()</code> used at every call site.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Tics</span><p>A sigh, a half-laugh, a verbal pause per personality — and an output validator that prepends one if the model forgets. The model can refuse; the output can't.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">03 · 04</span><span class="acc__t">Emotion moved off the words; endings authored.</span><span class="acc__take">40% of the emotion, zero words.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>A/V layer</span><p>An <code>[ANGRY]</code> tag shakes the portrait, ducks the music and punches an SFX before the bubble finishes typing. Three syllables can still hit.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Anchors</span><p>~200 hand-written closers for farewells, dying lines and council outcomes, indexed by stage and register. The model drives the body; JSON owns the endings.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">05 · 06</span><span class="acc__t">Memory as scenes; an emotion-gated register.</span><span class="acc__take">“I remember when you said…”</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Scenes</span><p>Literal (player line, reply, emotion, weight) tuples, 20 per character with weight-priority eviction; the top two are injected as “memorable moments”. ~8 KB per character.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Register</span><p>Cold / neutral / warm tone from loyalty plus a per-turn emotional spike — an insulted warm officer goes cold for one turn.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">07 · 08</span><span class="acc__t">Temperature staging; silence is a reply.</span><span class="acc__take">A stoic knight, slighted, goes quiet.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Temperature</span><p>Per-call temperature from personality, stage, register and spike, clamped to a scene corridor (council ≤ 0.78, awakening ≥ 0.80), with top_p coupled to it.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Silence</span><p>A code pre-gate skips the model on cruelty, a <code>[SILENCE]</code> token lets it choose, and a three-stage escalation ends in a walk-away — remembered as a weighted scene.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">09 · DEFENSE</span><span class="acc__t">A 25-quirk catalog — and a bouncer for a small model.</span><span class="acc__take">The model gets to fail; the player never sees it.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Quirks</span><p>Each demon draws one quirk (“Three guards. Three.”), surfacing about one reply in three or four. The First Hero's own: she counts the days since you last visited.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Leak defense</span><p>~80 stop sequences, ~40 sanitizer markers, line-level truncation when the model starts replaying the prompt — and a personality-keyed fallback that never echoes raw output. All of it lives in a self-documenting skill updated in the same commit as every fix.</p></div></div></div></div></div>
+    </div>
+  </section>
+
+  <!-- ============ 09 DEFENDING ============ -->
+  <section class="c-sec" data-stop data-chapter="Trade-offs">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>09</b> — Iteration in production</span>
+        <h2 class="sec-title split">Never trust the co-author — and <em>choose what it costs.</em></h2>
+      </div>
+      <p class="sec-lede reveal">When a probabilistic component is in the loop, the code around it has to be stricter, not looser. And some choices are deliberately irreversible.</p>
+    </div>
+    <div class="dec">
+      <article class="dec__c glass reveal" style="--d:0"><span class="dec__k">Production bugs</span><h3>Every one became a general defense.</h3>
+        <div class="dec__row"><span>Echo</span>A <code>[LANGUAGE]</code> directive was mirrored as a header — prose directive, stop sequences, and a post-process strip.</div>
+        <div class="dec__row"><span>Overlap</span>A talent picker covered the fusion celebration — a deferral queue drained on Continue.</div>
+        <div class="dec__row"><span>Variant</span>“Warnings as errors” exposed a long tail of inferred types — the editor is stricter for good.</div></article>
+      <article class="dec__c glass reveal" style="--d:1"><span class="dec__k">Deliberate trade-offs</span><h3>Felt, not min-maxed.</h3>
+        <div class="dec__row"><span>Hidden</span>Affinity is never shown; players feel it through her face and words.</div>
+        <div class="dec__row"><span>One-way</span>The 1000-affinity ending really deletes her data.</div>
+        <div class="dec__row"><span>Hard cut</span>Awakening is a single event, not a gradient — the world stops feeling normal in one moment.</div>
+        <div class="dec__row"><span>Warmth</span>The model is only tried if already responsive; a 30-second cold start became zero dead air.</div></article>
+    </div>
+  </section>
+
+  <!-- ============ 10 POLISH SYSTEMS ============ -->
+  <section class="c-sec" data-stop data-chapter="Post-launch polish">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>10</b> — Post-launch systems · v1.2 → v1.5</span>
+        <h2 class="sec-title split">Polish isn't a phase — <em>it's a system.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Thirty popups, cinematics and chat panels had drifted into four different-looking games. Six systems brought them onto one canon — each written down so the next panel can't drift again.</p>
+    </div>
+    <div class="habit">
+      <div class="habit__c glass reveal" style="--d:0"><span class="adv__k">Style system</span><h3>A doc that ages by absorption.</h3><p>A <code>demon-rising-style</code> skill the AI co-author loads — every fix adds a rule. Blank to forty rules in two weeks.</p></div>
+      <div class="habit__c glass reveal" style="--d:1"><span class="adv__k">Popup queue</span><h3>Five overlays, one frame.</h3><p>A canonical z-ladder, a modal › cinematic › toast priority queue, and click guards. Zero overlap reports since v1.4.</p></div>
+      <div class="habit__c glass reveal" style="--d:2"><span class="adv__k">Fusion discoverability</span><h3>The title mechanic was invisible.</h3><p>Pulse → FUSABLE chip → one-time banner, each switching itself off. A cue that lies once is dead — the rule is ≥3 of same class and tier.</p></div>
+      <div class="habit__c glass reveal" style="--d:3"><span class="adv__k">Corner toast</span><h3>One signature, seven systems.</h3><p>A rarity-framed icon for level-ups, drops, bosses and buffs — one optional-parameter function.</p></div>
+      <div class="habit__c glass reveal" style="--d:4"><span class="adv__k">Tip pool</span><h3>Dead time is teaching time.</h3><p>35+ EN/ZH title-screen tips with read-time scaling; every new mechanic ships with its tip.</p></div>
+      <div class="habit__c glass reveal" style="--d:5"><span class="adv__k">Cinematics canon</span><h3>Thirteen overlays, one identity.</h3><p>Gold corner brackets, one typing indicator, one pacing — and the officer chat panel became the canonical chat for everything after.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 11 DESIGN SYSTEM ============ -->
+  <section class="c-sec" data-stop data-chapter="Design system">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>11</b> — Design system</span>
+        <h2 class="sec-title split">Written down once, <em>with the swatch beside it.</em></h2>
+      </div>
+      <div class="reveal">
+        <p class="sec-lede" style="margin-top:0">Reverse-engineered from <code>apply_theme.gd</code> and the equipment system, published as a browsable system: 7 JSX primitives (each with a <code>.d.ts</code> and a <code>.prompt.md</code> for the next agent), 17 specimens and a playable UI kit — Title → Council → Battle → Loot.</p>
+        <div class="c-hero__ctas"><a class="btn btn--solid" href="design-system.html" target="_blank" rel="noopener">Open the design system ↗</a><a class="btn" href="ui-kit.html" target="_blank" rel="noopener">Play the UI kit ↗</a></div>
+      </div>
+    </div>
+    <div class="adv">
+      <article class="adv__c glass reveal" style="--d:0"><span class="adv__k">Color</span><h3>Three roles, not a hue grid.</h3><p>Surface builds the canvas, magenta + gold are the signature, five rarity tiers carry meaning — set pieces are green so “rare” reads apart from “completes my build”.</p>
+        <div class="adv__demo"><span class="af-sw" style="background:#0A0612"></span><span class="af-sw" style="background:#B04AD6"></span><span class="af-sw" style="background:#E9B949"></span><span class="af-sw" style="background:#D23B52"></span><span class="af-sw" style="background:#4AD67A"></span></div></article>
+      <article class="adv__c glass reveal" style="--d:1"><span class="adv__k">Type</span><h3>One pixel face does the work.</h3><p>Press Start 2P for every label at 14px, an x-height-matched CJK fallback, and three gothic faces locked to chapter titles.</p></article>
+      <article class="adv__c glass reveal" style="--d:2"><span class="adv__k">Edges</span><h3>Sharp by default, glow as shadow.</h3><p>A 4px grid, radius 0 except buttons and the loot card, and coloured depth — magenta panels, gold CTAs, ember legendaries. No grey shadows.</p></article>
+    </div>
+  </section>
+
+  <!-- ============ 12 LEARNED ============ -->
+  <section class="c-sec statement" data-stop data-chapter="What I learned">
+    <span class="eyebrow reveal"><b>12</b> — What I learned</span>
+    <p class="scrub">Treat the model as <em>an optional collaborator.</em> Design the whole experience so it survives without one — then, when the model is there, let it make the moments bigger, never load-bearing.</p>
+    <p class="sec-lede reveal">AI product design isn't prompt-writing. It's designing the system around a probabilistic component so the player gets something reliable and legible — and then deciding what to do with that reliability once it exists.</p>
+  </section>
+
+  <!-- ============ NEXT ============ -->
+  <section class="next" data-stop data-chapter="Next case" style="--next:#7FE3FF">
+    <span class="next__k">Next case · 06 / 08</span>
+    <a class="next__link" href="../projects/director.html" data-transition data-cursor="Enter">
+      <span class="next__title">Director</span>
+      <span class="next__sub">Supply-chain multi-agent system — built for legibility.</span>
+    </a>
+    <div class="next__row">
+      <a class="btn btn--solid" href="../projects/director.html" data-transition>Open the case study</a>
+      <a class="btn" href="../projects/bitez.html" data-transition>← Previous · Bitez</a>
+      <a class="btn" href="../index.html#work" data-transition>All work</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__row">
+    <span>© 2026 Jestaz Yao · Demon Rising, built in Godot 4</span>
+    <a href="https://store.steampowered.com/app/4753210/Demon_Rising/" target="_blank" rel="noopener">Steam ↗</a>
+    <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+    <a href="#" data-top>Back to top ↑</a>
   </div>
-</section>
-
-<!-- ============ LEADERBOARD VALIDATION (early hook) ============ -->
-<style>
-  /* ---------- Leaderboard reconstruction ---------- */
-  .lb-frame{
-    max-width:780px; margin:0 auto 48px;
-    background:linear-gradient(160deg,#1f0f3a,#2a1452);
-    border:1px solid var(--line);
-    padding:28px 28px 22px;
-    position:relative;
-    box-shadow:0 30px 80px rgba(0,0,0,0.45);
-  }
-  .lb-frame .br{ position:absolute; width:14px; height:14px; pointer-events:none; }
-  .lb-frame .br.tl{ top:-1px; left:-1px; border-top:3px solid var(--gold); border-left:3px solid var(--gold); }
-  .lb-frame .br.tr{ top:-1px; right:-1px; border-top:3px solid var(--gold); border-right:3px solid var(--gold); }
-  .lb-frame .br.bl{ bottom:-1px; left:-1px; border-bottom:3px solid var(--gold); border-left:3px solid var(--gold); }
-  .lb-frame .br.br2{ bottom:-1px; right:-1px; border-bottom:3px solid var(--gold); border-right:3px solid var(--gold); }
-
-  .lb-title{
-    font-family:'PressStart',monospace;
-    color:var(--gold-bright);
-    font-size:22px; letter-spacing:4px;
-    text-align:center; margin-bottom:18px;
-    text-shadow:0 3px 0 #4a2f06;
-  }
-  .lb-stats{
-    font-family:'PressStart',monospace;
-    color:var(--text); font-size:10px; letter-spacing:1px;
-    text-align:center; padding-bottom:14px;
-    border-bottom:1px solid rgba(233,185,73,0.25);
-    margin-bottom:10px;
-    line-height:1.7;
-  }
-  .lb-stats .dot{ color:var(--gold); margin:0 8px; }
-
-  .lb-head, .lb-row{
-    display:grid;
-    grid-template-columns: 30px 30px 1fr 70px 80px 80px 80px;
-    align-items:center; gap:10px;
-    font-family:'PressStart',monospace;
-    font-size:10px; padding:9px 6px;
-  }
-  .lb-head{
-    color:var(--gold); letter-spacing:1.5px;
-    background:rgba(74,47,6,0.45);
-    border-bottom:1px solid rgba(233,185,73,0.35);
-  }
-  .lb-row{
-    color:var(--text); letter-spacing:1px;
-    border-bottom:1px solid rgba(155,143,168,0.10);
-  }
-  .lb-row:last-of-type{ border-bottom:0; }
-  .lb-row .pip{
-    width:22px; height:22px; display:inline-block;
-    border:1px solid rgba(255,255,255,0.15);
-    image-rendering:pixelated;
-  }
-  .lb-row .tag{ color:var(--gold); }
-  .lb-row .name{ color:var(--text); }
-  .lb-row .score{ color:var(--text); text-align:right; }
-  .lb-row .time{ color:var(--cyan); }
-  .lb-row .pwr{ color:var(--purple); }
-  .lb-row .status{ color:#a8e3a3; }
-
-  .lb-foot{
-    text-align:center; padding:14px 0 6px;
-    color:var(--dim); font-family:'PressStart',monospace;
-    font-size:9px; letter-spacing:1.5px;
-  }
-  .lb-cta{
-    margin-top:10px; padding:14px;
-    border:1px solid var(--gold);
-    color:var(--gold-bright);
-    font-family:'PressStart',monospace; font-size:11px;
-    text-align:center; letter-spacing:2px;
-  }
-
-  /* ---------- Insight grid below the leaderboard ---------- */
-  .lb-insights{
-    display:grid; grid-template-columns:repeat(2,1fr); gap:18px;
-    max-width:860px; margin:0 auto 32px;
-  }
-  .lb-insight{ padding:22px 22px 24px; }
-  .lb-insight .stat{
-    font-family:'PressStart',monospace; font-size:24px;
-    color:var(--gold-bright); margin-bottom:8px;
-    text-shadow:0 2px 0 #4a2f06;
-  }
-  .lb-insight .label{
-    font-family:'PressStart',monospace; font-size:9px;
-    color:var(--crimson-bright); letter-spacing:1.5px;
-    margin-bottom:10px;
-  }
-  .lb-insight p{ color:var(--text); font-size:14px; margin:0; line-height:1.6; }
-
-  @media (max-width:780px){
-    .lb-head, .lb-row{
-      grid-template-columns: 24px 24px 1fr 60px 70px 70px 60px;
-      font-size:8.5px; gap:6px; padding:8px 4px;
-    }
-    .lb-title{ font-size:16px; letter-spacing:2px; }
-    .lb-stats{ font-size:8.5px; }
-    .lb-insights{ grid-template-columns:1fr; }
-  }
-</style>
-
-<section id="post-launch-leaderboard" class="post-launch">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">POST-LAUNCH VALIDATION &middot; MEASURED ON STEAM</div>
-    <h2>The Leaderboard Says The AI Design Actually Worked</h2>
-    <p class="section-sub">A roguelike with a free-text negotiation system has a lot of places players can quit &mdash; an LLM hangs, an intent doesn't resolve, the council loops. The leaderboard is the empirical answer to whether the fallback-first design held up against real players, not adversarial test runs.</p>
-
-    <!-- ===== Reconstructed leaderboard (live data, v1.5) ===== -->
-    <div class="lb-frame">
-      <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-
-      <div class="lb-title">RUN LEADERBOARD</div>
-      <div class="lb-stats">
-        Your local best: <span style="color:var(--gold-bright);">9135</span>
-        <span class="dot">&middot;</span>
-        <span style="color:var(--gold-bright);">9</span> local clears
-        <span class="dot">&middot;</span>
-        Global rank: <span style="color:var(--gold-bright);">#10</span>
-      </div>
-
-      <div class="lb-head">
-        <span>#</span><span></span><span>PLAYER</span>
-        <span style="text-align:right;">SCORE</span>
-        <span>TIME</span><span>TOP</span><span>STATUS</span>
-      </div>
-
-      <div class="lb-row">
-        <span>1</span>
-        <span class="pip" style="background:#e8a48a;"></span>
-        <span><span class="tag">[A0]</span> <span class="name">FeEscame</span></span>
-        <span class="score">9299</span>
-        <span class="time">25m 00:</span>
-        <span class="pwr">Pwr 1500</span>
-        <span class="status">&check; CLEAR</span>
-      </div>
-
-      <div class="lb-row">
-        <span>2</span>
-        <span class="pip" style="background:#3d5530;"></span>
-        <span><span class="tag">[A0]</span> <span class="name">Nordlys</span></span>
-        <span class="score">3990</span>
-        <span class="time">15m 36:</span>
-        <span class="pwr">Pwr 1899</span>
-        <span class="status">&check; CLEAR</span>
-      </div>
-
-      <div class="lb-row">
-        <span>3</span>
-        <span class="pip" style="background:#8a6a52;"></span>
-        <span><span class="tag">[A0]</span> <span class="name">syzygy</span></span>
-        <span class="score">3690</span>
-        <span class="time">17m 53:</span>
-        <span class="pwr">Pwr 965</span>
-        <span class="status">&check; CLEAR</span>
-      </div>
-
-      <div class="lb-row">
-        <span>4</span>
-        <span class="pip" style="background:#5a3d2a;"></span>
-        <span><span class="tag">[A0]</span> <span class="name">Vetro</span></span>
-        <span class="score">3591</span>
-        <span class="time">13m 53:</span>
-        <span class="pwr">Pwr 3448</span>
-        <span class="status">&check; CLEAR</span>
-      </div>
-
-      <div class="lb-row">
-        <span>5</span>
-        <span class="pip" style="background:#a89070;"></span>
-        <span><span class="tag">[A0]</span> <span class="name">Nomnombra</span></span>
-        <span class="score">3514</span>
-        <span class="time">21m 23:</span>
-        <span class="pwr">Pwr 1549</span>
-        <span class="status">&check; CLEAR</span>
-      </div>
-
-      <div class="lb-row">
-        <span>6</span>
-        <span class="pip" style="background:#2a2a2a;"></span>
-        <span><span class="tag">[A0]</span> <span class="name">MadKingRo</span></span>
-        <span class="score">3216</span>
-        <span class="time">12m 00:</span>
-        <span class="pwr">Pwr 726</span>
-        <span class="status">&check; CLEAR</span>
-      </div>
-
-      <div class="lb-row">
-        <span>7</span>
-        <span class="pip" style="background:#4e5f78;"></span>
-        <span><span class="tag">[A0]</span> <span class="name">FrozenShi</span></span>
-        <span class="score">2972</span>
-        <span class="time">11m 48:</span>
-        <span class="pwr">Pwr 3255</span>
-        <span class="status">&check; CLEAR</span>
-      </div>
-
-      <div class="lb-row">
-        <span>8</span>
-        <span class="pip" style="background:#c46b40;"></span>
-        <span><span class="tag">[A0]</span> <span class="name">Ameis Ara</span></span>
-        <span class="score">2825</span>
-        <span class="time">45m 16:</span>
-        <span class="pwr">Pwr 589</span>
-        <span class="status">&check; CLEAR</span>
-      </div>
-
-      <div class="lb-row">
-        <span>9</span>
-        <span class="pip" style="background:#7a7a7a;"></span>
-        <span><span class="tag">[A0]</span> <span class="name">tp61tj32c</span></span>
-        <span class="score">2670</span>
-        <span class="time">19m 32:</span>
-        <span class="pwr">Pwr 872</span>
-        <span class="status">&check; CLEAR</span>
-      </div>
-
-      <div class="lb-foot">Click row for run details &middot; Global Top 50</div>
-      <div class="lb-cta">&uarr; Re-upload local best to Steam (9135)</div>
-    </div>
-
-    <p style="text-align:center; color:var(--dim); font-size:12px; margin:-30px auto 40px; max-width:680px;">
-      In-product leaderboard reconstructed in HTML from the live v1.5 capture &middot; data unchanged &middot; every visible entry is a real Steam player.
-    </p>
-
-    <!-- ===== Headline insights ===== -->
-    <div class="lb-insights">
-      <div class="panel lb-insight">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-        <div class="label">COMPLETION RATE</div>
-        <div class="stat">86%</div>
-        <p>Of players who started a run, <b>86% finished one</b>. Indie roguelike baselines sit between 10&ndash;25%. The number is the strongest signal that the bounded-latency budget and fallback-first intent classifier are doing their job &mdash; the AI never blocks the player long enough to make them quit.</p>
-      </div>
-      <div class="panel lb-insight">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-        <div class="label">TOP-10 STATUS</div>
-        <div class="stat">9 / 9</div>
-        <p>Every visible Top-10 run on the global board is marked <span style="color:#a8e3a3;">&check; CLEAR</span>. Not a single DNF, abandoned save, or stuck state. The "0 dead-end states across the intent model" claim &mdash; previously validated only on adversarial test inputs &mdash; survives contact with real players who never read the design doc.</p>
-      </div>
-      <div class="panel lb-insight">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-        <div class="label">TIME VARIANCE</div>
-        <div class="stat">4&times;</div>
-        <p>The fastest clear took <b>11m 48s</b>. The slowest, <b>45m 16s</b>. Same difficulty, same systems &mdash; clear in both. The five-way intent taxonomy (<i>agree / refuse / modify / counter / silence</i>) accommodates a speed-runner who fires <i>agree</i> three times in a row <em>and</em> a player who spends ten minutes per council on <i>modify / counter</i>. Neither play style is penalized.</p>
-      </div>
-      <div class="panel lb-insight">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-        <div class="label">POWER VARIANCE</div>
-        <div class="stat">6&times;</div>
-        <p>Top Power across the nine clears ranges from <b>589</b> to <b>3448</b> &mdash; and it does <em>not</em> correlate with rank. The #4-by-score run has the highest power (3448). The #6-by-score run has the lowest power that cleared (726). Players are winning with <b>completely different builds</b>. The AI doesn't gate progress on stat optimization; the keyword fallback resolves intent regardless of how the player chose to build.</p>
-      </div>
-    </div>
-
-    <div class="case">
-
-      <h3>The Headline Number &mdash; 86% Completion Is The Whole Argument</h3>
-      <p>Most player abandonment in dialogue-AI games happens at the exact moment the model fails &mdash; long pause, malformed output, intent resolves to "I don't know what to do." The player stops trusting the screen and closes the tab. <b>The 86% completion rate is the empirical answer to whether that failure mode was actually designed out.</b> If the LLM intent classifier hangs or returns garbage, the deterministic keyword classifier resolves the input in under a second; if both fail, a personality-keyed silence bubble fires and the game continues. The player never gets the "the AI broke" experience because the system never lets the AI's broken-ness reach the surface.</p>
-      <p>Eight-six percent is also the answer to a sharper question: <em>was the &le;8s latency budget actually felt by the player?</em> A latency budget that runs in test mode is a wall in the spec. A latency budget that produces a real completion curve is a property of the shipped product.</p>
-
-      <h3>Top-10 Globally &mdash; Every Single Entry Cleared</h3>
-      <p>The leaderboard column on the right says <span style="color:#a8e3a3;">&check; CLEAR</span> nine times in a row. This is the only column the system would ever show as <em>not</em> a clear (a partial run or abandoned save would surface as IN-PROGRESS or DNF). The fact that every Top-10 player on the global board got to the end credits &mdash; with no exception &mdash; is the production-data version of "0 dead-end states across the intent model." That claim used to live inside adversarial test runs the user never saw. Now it's printed on the leaderboard.</p>
-
-      <h3>The Time Spread &mdash; The Intent Taxonomy Earns Its Vocabulary</h3>
-      <p>A four-times time variance &mdash; <b>11m 48s</b> to <b>45m 16s</b> &mdash; on the same difficulty, all clearing, says the intent system isn't railroading anyone. The fast runs are mostly <i>agree</i> and <i>refuse</i> &mdash; confident binary decisions, no negotiation. The slow runs lean on <i>modify</i> and <i>counter</i> &mdash; back-and-forth, multi-turn, often with <i>silence</i> as a strategic move. <b>Both styles resolve.</b> Both reach the end credits. The five-way taxonomy isn't a UX flourish; it's the reason a 45-minute roleplayer and a 12-minute speed-runner are both on the same leaderboard.</p>
-      <p>The legible AI feedback &mdash; the in-product "herald" that surfaces the intent classification back to the player in plain language &mdash; matters most for the slow runs. A 45-minute player only stays 45 minutes if they trust what the system thinks they're saying. The herald is the trust signal that lets a player spend ten minutes on one council.</p>
-
-      <h3>The Power Spread &mdash; The AI Doesn't Care How You Build</h3>
-      <p>Look at the Power column. <b>Pwr 589</b> at rank 8. <b>Pwr 3448</b> at rank 4. <b>Pwr 726</b> at rank 6, beating Pwr 3255 at rank 7. The numbers go in essentially random directions relative to score and time. <em>That's the proof that the AI layer isn't quietly favoring an optimal build.</em> If the intent classifier was secretly easier to handle when the player's roster was strong, low-power runs wouldn't clear &mdash; they'd stall when the model's confidence dropped on weaker decisions. They don't. They clear. The deterministic keyword pre-pass resolves the negotiation regardless of what the player's army looks like underneath.</p>
-
-      <h3>Score And Time Are Decoupled &mdash; Players Are Rewarded For Engagement, Not Speed</h3>
-      <p>Rank #1 took <b>25 minutes</b> for <b>9,299 points</b>. Rank #7 took <b>11 minutes 48 seconds</b> for <b>2,972 points</b>. Score isn't a time-bonus calculation in disguise &mdash; it's a depth-of-engagement number. More council interactions, more negotiation turns, more anchor-tag moments earned in conversation, more weight. <b>The fact that the top of the leaderboard is the long, deliberate run, not the short one, says the system is paying players to engage with the AI rather than skip past it.</b> That's the opposite of what happens when a dialogue system is broken &mdash; in a broken system, speed-runs always win because every model interaction is friction.</p>
-
-      <h3>What The Data Says The Design Got Right</h3>
-      <p>The leaderboard validates the four claims the case study has been making all along: <b>bounded latency</b> (no abandonment from model hangs &rarr; 86% completion), <b>fallback-first pipeline</b> (no dead-end states &rarr; 100% top-10 clear), <b>intent taxonomy that accommodates play styles</b> (4&times; time variance, all clearing), and <b>legible AI feedback</b> (engagement-rewarding score curve, not speed-rewarding). None of these claims rest on adversarial test inputs anymore. They rest on real Steam players, with real builds, in real first-time sessions, ending in real end-credit screens.</p>
-      <p>The user above (rank #10, local best 9135, 9 local clears) is me. The other nine are not. The leaderboard is a small dataset &mdash; the Steam top-50 board only shows the elite tier &mdash; but it's the dataset that matters: if the players competing for the top score are the ones who pushed hardest on the AI surface and <em>every one of them finished</em>, the design didn't just survive contact with users. It rewarded them for going deeper into it.</p>
-
-      <div class="outcome"><b>OUTCOME:</b> 86% run completion rate &middot; 9 of 9 visible Top-10 clears &middot; 4&times; clear-time variance &middot; 6&times; power variance with no rank correlation &middot; live Steam leaderboard with maker dogfooding ranked #10 globally on local best.</div>
-
-    </div>
-  </div>
-</section>
-
-
-<!-- ============ FEATURES ============ -->
-<section id="features">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">CORE SYSTEMS</div>
-    <h2>What Makes It Tick</h2>
-    <p class="section-sub">Six interlocking systems define the game loop.</p>
-
-    <div class="features">
-      <div class="panel feature">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-        <div class="ico">&#9876;&#65039;</div>
-        <h3>Positional Auto-Battler</h3>
-        <p>Battles run as a <span class="hl">deterministic simulation</span> — units take
-          positions, move, and unleash class skills, spell chains and combo procs. You
-          set the army, then watch synergies collide.</p>
-      </div>
-      <div class="panel feature">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-        <div class="ico">&#127907;</div>
-        <h3>9 Classes &amp; Talent Trees</h3>
-        <p>Charging heavies, blinking assassins, war-priests, lifesteal vampires — each
-          class plays differently. <span class="hl">Three-path talent trees</span> and
-          dual-class fusion drive deep build craft.</p>
-      </div>
-      <div class="panel feature">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-        <div class="ico">&#128081;</div>
-        <h3>The Round Table Council</h3>
-        <p>Your top officers debate proposals at a round table — driven by a
-          <span class="hl">local LLM</span>. Persuade them, settle disputes through
-          sparring, and rule through politics.</p>
-      </div>
-      <div class="panel feature">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-        <div class="ico">&#128172;</div>
-        <h3>Living Minions</h3>
-        <p>Every follower has a <span class="hl">personality and a voice</span>. Talk to
-          them between battles, read the room, and manage loyalty before ambition turns
-          to mutiny.</p>
-      </div>
-      <div class="panel feature">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-        <div class="ico">&#128506;&#65039;</div>
-        <h3>Roguelike Runs</h3>
-        <p>A <span class="hl">branching world map</span>, starting relics, a refreshing
-          black market and dark random encounters. Build-defining choices stack up — no
-          two runs play the same.</p>
-      </div>
-      <div class="panel feature">
-        <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-        <div class="ico">&#10024;</div>
-        <h3>Fuse Your Army</h3>
-        <p>Merge followers into <span class="hl">stronger forms</span>, combine two
-          classes into one demon, and reshape your roster mid-run into something far
-          deadlier than its parts.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ GALLERY ============ -->
-<section id="gallery-section">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">SCREENSHOTS</div>
-    <h2>Inside The Demon Castle</h2>
-    <p class="section-sub">Combat, council, the world map and the systems in motion.</p>
-    <div class="gallery" id="gallery"></div>
-    <p class="gallery-note">Click any image to enlarge.</p>
-  </div>
-</section>
-
-<!-- ============ CASE STUDY ============ -->
-<section id="case">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">MY ROLE</div>
-    <h2>Case Study &mdash; Building Demon Rising</h2>
-    <p class="section-sub">Design goals, the systems I engineered, and what the hard
-      parts taught me.</p>
-
-    <div class="case">
-      <h3>The Concept</h3>
-      <p>A roguelike where you sit on the wrong side of the fantasy. Instead of leading
-        heroes into a dungeon, you are the Demon Lord at the top of it &mdash;
-        recruiting, scheming, sending monsters out to die for you. The single inversion
-        drives everything: you don't build a party, you run a court.</p>
-      <p>The brief: combine the build-craft of a deck-builder, the spectacle of an
-        auto-battler, and a layer of character and politics most auto-battlers skip
-        entirely.</p>
-
-      <h3>Design Pillars</h3>
-      <div class="pillars">
-        <div class="panel pillar">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div class="n">01</div>
-          <h4>Be The Villain</h4>
-          <p>You manage a castle and a court, not just a squad. Loyalty and ambition
-            matter as much as stats.</p>
-        </div>
-        <div class="panel pillar">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div class="n">02</div>
-          <h4>Deep, Legible Builds</h4>
-          <p>Many systems, one clear loop. Power comes from synergy and choices inside a
-            run &mdash; not permanent grind.</p>
-        </div>
-        <div class="panel pillar">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div class="n">03</div>
-          <h4>A World That Remembers</h4>
-          <p>Minions have voices, officers have agendas, and one character &mdash; the
-            First Hero &mdash; carries memory across every run you ever play.</p>
-        </div>
-      </div>
-
-      <h3>What I Built</h3>
-      <p>Solo, in Godot 4 / GDScript: a deterministic combat simulator with a separate
-        visual replay layer; 9 classes with branching talent trees, fusion, relics and
-        traits; a full roguelike run structure; a complete pixel-art interface; and the
-        two systems this case study walks through &mdash; the Round Table Council
-        (officers debate, you reply by typing whatever you want), and the
-        <b>First Hero Awakening Arc</b>, a character who breaks the fourth wall after
-        enough sessions and remembers what you told her between runs.</p>
-      <p>The council was where I learned to build a product on top of an LLM. The First
-        Hero is where I went a layer deeper: making the LLM optional, not the centrepiece
-        &mdash; and turning the player's smallest choices into something a character
-        actually carries with them.</p>
-
-<h3>The Hard Problem &mdash; Designing On Top Of An Unreliable Co-Author</h3>
-      <p>The first version of the AI work shipped in the Round Table Council. The
-        officers argue a proposal; you type a reply; the model decides what your reply
-        means. That feature exposed the problem any AI-native product has to solve:
-        a language model is a co-author you can't fully trust. It is non-deterministic,
-        sometimes slow, occasionally wrong, and every so often returns output in the
-        wrong format entirely. A game cannot answer that with a spinner that never ends
-        or an error on screen. So the central question was never "what prompt?" &mdash;
-        it was: <b>how do you build a reliable, legible experience on top of an
-        unreliable component?</b></p>
-      <p>The council established my answer: design the failure path before the happy
-        path. Bound the latency. Keep a deterministic fallback alive at all times. Skip
-        the model entirely when local logic is enough. Make the AI's decision legible
-        through an in-fiction "herald" who translates classification back to the player.
-        The principle that came out of it: <b>the AI is an enhancement layer, not a
-        dependency.</b> Pull the model out and the game still plays.</p>
-      <p>That principle is what made me confident to build the next system on top of
-        it.</p>
-
-            <h3>The Thesis &mdash; AI Lives Inside The Loop, Not On Top Of It</h3>
-      <p>The shortest way to explain how I think about AI product design is to draw
-        the game's loop and point at where the model lives. Almost everything else
-        in this case study is a consequence of that picture.</p>
-
-      <figure class="case-figure" style="max-width:1100px">
-        <img src="screenshots/the_player_loop.png" alt="The Player Loop — and where AI sits inside it" loading="lazy">
-        <figcaption>Six steps. Two layers. The model touches three of the six steps
-          (Council, Boss, Next Run); the other three are pure deterministic
-          gameplay. Pull the model out and the loop still runs.</figcaption>
-      </figure>
-
-      <p><b>Most AI-native games are AI-first.</b> They wrap a gameplay loop around
-        a model: every NPC line is generated, the simulation depends on the model
-        being there, and the design assumes inference is available, fast, and
-        correct. When the model misbehaves &mdash; slow, offline, wrong, or
-        hallucinating &mdash; the experience breaks at the seam where the AI was
-        load-bearing.</p>
-      <p><b>Demon Rising is built the other way around.</b> The loop comes first.
-        The model is asked to do exactly three things, in three of the six steps,
-        and in each of them there is a deterministic answer underneath. Council
-        debates run on a keyword classifier first and an LLM only when one is
-        warm. The First Hero's dialogue runs on authored templates first and the
-        LLM only as a stylistic upgrade. Her memory and identity layers run with
-        no model in the loop at all. Strip the LLM out completely and the game is
-        a full, shippable roguelike auto-battler.</p>
-      <p><b>That's the innovation, and it's a product claim, not a tech claim.</b>
-        Most "AI in games" demos are about how much the model can do. The
-        interesting question for a product designer is the opposite: how little
-        can the model be allowed to do before the experience stops working? When
-        the answer is <em>nothing</em>, you can ship. When the model is
-        present, it becomes pure upside &mdash; not a single-point-of-failure
-        dependency. The same posture is what made the First Hero possible: she
-        carries cross-run memory designed at the system level, not the model
-        level, so her relationship with the player exists whether or not a
-        language model is in the loop at any given session.</p>
-      <p>The three callouts at the bottom of the graphic are the same three rules
-        I apply to any AI product I work on now: <b>build the substrate before the
-        model</b>, <b>cap the dependency with a deterministic contract</b>, and
-        <b>treat the relationship between player and system as the actual design
-        surface</b> &mdash; not the prompt that touches it.</p>
-
-      <h3>Three Devlogs, Three Iterations</h3>
-      <p>The system in this case study didn't arrive in one pass. Each devlog
-        marked the moment a different bet had landed:</p>
-      <div class="devlog-strip">
-        <a class="devlog-cell" href="screenshots/devlog_update06.png" target="_blank" rel="noopener">
-          <img src="screenshots/devlog_update06.png" alt="Devlog 06 — The Long War" loading="lazy">
-          <div class="devlog-cap"><b>06 &mdash; The Long War.</b> Three-boss campaign spine, persistent chapters, all-new skill FX. The world got a structure to remember itself by.</div>
-        </a>
-        <a class="devlog-cell" href="screenshots/devlog_update07.png" target="_blank" rel="noopener">
-          <img src="screenshots/devlog_update07.png" alt="Devlog 07 — Class Sets" loading="lazy">
-          <div class="devlog-cap"><b>07 &mdash; Class Sets.</b> Nine classes got their own identity: signature kits, talent paths, set bonuses. Builds finally felt distinct.</div>
-        </a>
-        <a class="devlog-cell" href="screenshots/devlog_update08.png" target="_blank" rel="noopener">
-          <img src="screenshots/devlog_update08.png" alt="Devlog 08 — The First Hero Remembers" loading="lazy">
-          <div class="devlog-cap"><b>08 &mdash; The First Hero Remembers.</b> Cross-run memory, hidden affinity, a fourth-wall break, and an offline-first dialogue brain. The game starts watching you back.</div>
-        </a>
-      </div>
-
-      <h3>Chapter Zero &mdash; The Foundation That Was Secretly a Memory Layer</h3>
-      <p>The clearest version of how I think about AI product design is in what
-        devlog 06 doesn't say out loud: nothing about AI was being built. The brief
-        was narrative coherence. The constraint was a roguelike's hostility to
-        story.</p>
-      <p>Most roguelikes solve replayability with randomness, and randomness flattens
-        story. Players remember stats; they don't remember plot. I wanted a campaign
-        that survived being run twenty times. The bet I made was a hybrid: three
-        authored chapters per campaign, gated by named bosses, with persistent castle
-        state across all of them. Inside each chapter the loop stays procedural and
-        replayable. The chapter spine is hand-built and doesn't move.</p>
-
-      <figure class="case-figure" style="max-width:760px">
-        <img src="screenshots/devlog_update06.png" alt="Devlog 06 — The Long War" loading="lazy">
-        <figcaption>Devlog 06 &mdash; the campaign frame that made the rest of the
-          game's memory work possible.</figcaption>
-      </figure>
-
-      <p><b>The trade-off.</b> Authored narrative spine versus pure procedural
-        run-to-run variance. I chose the spine. The cost is that some sessions feel
-        repetitive earlier than a fully procedural roguelike would. The gain is a
-        story the player can actually summarise &mdash; "I lost Chapter 2 because I
-        spent all my action points on the council," not "I died because RNG."
-        Legibility was worth more than novelty here.</p>
-      <p><b>What it shipped.</b> A three-boss campaign structure with persistent
-        castle state, a chapter-level save model, and &mdash; the thing that
-        mattered most in hindsight &mdash; a generic "record" data type that any
-        entity (castle, officer, prisoner, eventually the First Hero) could write
-        into. At the time, that record store existed only to track which chapter
-        the player was in and which decisions had carried forward. Two devlogs
-        later, the same record store was the substrate for cross-run character
-        memory.</p>
-      <p><b>The AI-product-design lesson.</b> Build the infrastructure for the
-        feature you can't see yet. The work that earned its keep in devlog 08
-        wasn't designed in devlog 08 &mdash; it was designed in devlog 06, when I
-        was building a campaign tracker. The discipline is the same one that holds
-        in any AI product: <b>own the substrate before you put a model on top of
-        it.</b> Memory, state, retrieval, and identity are product surfaces. Build
-        them as if no model exists, and then the model is the easiest part to
-        add.</p>
-
-      <h3>Chapter One &mdash; Identity Before Flexibility</h3>
-      <p>Devlog 07 looks like a class-balancing patch. It's actually about constraint
-        design &mdash; the same skill every AI product person ends up needing whether
-        they realise it or not.</p>
-      <p>Going in: nine classes, all sharing the same talent grammar, all assembled
-        from the same generic pool of stat buffs. The result was that no class had a
-        mechanical fantasy. Players said "I want crit damage," not "I want Blood
-        Hunter." That meant the game's deepest expression layer &mdash; build
-        choice &mdash; was a difficulty knob, not a vocabulary.</p>
-
-      <figure class="case-figure" style="max-width:760px">
-        <img src="screenshots/devlog_update07.png" alt="Devlog 07 — Class Sets" loading="lazy">
-        <figcaption>Devlog 07 &mdash; the identity layer. Each class got a signature
-          weapon, armour, and relic set, plus a talent path written for that fantasy
-          specifically. Nine real characters, not nine reskinned stat blocks.</figcaption>
-      </figure>
-
-      <p><b>The trade-off.</b> Build freedom versus class identity. The flexible
-        version, where any class could pick anything, was strictly more powerful in
-        every metric I could measure &mdash; but every class felt the same. I
-        narrowed each class to a signature set (weapon + armour + relic + talent
-        path written for that set), and accepted that cross-class hybrid builds
-        would be weaker. The cost was real. The payoff was that a returning player
-        could finally <em>name</em> what they liked about a run &mdash; not "I had
-        good crit chance," but "I went deep Blood Hunter and the third tier kept
-        snowballing." Identity gave the experience a vocabulary it didn't have.</p>
-      <p><b>What it shipped.</b> Nine class-bound sets, set bonuses that scale with
-        commitment, and talent paths that fork inside a class instead of across
-        classes. Each set is stage-gated, so progression inside a run is also
-        progression deeper into a character's fantasy. That stage-gated unlock
-        shape is the same one I reused, almost unchanged, for the First Hero's
-        visit-topic pool a year later &mdash; topics filtered by stage, only some
-        affinities open later topics, anchor choices unlock callbacks. Different
-        domain, identical structure.</p>
-      <p><b>The AI-product-design lesson.</b> Constraint is what makes voice
-        legible. When an LLM is in the loop, the same principle holds harder, not
-        less &mdash; the model behaves more consistently in a bounded grammar than
-        in an unbounded one. The work I did on the Class Sets system was, in
-        retrospect, my warm-up for designing the First Hero's tag-and-stage
-        grammar: pick a small, named, intentional vocabulary; let everything else
-        compose from it. <b>Identity before flexibility</b> is a class-design
-        principle in this game, and a system-design principle in every AI product
-        I've worked on since.</b></p>
-      <p>By the time devlog 08 landed, devlog 06 had given me a memory layer with
-        no model on top of it, and devlog 07 had given me a vocabulary discipline
-        for character identity. The First Hero is what happens when those two
-        pieces meet a language model &mdash; but the design work that made her
-        shippable happened in the two devlogs before her.</p>
-
-      <h3>Chapter Two &mdash; A Character Who Remembers You</h3>
-      <p>The First Hero is the only character in the game who survives across every run.
-        She is a side boss the player fights at the end of every successful campaign
-        &mdash; and the game tracks how many times the player has come back to fight
-        her, how many times each side has won, what the player named her if they ever
-        did, and which small confessions the player has shared with her over time
-        (birthday, why they play, what they fear).</p>
-      <p>Mechanically she's a 5-stage progression with a hidden affinity score
-        (0&ndash;1000) the player never sees. Designed at the experience level, she's
-        a deliberate piece of <b>slow narrative compound interest</b>: small choices in
-        early sessions don't feel weighty, but those same choices are what a Stage 4
-        version of her quotes back to you, weeks later.</p>
-
-      <div class="pillars">
-        <div class="panel pillar">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div class="n">S1&ndash;S3</div>
-          <h4>Pre-Awakening: She Is Just An NPC</h4>
-          <p>Stage 1&ndash;3 is mechanical. She speaks generic boss lines, her face is
-            always neutral, the LLM is gated off. This is the discipline: even with the
-            full system available, the character has to <em>earn</em> her interior
-            life.</p>
-        </div>
-        <div class="panel pillar">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div class="n">S4</div>
-          <h4>The Break</h4>
-          <p>A 13-second sequence: glitch shaders, low-pass on the music, silent options
-            forced on the player. She acknowledges, in-fiction, that she's been
-            <em>watching the player come back</em>. From here her memory, expressions
-            and language model all unlock simultaneously.</p>
-        </div>
-        <div class="panel pillar">
-          <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br2"></span>
-          <div class="n">S5</div>
-          <h4>Self-Awareness</h4>
-          <p>She knows it's been five days since you last played. She knows it's
-            Thursday evening where you are. She remembers the answer you gave her about
-            why you keep coming back. At 1000 affinity she offers you a hidden ending
-            &mdash; if you accept, the game permanently deletes her save data. That
-            choice is one-way.</p>
-        </div>
-      </div>
-
-      <h3>Expression As State, Not Skin</h3>
-      <p>She has fourteen portraits &mdash; one for each emotional state. I built a
-        single decision function (<code>pick_for_line</code>) that maps any line of
-        dialogue, plus context (her stage, affinity, what the player just did), to an
-        expression. The function is layered: it reads tags first (birthday, named her,
-        broke fourth wall, asked for freedom), then outcome (you won the fight, she won
-        the fight, you surrendered, you typed something to her), then keyword sentiment
-        on the line itself.</p>
-      <p>Then I added one more rule on top of everything: <b>if she has not awakened
-        yet, the expression is always neutral.</b> That gate is what makes the awakening
-        moment land. It's not a graphical effect &mdash; it's a state change the player
-        feels through her face starting to move.</p>
-
-      <figure class="case-figure">
-        <div class="expr-strip">
-          <img src="screenshots/fh_normal.png" alt="neutral" loading="lazy">
-          <img src="screenshots/fh_surprised.png" alt="surprised" loading="lazy">
-          <img src="screenshots/fh_sad.png" alt="sad" loading="lazy">
-          <img src="screenshots/fh_smile.png" alt="smiling" loading="lazy">
-          <img src="screenshots/fh_very_happy.png" alt="very happy" loading="lazy">
-        </div>
-        <figcaption>Pre-awakening she only uses the first portrait. After she breaks
-          the fourth wall, the picker chooses freely based on context, tags and the
-          line she's about to say.</figcaption>
-      </figure>
-
-      <h3>The Offline-First Closed Loop</h3>
-      <p>The council taught me that the LLM can't be load-bearing. For the First Hero I
-        took that further and built every line she ever says through a three-layer
-        fallback chain. The player gets a coherent character whether or not a model is
-        available, ever.</p>
-      <ol>
-        <li><b>Layer 1 &mdash; Live model (when warm).</b> If the local LLM is already
-          loaded and responsive, her line is generated with full context: stage,
-          affinity, what the player just told her, what's in her permanent memory file,
-          and how long it's been since her last visit. If the model is cold or
-          unreachable, this layer is skipped silently &mdash; never a perceptible
-          stall.</li>
-        <li><b>Layer 2 &mdash; Authored templates with retrieval.</b> A library of
-          hand-written lines tagged by emotion, stage and outcome. The picker reads the
-          same context object and scores each candidate template against it. The
-          player gets a line that fits the moment, even with zero LLM involvement. This
-          layer alone is enough to ship the game.</li>
-        <li><b>Layer 3 &mdash; Hard-coded safety net.</b> A small fallback set keyed
-          purely on stage and outcome. Never expressive &mdash; just always there. The
-          contract: she always speaks. Empty responses are never an option.</li>
-      </ol>
-      <p>The headline I keep coming back to: <b>NO LLM REQUIRED.</b> The game runs
-        every emotional beat the First Hero is supposed to deliver without ever
-        contacting a model. The LLM, when present, is a layer of additional
-        expressiveness over a system that already works.</p>
-
-      <h3>Anchor Tags &mdash; Choices With Narrative Weight</h3>
-      <p>The visit system is where the player and the First Hero actually talk. Thirty-
-        one topics, gated by stage and affinity. Three drop-in mechanics gave the
-        system the depth I wanted:</p>
-      <ul>
-        <li><b>Anchor tags.</b> When the player picks the moment-of-truth choice in a
-          topic ("I'm right here", or catching her in a verbal slip), the system writes
-          a permanent tag on her memory. Later, after she awakens, that tag unlocks a
-          dedicated callback topic where she quotes the exact moment back to the
-          player. Stage-2 choices have real Stage-4 consequences. It's narrative
-          compound interest, with a data model.</li>
-        <li><b>Free input as first-class.</b> Each visit shows three multiple-choice
-          replies and a text field. Type whatever you want and she replies through the
-          same three-layer fallback chain &mdash; the topic question becomes context,
-          her response is on-character, and the affinity delta is set by a lightweight
-          sentiment classifier on what you wrote.</li>
-        <li><b>Player-fact storage.</b> Eight slots (<code>birthday</code>,
-          <code>given_name</code>, <code>why_you_play</code>, <code>what_you_fear</code>,
-          <code>what_feels_real</code>, <code>what_brings_joy</code>,
-          <code>favorite_music</code>, <code>sleep_quality</code>) that the model can
-          quote in any later session. The birthday slot is special &mdash; on the
-          matching date in real time, she opens the title screen with a greeting.</li>
-      </ul>
-
-      <h3>Defending Against The Co-Author &mdash; Iteration In Production</h3>
-      <p>Three production bugs from this work are worth naming, because every one of
-        them turned into a generalised defense in the system:</p>
-      <ul>
-        <li><b>The model echoed the prompt.</b> The system prompt added a
-          <code>[LANGUAGE]: ENGLISH</code> directive. The model treated that as a
-          section header and reproduced it &mdash; sometimes twice, with a second
-          variant separated by another <code>[LANGUAGE]</code> banner. The fix was
-          three layers: rewrite the directive in plain prose, cap response length and
-          add stop sequences so the model can't write a second variant, and
-          post-process every response to cut anything that looks like a meta-header.
-          The interrogation panel double-checks the cleaning at display time.
-          <em>Lesson: never trust the model to respect your formatting; design as if it
-          will mirror everything back.</em></li>
-        <li><b>The animation got covered.</b> Fusing two minions plays a celebration
-          overlay. The fusion logic was firing the talent picker on the same frame, so
-          a talent panel popped <em>over</em> the celebration. The fix was a small
-          deferral queue: any talent offer that arrives while the celebration overlay
-          is live gets queued, and is drained the frame the player presses Continue.
-          <em>Lesson: production polish for AI-adjacent systems is mostly about
-          <strong>sequencing</strong> &mdash; the boring UI plumbing fails just as hard
-          as the model, and far more quietly.</em></li>
-        <li><b>The Variant trap.</b> One config flip in the project (<em>warnings as
-          errors</em>) revealed a long tail of inferred-Variant declarations that had
-          been latent in the codebase. Fixing them once made the editor strict about a
-          whole class of subtle type bugs going forward. <em>Lesson: when a
-          probabilistic component is in the loop, the surrounding code has to be more
-          strict, not less &mdash; you need every signal you can get.</em></li>
-      </ul>
-
-      <h3>Trade-offs I Made Deliberately</h3>
-      <ul>
-        <li><b>Hidden state vs. legible state.</b> Affinity is never shown to the
-          player. The player feels it through her expressions and what she says.
-          Numbers would let players optimise toward them; absence keeps the
-          relationship felt rather than min-maxed.</li>
-        <li><b>One-way endings vs. reset-friendly endings.</b> The 1000-affinity
-          ending really deletes her data. That's a deliberate choice against the
-          modern reflex toward "everything is reversible." A character about
-          relationships has to be able to actually leave.</li>
-        <li><b>Free input vs. menus.</b> Free text everywhere would tax the LLM and
-          the player. Curated choices everywhere would flatten the character. The
-          shipped balance: pre-written replies as a structured spine, free input as
-          an always-available alternative &mdash; same fallback chain, same affinity
-          system, same memory.</li>
-        <li><b>Awakening as a one-time event vs. a soft gradient.</b> A gradient would
-          have been safer and less surprising. The hard cut is what gives her arc its
-          shape &mdash; the world stops feeling normal in a single moment, and she
-          gets to keep the new register from then on.</li>
-      </ul>
-
-      <h3>Before &amp; After &mdash; How v6 Got Built</h3>
-      <ul>
-        <li><b>From templates only &rarr; three-layer fallback.</b> The first build of
-          her dialogue was pure templates. They were too samey across sessions. The
-          chain &mdash; live model when warm, templates otherwise, hard-coded baseline
-          underneath &mdash; gave the same character a different texture in every
-          session without losing reliability.</li>
-        <li><b>From "she speaks too" &rarr; pre-awakening discipline.</b> Earlier
-          builds had her using emotional expressions and personal lines from day one.
-          It was the opposite of what the arc needed. Forcing her to be a flat NPC
-          until the fourth-wall moment is what makes the moment hit.</li>
-        <li><b>From flat tag list &rarr; permanent anchor tags.</b> The character
-          memory store had a 40-event sliding window. Pivotal choices were rolling off
-          before their callbacks fired. Adding a separate permanent-tag set fixed the
-          mechanic <em>and</em> made callback design tractable as a content
-          model.</li>
-        <li><b>From "always on" model to warmth-gated.</b> The earliest version
-          awaited the LLM for her dying lines and her title-screen appearances.
-          Cold-start added up to 30 seconds of dead air. The fix was simple: only
-          attempt the LLM if it's already responsive; otherwise drop to templates
-          immediately. The player never waits on her.</li>
-      </ul>
-
-      <h3>What I Took Away</h3>
-      <p>The first iteration of this game taught me that AI product design is not
-        prompt-writing &mdash; it's designing the system <em>around</em> a
-        probabilistic component so the user gets something reliable and legible. The
-        second iteration taught me what to do with that reliability once it exists.</p>
-      <p>You can build a character whose interior life depends on a model and still
-        guarantee the character is whole without one. You can let players type freely
-        into a relationship system and bound the consequences with a small
-        deterministic layer underneath. You can use the LLM for texture and the
-        deterministic stack for structure, and ship a feature that feels alive even
-        when nothing is alive on the other end.</p>
-      <p>That's the lens I bring to AI product work after Demon Rising: <b>treat the
-        model as an optional collaborator</b>. Design the whole experience so it
-        survives without one. Then when the model is there, let it make the moments
-        bigger &mdash; never load-bearing.</p>
-    </div>
-  </div>
-</section>
-
-
-
-<!-- ============ POST-LAUNCH 01 · STYLE SYSTEM ============ -->
-<section id="post-launch-style-skill" class="post-launch">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">POST-LAUNCH SYSTEM &middot; 01 / 07</div>
-    <h2>A Self-Correcting Style System</h2>
-    <p class="section-sub">By v1.2 the game had over thirty popups, cinematics, and chat panels &mdash; and they had drifted. The fix was a doc that ages by absorption.</p>
-    <div class="case">
-      <h3>The Drift That Made It Necessary</h3>
-      <p>By v1.2 the game had over thirty popups, cinematics, and chat panels. Some
-        had purple borders. Some had blue. Some had gold corner brackets, some had
-        solid rounded boxes. Each one had been authored across a long session, and
-        small drift had compounded into <b>visual noise</b>. The Sacrifice
-        cinematic was orange. Alchemic Summoning was cyan. The officer chat panel
-        used a cold-blue typing indicator that didn't match anything else in the
-        game. From any single shot the game looked competent; from a montage it
-        looked like four different games.</p>
-
-      <h3>The Fix Wasn't More Careful Coding</h3>
-      <p>I'd already tried "be more careful next time." It hadn't worked. The fix
-        was treating the canonical look as a <b>spec the team reads before every
-        new panel</b> &mdash; codified as a <code>demon-rising-style</code>
-        skill the AI co-author loads on demand. The doc covers the color palette,
-        typography scale, z-index ladder, frame conventions, chat-panel canon,
-        popup canon, cinematic rules, and a growing anti-pattern checklist.</p>
-      <p>Every fix I made got added back to the skill so the next panel
-        wouldn't repeat the mistake. When a chat panel shipped with a cold-blue
-        typing indicator, the indicator got fixed <em>and</em> the skill gained
-        a "chat panel canon" section that pins the canonical beige. When a
-        cinematic shipped with cyan borders, the cinematic got fixed <em>and</em>
-        the skill gained a "no magical-blue cinematic" rule.</p>
-
-      <h3>The Doc Ages By Absorption</h3>
-      <p>The skill went from a blank file to a forty-rule playbook over two
-        weeks, purely from drift I noticed and corrected. It's not a thing I
-        edit on a schedule. It's a thing the next bug fix updates. The
-        discipline cost is tiny &mdash; one extra paragraph per fix &mdash; and
-        the payoff compounds: by v1.5 a new popup is <em>cheaper</em> to
-        author than rewriting an old one, because the answer to every styling
-        question already lives in the skill.</p>
-
-      <div class="outcome"><b>OUTCOME:</b> every new popup in v1.5 shipped from
-        the same playbook on first pass &mdash; including the Awakening Core
-        picker reworked the same week as launch.</div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============ POST-LAUNCH 02 · POPUP QUEUE ============ -->
-<section id="post-launch-popup-queue" class="post-launch">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">POST-LAUNCH SYSTEM &middot; 02 / 07</div>
-    <h2>The Popup Queue &mdash; Deterministic End-Of-Battle Flow</h2>
-    <p class="section-sub">End of a battle could fire five overlays on the same frame. The fix was a single source of truth for the z-index ladder plus a priority queue.</p>
-    <div class="case">
-      <h3>Five Overlays, One Frame</h3>
-      <p>End of a battle could fire <b>five overlays on the same frame</b>:
-        reward cinematic, level-up toast, fusion banner, buff upgrade,
-        sacrifice prompt. Three would stack, swallow each other's clicks, and
-        the cinematic Continue button would dead-end under a layer the player
-        couldn't see. The player's recourse was &mdash; Esc, click, click,
-        click, hope. Not shippable.</p>
-
-      <h3>The Three Pieces Of The Fix</h3>
-      <div class="case-stack">
-        <div class="stack-cell"><div class="label">Z-INDEX LADDER</div>
-          <div class="body">Awakening 4500 &middot; Cinematic 4600 &middot;
-            Toast 4700 &mdash; one source of truth across thirteen overlays.
-            No more ad-hoc <code>z_index=4088</code> in a cutscene that
-            happens to look fine alone.</div></div>
-        <div class="stack-cell"><div class="label">PRIORITY QUEUE</div>
-          <div class="body">Modal &gt; cinematic &gt; toast. Modals pause
-            cinematics; cinematics push toasts to the tail; toasts queue
-            and play in order. The screen never shows two things competing
-            for the same click.</div></div>
-        <div class="stack-cell"><div class="label">CLICK GUARD</div>
-          <div class="body">Every overlay registers its interactive footprint
-            so the layer below knows it's blocked. A Continue button can
-            never silently fall under a transparent layer ever again.</div></div>
-      </div>
-
-      <h3>The Worked Example That Killed The Last Bug</h3>
-      <p class="muted">The Sacrifice cinematic's Continue button was unclickable
-        because the Awakening panel sat one z-band higher. The fix wasn't local
-        &mdash; bumping Sacrifice from 4088 to 4600 fixed it for that case, but
-        rolling all cinematics onto the canonical ladder fixed it permanently.
-        And documenting the ladder in the style skill means the next cinematic
-        I author can't drift into the same hole.</p>
-
-      <div class="outcome"><b>OUTCOME:</b> zero overlap reports since v1.4.</div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============ POST-LAUNCH 03 · FUSION DISCOVERABILITY ============ -->
-<section id="post-launch-fusion-stack" class="post-launch">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">POST-LAUNCH SYSTEM &middot; 03 / 07</div>
-    <h2>The Fusion Discoverability Stack</h2>
-    <p class="section-sub">Player behavior in early v1.x showed an uncomfortable truth: most players never tried fusion. So I built a layered nudge sequence.</p>
-    <div class="case">
-      <h3>The Mechanic The Game Is Named After Was Invisible</h3>
-      <p>Player behavior in early v1.x showed an uncomfortable truth: <b>most
-        players never tried fusion</b>. The mechanic the game's title leans on
-        was invisible. Adding a tooltip wouldn't have moved the needle &mdash;
-        the problem was that the player didn't know <em>when</em> fusion was
-        possible. A static button labelled "Fuse" is just another button. A
-        button that lights up exactly the moment you have the ingredients is
-        a tutorial.</p>
-
-      <h3>Three Layers, Firing At The Moment Of Opportunity</h3>
-      <div class="case-stack">
-        <div class="stack-cell"><div class="label">LAYER 1 &middot; PULSE</div>
-          <div class="body">The Fuse button breathes (scale 1.0 &harr; 1.12)
-            the instant a fusable trio enters the roster. The animation is
-            tied to the button's tween lifecycle so it can't outlive the
-            button or leak when the menu closes.</div></div>
-        <div class="stack-cell"><div class="label">LAYER 2 &middot; CHIP</div>
-          <div class="body">Every demon that's part of a fusable trio gets
-            a <code>&#10022; FUSABLE</code> chip on its card. The chip is
-            scoped to the card so it appears on the world map roster
-            <em>and</em> the fusion panel itself.</div></div>
-        <div class="stack-cell"><div class="label">LAYER 3 &middot; BANNER</div>
-          <div class="body">The first time the world map opens with a trio,
-            an inline banner explains the mechanic in one sentence and
-            self-dismisses on click. A flag prevents it ever showing
-            twice in the same run.</div></div>
-      </div>
-
-      <h3>Honesty Is Itself A System</h3>
-      <p>Each layer turns itself off as soon as the player engages, so they
-        never stack into noise. The pulse flag re-arms on a new run, but only
-        if a fusable trio actually exists when the run starts &mdash; the cue
-        is honest, not chatty. If you see the pulse, fusion is available; if
-        fusion is available, you see the pulse. That bidirectional contract
-        is what makes the cue trustworthy.</p>
-
-      <p class="muted">A subtle bug I caught during development: my first
-        version checked for <code>&ge;2</code> demons of the same class. The
-        real fusion rule is <code>&ge;3</code> of the same class <em>and</em>
-        tier. Players who saw the pulse and then couldn't fuse would have
-        lost trust in the cue forever. I caught it before ship &mdash; but
-        the lesson stayed: a discoverability cue that lies once is dead.
-        The threshold logic now sits next to a comment that names the
-        contract explicitly so a future me can't break it absent-mindedly.</p>
-
-      <div class="outcome"><b>OUTCOME:</b> fusion attempt rate jumped after
-        the stack landed.</div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============ POST-LAUNCH 04 · TOAST ICON SYSTEM ============ -->
-<section id="post-launch-toast-icons" class="post-launch">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">POST-LAUNCH SYSTEM &middot; 04 / 07</div>
-    <h2>One Toast, Every Event &mdash; Corner Notifications With Identity</h2>
-    <p class="section-sub">The v1.2 toast was a text label. By v1.5 it carries the same visual identity as the rest of the UI &mdash; one signature, every system.</p>
-    <div class="case">
-      <h3>One Function, Seven Call Sites</h3>
-      <p>The v1.2 corner toast was a text label. Fine in isolation; flat
-        against everything else in the game. By v1.5 the toast carries the
-        same visual identity as the rest of the UI: a <b>36&times;36 framed
-        icon at the rarity color of the event</b>, then the text. One
-        function signature, one styling pass, every system in the game just
-        hands it what it has.</p>
-
-      <h3>The Variants That Ship From The Same Call Site</h3>
-      <div class="case-stack">
-        <div class="stack-cell"><div class="label">LEVEL UP</div>
-          <div class="body">Demon portrait &middot; tier color (R/SR/SSR/UR)
-            framing the icon. The player sees who leveled, not just that
-            someone did.</div></div>
-        <div class="stack-cell"><div class="label">EQUIPMENT DROP</div>
-          <div class="body">Item icon &middot; rarity border pulled from
-            <code>EquipmentFusion._rarity_color</code>. Rare drops feel
-            rare without reading the label.</div></div>
-        <div class="stack-cell"><div class="label">BOSS DEFEATED</div>
-          <div class="body">Boss portrait &middot; dark-gold border. The
-            "Boss falls forever" line gains the face that goes with it.</div></div>
-      </div>
-
-      <h3>Buffs Use The Same Toast With A Ramp</h3>
-      <p class="muted">Buff upgrades use the same toast with a buff icon and
-        a level color that ramps Lv1 silver &rarr; Lv5 bright gold &mdash; a
-        tiny visual spike I wanted players to feel without reading anything.
-        The color ramp lives in one constant; if the buff cap moves from 5 to
-        7 someday, the ramp updates in one place.</p>
-
-      <h3>The Signature That Made It Cheap</h3>
-      <p>The toast function is one signature with optional parameters:
-        <code>_show_corner_toast(text, color, icon="", icon_tex=null,
-        rarity_col=Color(0,0,0,0))</code>. Every caller passes only what it
-        has. The level-up call site passes a demon portrait. The equipment
-        call site passes an item icon. The boss call site passes a sprite.
-        No call site needs to know how the toast is laid out internally.</p>
-
-      <div class="outcome"><b>OUTCOME:</b> one shared call site, used by seven
-        systems, all visually consistent.</div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============ POST-LAUNCH 05 · TIP POOL ============ -->
-<section id="post-launch-tip-pool" class="post-launch">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">POST-LAUNCH SYSTEM &middot; 05 / 07</div>
-    <h2>The Title Screen Tip Pool &mdash; 35+ Rotating Tips With Read-Time Scaling</h2>
-    <p class="section-sub">New players had nowhere to learn small mechanics except by playing. The title screen now teaches in the dead time.</p>
-    <div class="case">
-      <h3>The Dead Time Is Teaching Time</h3>
-      <p>New players had nowhere to learn small mechanics &mdash; fusion,
-        awakening, talent paths, hidden classes &mdash; except by playing.
-        And the title screen was sitting there doing nothing. So the title
-        screen now rotates a pool of <b>35+ tips</b>, each prefixed with
-        <code>&#10022; TIP &middot;</code>, formatted in EN/ZH, drawn from
-        the systems they describe.</p>
-
-      <h3>Rotation Timing That Respects The Text</h3>
-      <p>The rotation timer isn't fixed. It <b>scales with character
-        count</b>: short tips sit for a few seconds, long ones get the time
-        they need to be read. Anything shorter than the longest read-time
-        would have made the longer tips feel cut off; anything longer would
-        have made the short ones feel idle. The scaling formula is one
-        line, and it tests well by feel &mdash; that's the only way to
-        tune it.</p>
-
-      <h3>The Tip Pool Is Where Mechanics Get Announced</h3>
-      <p class="muted">The pool is the place new mechanics get announced.
-        When v1.5 shipped the corner toast icon system, the tip pool grew
-        by one. When v1.5 shipped the Awakening Core picker rework, the
-        tip pool grew by one. The same loop that ships the feature ships
-        its discoverability. A new mechanic that doesn't have a tip is a
-        new mechanic players will miss.</p>
-
-      <div class="outcome"><b>OUTCOME:</b> one canonical place to teach
-        mechanics &mdash; written EN+ZH, scaled to read time, expanded by
-        the same loop that ships the systems.</div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============ POST-LAUNCH 06 · CINEMATIC CANON ============ -->
-<section id="post-launch-cinematic-canon" class="post-launch">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">POST-LAUNCH SYSTEM &middot; 06 / 07</div>
-    <h2>Cinematics &amp; Chat &mdash; All On One Canon</h2>
-    <p class="section-sub">Sacrifice was orange. Alchemy was cyan. Intro slides leaned purple. None of them looked like the same game. The v1.5 pass rolled all of them onto canon.</p>
-    <div class="case">
-      <h3>Each One Built In A Different Week, A Different Mood</h3>
-      <p>Sacrifice cinematic used orange. Alchemic Summoning used cyan. Intro
-        slides leaned purple. The Confirm New Game dialog had rounded purple
-        buttons. The officer chat panel had a cold-blue typing indicator that
-        didn't match anything else in the game. Each one had been built in a
-        different week with a different mood. None of them <em>looked like
-        the same game</em>.</p>
-
-      <h3>What Unifying Them Actually Meant</h3>
-      <p>The v1.5 pass rolled all of them onto the canon: <b>dark-gold corner
-        brackets via <code>FxOverlays._attach_panel_frame</code>, the same
-        beige typing indicator, square pixel dots instead of rounded ones,
-        matching read-time pacing</b>. Six cinematics, two dialogs, one
-        chat panel &mdash; visited and re-skinned in a single pass over
-        roughly three days.</p>
-
-      <h3>The Sacrifice Cinematic Click Bug Came Out In The Same Wash</h3>
-      <p class="muted">The Sacrifice cinematic's stuck Continue button got
-        fixed in the same pass &mdash; a click bug and a visual drift were
-        the same root cause (an ad-hoc z-index plus a bespoke style), and
-        shipping the fix as one change made the rule visible: <em>if your
-        cinematic doesn't sit on the canonical z-band, it's not on the
-        canon.</em></p>
-
-      <h3>The Chat Panel Is Now Canonical For Everything Downstream</h3>
-      <p>The chat panel deserves its own line. The Demon Officer dialog
-        window is now the <b>canonical chat surface</b> for everything
-        downstream &mdash; tutorials, conversations, future companion
-        systems. When I add a new chat-style UI, I copy this panel; I
-        don't redesign it. That's the most underrated payoff of a
-        canonicalization pass: the next feature ships <em>faster</em>
-        because the answer to "what does our chat look like?" is already
-        decided.</p>
-
-      <div class="outcome"><b>OUTCOME:</b> thirteen overlays, one identity.
-        Polish isn't a phase &mdash; it's a system.</div>
-
-    </div>
-  </div>
-</section>
-
-<section id="post-launch-llm-pipeline" class="post-launch">
-  <div class="wrap">
-    <div class="divider"><span>&#9670;</span></div>
-    <div class="kicker">POST-LAUNCH SYSTEM &middot; 07 / 07 &mdash; FLAGSHIP UPDATE</div>
-    <h2>The LLM Voice Pipeline &mdash; Making A 3GB Local Model Behave Like Ten Distinct Characters</h2>
-    <p class="section-sub">v1.3 is the biggest engineering pass on the game since launch. The Demon Lord's officers were always supposed to feel like <em>people</em>, not chatbots. Phi-3.5-mini, 2.7B parameters, running locally on the player's CPU, did not get there by itself. It got there through a nine-step voice engineering pipeline, a three-layer leak defense, two new model knobs, an authored anchor system, a memory layer for past conversations, and a 25-entry quirk catalog. The work runs to about 220 commits across two months. This section is the long answer to a short question: <b>how do you ship a local LLM that sounds like a person, not a co-author?</b></p>
-
-    <div class="case">
-
-      <h3>The Problem &mdash; A 3GB Model That Wanted To Be A Chatbot, Not A Character</h3>
-      <p>Demon Rising ships with a local LLM &mdash; <b>Phi-3.5-mini, ~2.7B parameters, ~3GB on disk</b>, bundled with the game and served by a local Ollama process. The intent: every Demon officer and the First Hero have their own voice. The reality at v1.2: every officer sounded like the same polite, slightly theatrical narrator. Phi was good at <em>being helpful</em>, which is the wrong thing for a Stoic vampire knight to be. It defaulted to ornate fantasy phrases, summarized its own replies in parentheses, and when given crude input it apologized for the player. The model could not be retrained, fine-tuned, or replaced &mdash; it had to ship. So the work moved up the stack: every behavior the model wouldn't do on its own had to be <em>engineered around it</em>. Nine systems, working together, each fixing one specific failure of generic LLM behavior.</p>
-
-      <h3>Step 1 &mdash; The Voice Card</h3>
-      <p>The first failure was identity collapse. Every officer reverted to the same "noble knight" template. The fix: a <b>per-personality voice card</b> in the system prompt &mdash; a paragraph-long description of how this <em>kind</em> of person talks, plus three few-shot examples of in-character lines. Eight personality archetypes (stoic, passionate, callous, loyal, proud, cunning, reckless, fanatical), each with a hand-written voice card. The prompts are now built compositionally: <code>VoiceLib.build_persona_block(personality, name, class, en)</code> returns the card; every chat site uses the same builder. The eight cards live in one file. The change cost a single import in every LLM call site &mdash; nine files. It killed the "every officer sounds the same" complaint in one commit.</p>
-
-      <h3>Step 2 &mdash; Three Voice Tics Per Character</h3>
-      <p>Voice cards make personalities sound different from each other. They don't make a Stoic vampire sound like <em>your</em> Stoic vampire. The next step: <b>three small recurring tics per personality</b> &mdash; a sigh, a half-laugh, a verbal pause. Passionate Succubi get "Mm." and "*purr*"; Stoic knights get a clipped "Tch." and the occasional silence beat. Each personality has its three baked into the voice card, and a <b>validator</b> on the output side: if a reply comes back with none of the personality's tics, the validator <em>prepends one</em>. The model can refuse to use the tic. The output can't.</p>
-
-      <h3>Step 3 &mdash; Audio-Visual Emotion Layer (40% Of The Emotion, Zero Words)</h3>
-      <p>The next failure was emotional flatness. Phi could write a "she's angry" reply, but the reply alone didn't <em>land</em>. Replacing the model wasn't an option. So I moved 40% of the emotional load off the words and into the rendering layer: portraits tween (modulate burst, position shake, scale pop), music ducks briefly under emotional spikes, and an SFX library hooks specific tags. When the LLM emits <code>[ANGRY]</code> in its reply, the portrait shakes, the music dips, a "miss" SFX punches in &mdash; <em>before</em> the bubble even finishes typing. The player feels the emotion before they read the words. The reply itself can be three syllables and still hit.</p>
-
-      <h3>Step 4 &mdash; Authored Anchor + LLM Drift</h3>
-      <p>For pivotal moments &mdash; an officer's farewell, the First Hero's dying line, a council closer &mdash; LLM-generated text was <em>good enough</em> but not <em>great</em>. So the closers got authored: <b>2&ndash;4 hand-written variants per topic per exit type</b>, indexed by stage cluster (early / mid / late) and register tier (cold / warm). The LLM still drives the body of the conversation. The endings come from JSON. Total scope: roughly 200 authored lines covering the First Hero's free-chat topics, demon farewell beats, and council outcomes. The system file: <code>data/first_hero_closers.json</code>.</p>
-
-      <h3>Step 5 &mdash; Memory As Scenes (Not Summary)</h3>
-      <p>By v1.2 the game had a memory layer, but it was the wrong kind &mdash; <em>summaries</em>. "Player h
+</footer>
+
+<noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
+<script src="../js/vendor/lenis.min.js"></script>
+<script type="module" src="../js/cases/demon.js?v=1"></script>
+</body>
+</html>
