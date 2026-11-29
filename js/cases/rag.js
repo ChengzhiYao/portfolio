@@ -84,7 +84,7 @@ const forms = [
   home[FORM_INDEX.rag], demo, problem,
   it1, it2, it3, it4, it5,
   framework, cards, pulse, map2d, local, tradeoffs, learned,
-  home[FORM_INDEX.translator],
+  home[FORM_INDEX.linger],
 ];
 const cams = [
   [4.90, .05, 7.2, 1.85, .25],   // hero — the homepage RAG angle
@@ -109,6 +109,7 @@ const pals = [
 ];
 const camFor = (i, c, small) => { if (!small) return c; c[2] *= 1.45; c[3] *= .05; c[4] = 1.0; return c; };
 
+pals[pals.length - 1] = ['#FFB5C8', '#FFE3C4']; // next case
 runCase({ forms, cams, pals, camFor });
 
 /* embedded live demo: click to interact, so the page scroll is never trapped */

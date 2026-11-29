@@ -6,8 +6,8 @@
    cuts — it travels. The case-study stage is pinned and
    swaps copy / media with directional transitions.
    ========================================================= */
-import { createWorld, reduce, fine, clamp, lerp, smooth, ease, isSmall } from './world.js';
-import { buildForms } from './forms.js';
+import { createWorld, TAU, reduce, fine, clamp, lerp, smooth, ease, isSmall } from './world.js';
+import { buildForms, FORM_INDEX } from './forms.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -89,7 +89,7 @@ function measure() {
   ];
 }
 
-const STOP_NAMES = ['INDEX', 'CAPABILITIES', 'LINGER', 'MERIDIAN', 'MYSTNIGHT', 'BITEZ', 'DEMON RISING', 'DIRECTOR', 'VISUAL RAG', 'TRANSLATOR', 'ARCHIVE', 'ABOUT', 'CONTACT'];
+const STOP_NAMES = ['INDEX', 'CAPABILITIES', 'LINGER', 'MYSTNIGHT', 'BITEZ', 'DIRECTOR', 'TRANSLATOR', 'DEMON RISING', 'VISUAL RAG', 'ARCHIVE', 'ABOUT', 'CONTACT'];
 
 function sceneAt(s) {
   let i = 0;
@@ -106,29 +106,33 @@ function sceneAt(s) {
 const CAM = [
   [0.00, .06, 6.6, 1.95, .15],   // hero
   [0.70, .18, 8.2, 2.35, -.55],  // capabilities
-  [1.30, .10, 6.8, .72, .55],   // linger
-  [1.90, .20, 7.9, .72, .55],   // meridian
-  [2.50, .05, 6.8, .72, .55],   // mystnight
-  [3.10, .16, 6.6, .72, .55],   // bitez
-  [3.70, .12, 7.2, .72, .55],   // demon rising
-  [4.30, .24, 7.0, .72, .55],   // director
-  [4.90, .05, 7.2, .72, .55],   // rag
-  [5.50, .10, 7.6, .72, .55],   // translator
-  [6.05, .46, 7.0, 0.00, .20],   // archive
-  [6.60, .14, 6.6, 1.90, .55],   // about
-  [7.15, .00, 6.9, 2.05, .10],   // contact
+  [1.30, .10, 6.8, .72, .55],    // linger
+  [2.50, .05, 6.8, .72, .55],    // mystnight
+  [3.10, .16, 6.6, .72, .55],    // bitez
+  [4.30, .24, 7.0, .72, .55],    // director
+  [5.50, .10, 7.6, .72, .55],    // translator
+  [3.70 + TAU, .12, 7.2, .72, .55], // demon rising — one more lap round, same view as its case page
+  [4.90 + TAU, .05, 7.2, .72, .55], // rag
+  [6.05 + TAU, .46, 7.0, 0.00, .20],  // archive
+  [6.60 + TAU, .14, 6.6, 1.90, .55],  // about
+  [7.15 + TAU, .00, 6.9, 2.05, .10],  // contact
 ];
 const PAL = [
-  ['#EDE6D6', '#D4B86A'], ['#C9D6FF', '#D4B86A'], ['#FFB5C8', '#FFE3C4'], ['#8FB0FF', '#E6ECFF'],
-  ['#B9A4FF', '#FF7C8A'], ['#FFC772', '#FFFFFF'], ['#FF7A5C', '#FFD27A'], ['#7FE3FF', '#D4B86A'],
-  ['#9CF5C8', '#CFE3FF'], ['#D4B86A', '#FFFFFF'], ['#A7B0C6', '#D4B86A'], ['#EDE6D6', '#D4B86A'],
+  ['#EDE6D6', '#D4B86A'], ['#C9D6FF', '#D4B86A'], ['#FFB5C8', '#FFE3C4'],
+  ['#B9A4FF', '#FF7C8A'], ['#FFC772', '#FFFFFF'], ['#7FE3FF', '#D4B86A'], ['#D4B86A', '#FFFFFF'],
+  ['#FF7A5C', '#FFD27A'], ['#9CF5C8', '#CFE3FF'], ['#A7B0C6', '#D4B86A'], ['#EDE6D6', '#D4B86A'],
   ['#D4B86A', '#FFF4D6'],
 ];
-const ACCENT = ['#FFB5C8', '#8FB0FF', '#B9A4FF', '#FFC772', '#FF7A5C', '#7FE3FF', '#9CF5C8', '#D4B86A'];
+const ACCENT = ['#FFB5C8', '#B9A4FF', '#FFC772', '#7FE3FF', '#D4B86A', '#FF7A5C', '#9CF5C8'];
 
 let gl = null;
+/* the homepage's own order of forms (Meridian lives in the archive now) */
+function homeForms() {
+  const f = buildForms();
+  return ['hero', 'caps', 'linger', 'mystnight', 'bitez', 'director', 'translator', 'demon', 'rag', 'archive', 'about', 'contact'].map(k => f[FORM_INDEX[k]]);
+}
 function camForHome(i, c, small) {
-  if (small) { c[2] *= (i === 10 ? 1.25 : 1.42); c[3] *= .08; c[4] = i === 10 ? 0 : (i >= 2 && i <= 9 ? 1.05 : .95); }
+  if (small) { c[2] *= (i === 9 ? 1.25 : 1.42); c[3] *= .08; c[4] = i === 9 ? 0 : (i >= 2 && i <= 8 ? 1.05 : .95); }
   return c;
 }
 
@@ -139,7 +143,8 @@ const roll = $('[data-roll]');
 const catEl = $('[data-work-cat]');
 const navFill = $('[data-nav-fill]');
 const ring = $('.ring'), ringStage = $('.ring__stage');
-const STEP = 360 / 8;
+const STEP = 360 / N_WORK;
+ring.style.setProperty('--step', STEP + 'deg');
 let ringA = 0;
 let curProj = 0;
 
@@ -211,9 +216,9 @@ function updateRing(p, mouseNX, mouseNY) {
   frames.forEach((f, i) => {
     let rel = ((i * STEP + ringA) % 360 + 540) % 360 - 180;   // -180..180, 0 = facing you
     const c = Math.cos(rel * Math.PI / 180), front = Math.max(0, c);
-    f.style.opacity = (small ? Math.pow(front, 4) * .9 + (Math.abs(rel) < STEP / 2 ? .1 : 0) : .12 + .88 * Math.pow(front, 1.6)).toFixed(3);
+    f.style.opacity = (small ? Math.pow(front, 4) * .9 + (Math.abs(rel) < STEP / 2 ? .1 : 0) : .06 + .94 * Math.pow(front, 2.8)).toFixed(3);
     f.style.pointerEvents = small && Math.abs(rel) > STEP * 1.5 ? 'none' : '';
-    f.style.filter = `blur(${((1 - front) * 5).toFixed(2)}px) brightness(${(.45 + .55 * front).toFixed(3)})`;
+    f.style.filter = `blur(${((1 - front) * 5).toFixed(2)}px) brightness(${(.3 + .7 * Math.pow(front, 1.5)).toFixed(3)})`;
     f.classList.toggle('is-front', Math.abs(rel) < STEP / 2);
   });
 }
@@ -362,7 +367,7 @@ function jumpToHash() {
   if (lenis) lenis.scrollTo(y, { immediate: true }); else window.scrollTo(0, y);
 }
 function boot() {
-  gl = createWorld({ canvas: $('#gl'), forms: buildForms(), cams: CAM, pals: PAL, camFor: (i, c, small) => camForHome(i, c, small) });
+  gl = createWorld({ canvas: $('#gl'), forms: homeForms(), cams: CAM, pals: PAL, camFor: (i, c, small) => camForHome(i, c, small) });
   measure();
   addEventListener('resize', onResize);
   new ResizeObserver(() => measure()).observe(document.body);

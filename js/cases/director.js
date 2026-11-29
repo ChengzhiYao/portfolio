@@ -124,7 +124,7 @@ const forms = [
   empty, streaming, routing, citation, trace, evalForm,
   decisions, it1, it3, it5, it6, divider,
   curve, branches, lens,
-  home[FORM_INDEX.rag],
+  home[FORM_INDEX.translator],
 ];
 const cams = [
   [4.30, .24, 7.0, 1.85, .25],   // hero — the homepage Director angle
@@ -150,4 +150,5 @@ const pals = [
 ];
 const camFor = (i, c, small) => { if (!small) return c; c[2] *= 1.45; c[3] *= .05; c[4] = 1.0; return c; };
 
+pals[pals.length - 1] = ['#D4B86A', '#FFFFFF']; // next case
 runCase({ forms, cams, pals, camFor });

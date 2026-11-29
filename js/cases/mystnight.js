@@ -117,6 +117,7 @@ const camFor = (i, c, small) => {
   c[2] *= 1.45; c[3] *= .05; c[4] = 1.0; return c;
 };
 
+pals[pals.length - 1] = ['#FFC772', '#FFFFFF']; // next case
 runCase({ forms, keys, cams, pals, camFor });
 
 /* ---- listen: real Fish intros from the live product, with a big-text stage ---- */

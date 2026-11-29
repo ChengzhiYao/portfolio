@@ -101,7 +101,7 @@ const forms = [
   home[FORM_INDEX.demon], castle, board, swords, loop,
   peaks, sigils, eye,
   table, stages, layers, voices, shields, ladder, frame, throne,
-  home[FORM_INDEX.director],
+  home[FORM_INDEX.rag],
 ];
 const cams = [
   [3.70, .12, 6.8, 1.85, .25],   // hero — the homepage Demon Rising angle
@@ -129,4 +129,5 @@ const pals = [
 ];
 const camFor = (i, c, small) => { if (!small) return c; c[2] *= 1.45; c[3] *= .05; c[4] = 1.0; return c; };
 
+pals[pals.length - 1] = ['#9CF5C8', '#CFE3FF']; // next case
 runCase({ forms, cams, pals, camFor });

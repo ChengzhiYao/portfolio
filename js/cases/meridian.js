@@ -128,7 +128,7 @@ const forms = [
   stack, stack, stack, stack,
   tiers, toggle, board, matrix, bridge, aa, semver,
   assistant, table, payments,
-  decisions, home[FORM_INDEX.mystnight],
+  decisions, home[FORM_INDEX.linger],
 ];
 const keys = [null, null, 'stack', 'stack', 'stack', 'stack', null, null, null, null, null, null, null, null, null, null, null, null];
 const stackCam = k => [.08 * k - .12, .12, 5.2, 1.25 - STACK_X(k), .1];
@@ -161,6 +161,7 @@ const camFor = (i, c, small) => {
   c[2] *= 1.45; c[3] *= .05; c[4] = 1.0; return c;
 };
 
+pals[pals.length - 1] = ['#FFB5C8', '#FFE3C4']; // next case
 runCase({ forms, keys, cams, pals, camFor });
 
 /* Figma → code → tokens widget */

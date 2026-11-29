@@ -74,7 +74,7 @@ const forms = [
   home[FORM_INDEX.translator], problem, hypo,
   gIntent, gParams, gConf, gPolicy,
   runs, shield, pattern, learned,
-  home[FORM_INDEX.linger],
+  home[FORM_INDEX.demon],
 ];
 const cams = [
   [5.50, .10, 7.6, 1.85, .25],   // hero — the homepage Translator angle
@@ -96,6 +96,7 @@ const pals = [
 ];
 const camFor = (i, c, small) => { if (!small) return c; c[2] *= 1.45; c[3] *= .05; c[4] = 1.0; return c; };
 
+pals[pals.length - 1] = ['#FF7A5C', '#FFD27A']; // next case
 runCase({ forms, cams, pals, camFor });
 
 /* ---------- three runs: tabbed conversation ---------- */

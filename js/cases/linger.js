@@ -101,7 +101,7 @@ const forms = [
   pipeline, pipeline, pipeline, pipeline, pipeline, pipeline,
   quiet, voice, noAddress, shield,
   engine, findings, database, restraint,
-  home[FORM_INDEX.meridian],
+  home[FORM_INDEX.mystnight],
 ];
 const keys = [null, null, 'pipe', 'pipe', 'pipe', 'pipe', 'pipe', 'pipe', null, null, null, null, null, null, null, null, null];
 const sysCam = k => [-.32 + k * .07, .1, 4.6, 1.35 - NODE_X(k), .05];
@@ -130,4 +130,5 @@ const camFor = (i, c, small) => {
   c[2] *= 1.45; c[3] *= .05; c[4] = 1.0; return c;
 };
 
+pals[pals.length - 1] = ['#B9A4FF', '#FF7C8A']; // next case
 runCase({ forms, keys, cams, pals, camFor });

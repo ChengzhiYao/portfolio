@@ -108,7 +108,7 @@ const forms = [
   home[FORM_INDEX.bitez], fiftyToOne,
   parse, decide, narrate,
   device, modes, honesty, pools, builds, twoPhones, wheel, system, cut, onePick,
-  home[FORM_INDEX.demon],
+  home[FORM_INDEX.director],
 ];
 const cams = [
   [3.10, .16, 6.4, 1.85, .25],   // hero — the homepage's Bitez angle
@@ -136,4 +136,5 @@ const pals = [
 ];
 const camFor = (i, c, small) => { if (!small) return c; c[2] *= 1.45; c[3] *= .05; c[4] = 1.0; return c; };
 
+pals[pals.length - 1] = ['#7FE3FF', '#D4B86A']; // next case
 runCase({ forms, cams, pals, camFor });
