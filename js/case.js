@@ -39,10 +39,10 @@ export function runCase({ forms, keys, cams, pals, camFor }) {
   $$('.reveal,.split,[data-count]').forEach(el => io.observe(el));
 
   function countUp(el) {
-    const raw = el.dataset.count, m = raw.match(/^([^\d]*)([\d.]+)(.*)$/);
+    const raw = el.dataset.count, m = raw.replace(/,/g, '').match(/^([^\d]*)([\d.]+)(.*)$/), sep = raw.includes(',');
     if (!m || reduce) { el.textContent = raw; return; }
     const [, pre, num, post] = m, end = parseFloat(num), dec = (num.split('.')[1] || '').length, t0 = performance.now(), d = 1600;
-    const tick = now => { const p = clamp((now - t0) / d, 0, 1), e = 1 - Math.pow(1 - p, 4); el.textContent = pre + (end * e).toFixed(dec) + post; if (p < 1) requestAnimationFrame(tick); };
+    const tick = now => { const p = clamp((now - t0) / d, 0, 1), e = 1 - Math.pow(1 - p, 4); const v = (end * e).toFixed(dec); el.textContent = pre + (sep ? Number(v).toLocaleString('en-US') : v) + post; if (p < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
 

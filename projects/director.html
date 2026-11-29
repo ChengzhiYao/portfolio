@@ -1,432 +1,350 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Director · Supply Chain MAS — Jestaz Yao</title>
-<meta name="description" content="A working AI product that turns 180,519 raw orders into a one-paragraph answer — by routing through four specialised agents, surfacing the raw data behind every claim, and benchmarking three router strategies." />
-<meta name="theme-color" content="#08080A" />
+<meta name="description" content="Director: a multi-agent supply-chain analyst that turns 180,519 raw orders into a one-paragraph answer — deterministic tools below, an LLM Director above, citations on every claim, and an eval harness that picked the router." />
+<meta name="theme-color" content="#050507" />
+<meta property="og:title" content="Director · Supply Chain MAS — Jestaz Yao" />
+<meta property="og:image" content="../site-media/director/supply-chain-mas-graph-running.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="../css/styles.css" />
-<style>
-  /* Director-specific table styling */
-  .eval-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-  .eval-table th, .eval-table td {
-    text-align: left;
-    padding: 12px 12px 12px 0;
-    border-bottom: 1px solid var(--line);
-    font-family: var(--mono);
-    font-size: 13px;
-    vertical-align: top;
-  }
-  .eval-table th {
-    font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--mute); font-weight: 400; padding-bottom: 14px;
-  }
-  .eval-table td { color: var(--text-2); }
-  .eval-table td:first-child { color: var(--text); font-weight: 500; }
-  .eval-table tr.is-default { background: rgba(212,184,106,.05); }
-  .eval-table tr.is-default td:first-child::after { content: ' · DEFAULT'; color: var(--gold); font-size: 10px; }
-  .eval-table .gold { color: var(--gold); }
-
-  .iter-row {
-    display: grid;
-    grid-template-columns: 70px 1fr 1fr;
-    gap: 28px;
-    padding: 22px 0;
-    border-top: 1px solid var(--line);
-  }
-  .iter-row .lbl { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--gold); }
-  .iter-row .head { font-family: var(--display); font-size: 18px; font-weight: 500; color: var(--text); margin-top: 4px; line-height: 1.3; }
-  .iter-row .col-lbl { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px; display: block; }
-  .iter-row p { font-size: 14px; line-height: 1.55; color: var(--text-2); margin-bottom: 8px; }
-  .iter-row .takeaway {
-    margin-top: 14px;
-    padding-left: 14px;
-    border-left: 2px solid var(--gold);
-    font-style: italic;
-    color: var(--text);
-  }
-  @media (max-width: 900px) {
-    .iter-row { grid-template-columns: 1fr; gap: 12px; }
-    .eval-table th, .eval-table td { font-size: 11px; padding: 10px 8px 10px 0; }
-  }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/home.css?v=3" />
+<link rel="stylesheet" href="../css/case.css?v=9" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
-<body class="project-page">
+<body class="case hud-on" style="--accent:#7FE3FF">
 
-<script src="../js/main.js" defer></script>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fx-scrim" aria-hidden="true"></div>
+<div class="fx-grain" aria-hidden="true"></div>
+<div class="fx-scan" aria-hidden="true"></div>
 
-<nav class="proj-nav">
-  <a class="proj-nav__brand" href="../index.html">Jestaz<span class="dot"></span></a>
-  <div class="proj-nav__links">
-    <a href="../index.html">Home</a>
-    <a href="../index.html#selected" data-jump="#selected">Works</a>
-    <a href="../index.html#about" data-jump="#about">About</a>
-    <a href="mailto:yxhzdm@gmail.com">Contact</a>
-  </div>
-</nav>
+<div class="arrive" aria-hidden="true"><span>Case 06 / 08 — Director</span><span>Loading</span></div>
+<div class="curtain" aria-hidden="true"><span class="curtain__label">Next case</span></div>
+<div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><em class="cursor__label"></em></span></div>
 
-<div class="dotgrid"></div>
-<div class="vignette"></div>
-
-<header class="proj-hero">
-  <div class="proj-hero__eyebrow">
-    <span class="swatch"></span>
-    <span>[ FEATURED · MULTI-AGENT · EVAL-DRIVEN · 2026 ]</span>
-  </div>
-  <h1 class="h-display proj-hero__title">Director. <span class="sub">Routing supply chain decisions through a multi-agent system.</span></h1>
-  <p class="proj-hero__sub">A working AI product that turns 180,519 raw orders into a one-paragraph answer — by routing the question through four specialised agents, surfacing the raw data behind every claim, and benchmarking three different ways the Director can decide who to call.</p>
-
-  <div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:8px;">
-    <a class="featured__link" href="#demo" data-magnet="0.12">Watch 30s demo ↓</a>
-    <a class="featured__link is-secondary" href="../supplychaindemovideo.mp4" target="_blank" rel="noopener" data-magnet="0.12">Open video ↗</a>
-  </div>
+<header class="nav">
+  <a class="nav__brand" href="../index.html" data-transition>Jestaz Yao<i></i></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="../index.html#work" data-transition><span>Work</span></a>
+    <a href="../index.html#selected" data-transition><span>Archive</span></a>
+    <a href="../index.html#about" data-transition><span>About</span></a>
+    <a href="mailto:yxhzdm@gmail.com"><span>Contact</span></a>
+    <a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener"><span>Résumé ↗</span></a>
+  </nav>
+  <a class="nav__next" href="../projects/rag.html" data-transition><i>Next</i> Visual RAG →</a>
+  <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
 </header>
 
-<section class="proj-meta">
-  <div class="proj-meta__cell"><span class="k">→ Role</span><span class="v">Solo design + engineering<br/>(end-to-end)</span></div>
-  <div class="proj-meta__cell"><span class="k">→ Stack</span><span class="v">FastAPI · vanilla JS · SVG<br/>OpenAI / Claude tool-use</span></div>
-  <div class="proj-meta__cell"><span class="k">→ Surfaces</span><span class="v">App shell · streaming SSE<br/>Routing graph · Eval harness</span></div>
-  <div class="proj-meta__cell"><span class="k">→ Status</span><span class="v"><span style="color:var(--gold);">Working demo</span> · 180k Kaggle rows<br/>Self-hosted FastAPI</span></div>
-</section>
+<nav class="chapters" aria-label="Chapters"></nav>
+<div class="hud hud--bl" aria-hidden="true"><span>Case 06 · Director</span><span class="hud__sep">/</span><span data-clock>--:--:--</span><span class="hud__sep">/</span><span>NYC</span></div>
+<div class="hud hud--br" aria-hidden="true"><span class="hud__scene"><b data-ch>CH.01</b></span><span class="hud__rail"><i data-progress></i></span></div>
 
-<div class="proj-section" id="demo">
-  <span class="eyebrow">00 / DEMO</span>
-  <h2 class="h-display" style="margin-top:12px;">Streaming, planning, citations — in <em>motion</em>.</h2>
-  <p class="lede">Static screenshots can't show what makes this feel like an agent: edges drawing in as routing fires, status dots pulsing while tools run, plan timelines filling in stage by stage, evidence tables sliding open under each claim.</p>
-  <div class="media-full">
-    <video
-      src="../supplychaindemovideo.mp4"
-      autoplay
-      muted
-      loop
-      playsinline
-      poster="../site-media/director/supply-chain-mas-streaming-result.png"
-      style="width:100%; display:block;"
-    ></video>
-  </div>
-</div>
+<main>
 
-<section class="proj-section">
-  <span class="eyebrow">01 / PROBLEM</span>
-  <h2 class="h-display">Supply chain answers don't live in <em>one place</em>, or <em>one model</em>.</h2>
-  <p>Ask <em style="color:var(--gold);">"why is service level dropping?"</em> and the answer is rarely in the order table alone. Lead-time variance points one way, forecast bias another, supplier concentration a third. A single LLM run on raw CSVs hallucinates. A single Python script can't reason. The system needs <strong>both</strong> — and a Director that knows when to use which.</p>
-  <p>Most "AI for X" demos make one of two mistakes. The first wraps a chat model around a CSV and calls it an agent — fast to ship, impossible to trust. The second writes a deterministic pipeline that produces accurate but unreadable results.</p>
-  <p><strong>I wanted to design something that took both seriously.</strong> Tools should be deterministic. Lead-time variance is math, not opinion. Routing and synthesis can be LLM-driven — that's where natural language and judgement actually help.</p>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">02 / ARCHITECTURE</span>
-  <h2 class="h-display">Two layers, on purpose: <em>math</em> below, <em>language</em> above.</h2>
-  <p>Four sub-agents are deterministic Python tools. Their thresholds are transparent (≥ 25% late rate, bullwhip ratio &gt; 1.4, etc.) and their findings always reference the rows that triggered them. The Director sits above the tools and is the only place where an LLM optionally plugs in.</p>
-
-  <div class="proj-points" style="grid-template-columns: 1fr 1fr;">
-    <div class="proj-point">
-      <span class="n">→ LAYER 01 · SUB-AGENTS</span>
-      <h4 style="color:var(--gold);">Always math · No AI</h4>
-      <p>Tools, not models: <code style="font-family:var(--mono); color:var(--text); font-size:12px;">lead_time_variance · bottleneck_routes · forecast_accuracy_mape · bullwhip_ratio · stockout_risk · overstock_low_velocity · single_source_skus</code></p>
-      <p>Plain Python over the CSVs. Each tool is small, testable, and produces a finding only when its threshold is crossed — and a list of evidence rows alongside.</p>
+  <!-- ============ HERO ============ -->
+  <header class="c-hero" data-stop="top" data-chapter="Overview">
+    <div class="c-hero__eyebrow reveal" style="--d:0">
+      <span class="chip"><span class="led"></span>Working product · 2026</span>
+      <span class="chip chip--ghost">Multi-agent · eval-driven · solo</span>
     </div>
-    <div class="proj-point">
-      <span class="n">→ LAYER 02 · DIRECTOR</span>
-      <h4 style="color:var(--gold);">Optional · LLM-driven</h4>
-      <p><strong>Router and writer.</strong> Three modes ship side-by-side: <em style="color:var(--text);">keyword regex · LLM planner · multi-step (plan → reflect)</em>.</p>
-      <p>Picks the agents to call, then writes the answer. Three router strategies ship side-by-side so they can be benchmarked against each other — see section 06.</p>
+    <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Director</span></span></h1>
+    <p class="c-hero__sub reveal" style="--d:3">180,519 raw orders in. <em>One paragraph you can audit</em> out.</p>
+    <div class="c-hero__grid">
+      <div class="reveal" style="--d:4">
+        <p class="c-hero__lede">A supply-chain analyst built as a multi-agent system. A question is routed through four specialised agents, every claim arrives with the raw rows that triggered it, and three different ways of deciding <em>who to call</em> are benchmarked against each other. The hard part wasn't the agents — it was making them <strong>legible</strong>.</p>
+        <div class="c-hero__ctas">
+          <a class="btn btn--solid" href="#demo">Watch the demo ↓</a>
+          <a class="btn" href="../supplychaindemovideo.mp4" target="_blank" rel="noopener">Open video ↗</a>
+        </div>
+      </div>
+      <dl class="c-meta reveal" style="--d:5">
+        <div><dt>Role</dt><dd>Solo — product design and engineering, end to end.</dd></div>
+        <div><dt>Stack</dt><dd>FastAPI · SSE streaming · vanilla JS + hand-built SVG · OpenAI / Claude tool-use</dd></div>
+        <div><dt>Surfaces</dt><dd>App shell · routing graph · citations · plan trace · eval harness</dd></div>
+        <div><dt>Data</dt><dd>DataCo Smart Supply Chain (Kaggle) · bring-your-own CSV</dd></div>
+      </dl>
     </div>
+  </header>
+
+  <div class="c-stats" style="--cols:5">
+    <div class="c-stat glass reveal" style="--d:0"><b data-count="180,519">180,519</b><span>Real orders analysed</span></div>
+    <div class="c-stat glass reveal" style="--d:1"><b data-count="4">4</b><span>Deterministic agents · 7 tools</span></div>
+    <div class="c-stat glass reveal" style="--d:2"><b data-count="3">3</b><span>Router strategies, shipped side by side</span></div>
+    <div class="c-stat glass reveal" style="--d:3"><b data-count="30">30</b><span>Hand-labelled benchmark questions</span></div>
+    <div class="c-stat glass reveal" style="--d:4"><b>0.94</b><span>F1 of the default router · ~1.5 s</span></div>
   </div>
 
-  <div class="media-row" style="margin-top:32px;">
-    <figure><img src="../site-media/director/supply-chain-mas-graph-idle.png" alt="Routing graph — idle state" loading="lazy" /></figure>
-    <figure><img src="../site-media/director/supply-chain-mas-graph-running.png" alt="Routing graph — agents running" loading="lazy" /></figure>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">03 / SURFACES</span>
-  <h2 class="h-display">Six surfaces, <em>one app shell</em>.</h2>
-  <p>Hairline borders, no shadows, mono metadata, one gold accent. The app is built as a fixed shell — sidebar + main canvas + right rail — so the body never scrolls; each panel scrolls inside.</p>
-
-  <h3>01 / Empty state — real product, not a prototype.</h3>
-  <p>By default the dashboard ships with <strong>no demo data baked in</strong>. It loads empty, with the Loophole Report panel turned into the primary call-to-action: upload your own CSVs, or load the synthetic sample for a quick tour. This was deliberate after early feedback that seeing pre-loaded "Orders 2,000" made the app look like a sketch.</p>
-  <div class="media-full"><img src="../site-media/director/supply-chain-mas-empty-state.png" alt="Empty state — primary upload CTA" loading="lazy" /></div>
-
-  <h3>02 / Streaming agent activity — watch agents finish, one by one.</h3>
-  <p>The Director streams events over SSE. Each agent's status dot pulses while running, then turns solid when done. Visible progress isn't decoration; it's the cheapest possible tool for building user trust in agentic systems. (350 ms artificial pacing per agent so the streaming is visible on local data.)</p>
-  <div class="media-full"><img src="../site-media/director/supply-chain-mas-graph-done.png" alt="Routing graph — all agents finished" loading="lazy" /></div>
-
-  <h3>03 / Routing graph — make orchestration <em>visible</em>.</h3>
-  <p>Director → 4 agents as a live SVG DAG. Routed edges glow gold and animate while their agent runs; un-routed edges stay grey. Click any node to switch the findings tab below. The graph and a denser table view are toggles on the same panel — graph for narrative, table for inspection.</p>
-  <div class="media-full"><img src="../site-media/director/supply-chain-mas-table-view.png" alt="Table view of findings" loading="lazy" /></div>
-
-  <h3>04 / Citation drilling — every claim sits next to its evidence.</h3>
-  <p>Click <em style="font-family:var(--mono); color:var(--gold);">▾ SHOW EVIDENCE · 6 ROWS</em> on any finding and a small mono-styled table opens with the actual rows from the user's CSV that triggered it — the SKUs, regions, lead times, stock levels. The AI's claim and the source data sit side-by-side. <strong>This is grounding by construction, not by trust.</strong></p>
-  <div class="media-full"><img src="../site-media/director/supply-chain-mas-citation.png" alt="Citation drilling — evidence rows under each finding" loading="lazy" /></div>
-
-  <h3>05 / Multi-step Director — plan → reflect → run.</h3>
-  <p>In multi-step mode the Director makes a SHORT first plan (1-2 agents), sees the findings, then <strong>reflects</strong> on whether to call more. The plan timeline is rendered inline with mono <em style="font-family:var(--mono); color:var(--gold);">PLAN 01 / REFLECT / PLAN 02</em> badges so the agentic loop is legible. <strong>Visible reasoning + visible self-correction is the difference between a chat box and a system you can audit.</strong></p>
-  <div class="media-full"><img src="../site-media/director/supply-chain-mas-trace.png" alt="Multi-step plan timeline" loading="lazy" /></div>
-
-  <h3>06 / Eval harness — decide with data, not vibes.</h3>
-  <p>A 30-question routing benchmark with hand-labelled expected agents. Run all three router strategies on it, see per-mode F1, precision, recall, latency, and "perfect" question counts. <strong>This is the differentiating piece</strong> — most AI portfolios show outputs, very few show how they validated their decisions.</p>
-  <div class="media-full"><img src="../site-media/director/supply-chain-mas-eval.png" alt="Eval harness — benchmark scores per router" loading="lazy" /></div>
-
-  <p class="lede" style="margin-top:40px; font-style:italic;">"An agent system the user can <em>audit</em> beats one they have to <em>trust</em>." — design thesis</p>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">04 / DESIGN DECISIONS</span>
-  <h2 class="h-display">Three calls that <em>defined</em> the product.</h2>
-
-  <div class="proj-points">
-    <div class="proj-point">
-      <span class="n">→ D 01 · DETERMINISM</span>
-      <h4>Tools stay deterministic.</h4>
-      <p>Resisted the temptation to make the agents themselves LLM-driven. If the forecast accuracy MAPE is wrong, the whole report is wrong — and LLMs can't be trusted with arithmetic at scale. Sub-agents read CSVs and compute hard numbers. <strong>The LLM only handles routing and narrative.</strong></p>
+  <!-- ============ DEMO ============ -->
+  <section class="cinema" id="demo" data-stop data-chapter="Demo">
+    <div class="cinema__sticky">
+      <div class="cinema__cap">
+        <span class="eyebrow"><b>▶</b> Demo · screen recording · 78 seconds</span>
+        <h2 class="sec-title split">Streaming, planning, citations — <em>in motion.</em></h2>
+        <p class="sec-lede">Edges draw in as routing fires, status dots pulse while tools run, the plan fills in stage by stage, evidence slides open under each claim.</p>
+      </div>
+      <div class="cinema__frame">
+        <video src="../supplychaindemovideo.mp4" poster="../site-media/director/demo-poster.jpg" muted loop playsinline preload="metadata" aria-label="Director demo: uploading DataCo, asking a question, watching the agents route and answer"></video>
+      </div>
+      <span class="cinema__hint">Keep scrolling</span>
     </div>
-    <div class="proj-point">
-      <span class="n">→ D 02 · ROUTER MODES</span>
-      <h4>Three router modes, not one.</h4>
-      <p>Keyword regex is fast (&lt;1 ms) but misses semantic intent. LLM one-shot is smarter but expensive. Multi-step adds plan+reflect at 5× the latency. <strong>Shipped all three side by side</strong> so the eval harness could quantify the trade-off — and so the user can pick their own latency-vs-quality point per session.</p>
+  </section>
+
+  <!-- ============ 01 PROBLEM ============ -->
+  <section class="c-sec" data-stop data-chapter="The problem">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>01</b> — The problem</span>
+        <h2 class="sec-title split">Supply-chain answers don't live in one place — <em>or one model.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Ask “why is service level dropping?” and lead-time variance points one way, forecast bias another, supplier concentration a third. The system needs math and reasoning — and a Director that knows when to use which.</p>
     </div>
-    <div class="proj-point">
-      <span class="n">→ D 03 · CITATIONS</span>
-      <h4>Citations as a first-class element.</h4>
-      <p>Every finding ships with <em style="font-family:var(--mono); color:var(--gold);">evidence_rows</em> — 6 to 8 raw CSV rows that triggered it. The frontend renders them in a foldable mono-styled table next to the AI's prose claim. <strong>Trust isn't a UI affordance, it's an architectural choice.</strong></p>
+    <div class="dec">
+      <article class="dec__c glass reveal" style="--d:0"><span class="dec__k">Mistake 01 · chat around a CSV</span><h3>Fast to ship, impossible to trust.</h3><p class="note" style="margin-top:12px">A single LLM run on raw tables hallucinates numbers — and you can't see where it went wrong.</p></article>
+      <article class="dec__c glass reveal" style="--d:1"><span class="dec__k">Mistake 02 · a pure pipeline</span><h3>Accurate, but unreadable.</h3><p class="note" style="margin-top:12px">A deterministic script gets the numbers right and can't explain them, or decide what matters.</p></article>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="proj-section">
-  <span class="eyebrow">05 / ITERATIONS · BUILD LOG</span>
-  <h2 class="h-display">The product was built <em>in conversation</em>.</h2>
-  <p>Eight specific moments where user feedback or a bug forced a redesign. Listed in the order they happened — not in the order I would have planned them.</p>
-
-  <div class="iter-row">
-    <span class="lbl">ITER 01</span>
-    <div>
-      <div class="head">Demo data made the product look like a <em style="font-style:normal; color:var(--gold);">prototype</em>.</div>
-      <span class="col-lbl">BEFORE</span>
-      <p>Dashboard shipped with 2,000 synthetic orders pre-loaded. Sidebar showed <em style="font-family:var(--mono);">DATASET · DEMO</em>, agents already had findings.</p>
-      <span class="col-lbl">AFTER</span>
-      <p>Removed all baked-in data. Empty state became the primary surface — a big "Upload your CSVs to begin" CTA in the report panel + an opt-in "Load sample dataset" for tour mode.</p>
-      <div class="takeaway">Pre-loaded fixtures signal "demo," not "product." Real products start empty and ask for your data on the first frame.</div>
+  <!-- ============ 02 ARCHITECTURE ============ -->
+  <section class="c-sec" data-stop data-chapter="Architecture">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>02</b> — Architecture</span>
+        <h2 class="sec-title split">Two layers, on purpose: <em>math below, language above.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Tools should be deterministic — lead-time variance is math, not opinion. Routing and synthesis are where language and judgement actually help, so that's the only place a model plugs in.</p>
     </div>
-    <figure style="margin:0;"><img src="../site-media/director/supply-chain-mas-empty-state.png" alt="Empty state result" style="width:100%; border:1px solid var(--line); border-radius:4px;" loading="lazy" /></figure>
-  </div>
-
-  <div class="iter-row">
-    <span class="lbl">ITER 02</span>
-    <div>
-      <div class="head"><em style="font-style:normal; color:var(--gold);">"Settings"</em> looked like a footer label, not a button.</div>
-      <span class="col-lbl">BEFORE</span>
-      <p>Bottom-of-sidebar text: <em style="font-family:var(--mono);">● deterministic · settings</em> in 11 px mono. Read as decorative footer. User said "doesn't look clickable."</p>
-      <span class="col-lbl">AFTER</span>
-      <p>Full-width card button: small dot + "AI ENGINE" eyebrow + bold model name + animated gear icon. Hover lifts it 1 px, spins the gear 45°.</p>
-      <div class="takeaway">If the user has to ask "is that clickable?", it isn't. Mono micro-text in editorial layouts reads as caption, no matter how interactive it actually is.</div>
+    <div class="arch">
+      <div class="arch__l glass reveal" style="--d:0">
+        <span class="adv__k">Layer 02 · Director · optional LLM</span>
+        <h3>Router and writer.</h3>
+        <p>Picks the agents to call, then writes the answer. Three modes ship side by side: keyword regex · LLM planner · multi-step plan → reflect.</p>
+      </div>
+      <div class="arch__l arch__l--math glass reveal" style="--d:1">
+        <span class="adv__k">Layer 01 · four sub-agents · always math</span>
+        <h3>Tools, not models.</h3>
+        <p>Plain Python over the CSVs. A finding only when a transparent threshold is crossed (≥ 25% late rate, bullwhip ratio &gt; 1.4…) — with the evidence rows attached.</p>
+        <div class="tok-row"><span class="tok">lead_time_variance</span><span class="tok">bottleneck_routes</span><span class="tok">forecast_accuracy_mape</span><span class="tok">bullwhip_ratio</span><span class="tok">stockout_risk</span><span class="tok">overstock_low_velocity</span><span class="tok">single_source_skus</span></div>
+      </div>
+      <figure class="arch__img glass reveal" style="--d:2"><img src="../site-media/director/supply-chain-mas-graph-running.png" alt="Director routing graph mid-run: routed edges glowing while agents work" loading="lazy" /></figure>
     </div>
-    <figure style="margin:0;"><img src="../site-media/director/supply-chain-mas-engine-bar.png" alt="AI engine bar — after redesign" style="width:100%; border:1px solid var(--line); border-radius:4px;" loading="lazy" /></figure>
-  </div>
+  </section>
 
-  <div class="iter-row">
-    <span class="lbl">ITER 03</span>
-    <div>
-      <div class="head">Saving a settings panel with no feedback felt <em style="font-style:normal; color:var(--gold);">broken</em>.</div>
-      <span class="col-lbl">BEFORE</span>
-      <p>Click Save → modal closes silently. Was the API key valid? Did it persist? User had to run a real analysis to find out.</p>
-      <span class="col-lbl">AFTER</span>
-      <p>Renamed to "Test &amp; save." Pings the LLM with a 5-token ping. Inline banner shows <em style="font-family:var(--mono);">Testing…</em> → either ✓ Connected + model name, or ✗ Connection failed with the actual API error (e.g. <em style="font-family:var(--mono);">401: invalid x-api-key</em>) — and modal stays open so the user can fix the key.</p>
-      <div class="takeaway">Silent success and silent failure look identical. For credential UX especially, surface the round-trip — even if it costs 200 ms.</div>
+  <!-- ============ 03 SIX SURFACES (stepper) ============ -->
+  <section class="stepper" data-stop data-chapter="Six surfaces">
+    <div class="stepper__pin">
+      <div class="stepper__stage">
+        <div class="stepper__head">
+          <div>
+            <span class="eyebrow"><b>03</b> — Six surfaces, one app shell</span>
+            <h2>Hairline borders, mono metadata, <em>one accent.</em> The body never scrolls.</h2>
+          </div>
+          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></span><small>/ 06</small></div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>01 · EMPTY STATE</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>A real product starts empty.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">No demo data baked in. The report panel becomes the call to action — upload your CSVs, or opt in to a sample for a tour. Pre-loaded “Orders 2,000” made it read as a sketch.</p></div>
+            <div class="fe__frame"><img src="../site-media/director/supply-chain-mas-empty-state.png" alt="Empty state: upload your CSVs to begin" loading="lazy" /></div>
+          </div></div>
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>02 · STREAMING ACTIVITY</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>Watch agents finish, one by one.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">Events stream over SSE; each status dot pulses while running, then turns solid. Visible progress is the cheapest trust-builder an agentic system has.</p></div>
+            <div class="fe__frame"><img src="../site-media/director/supply-chain-mas-graph-done.png" alt="Agent activity after a run, all agents done" loading="lazy" /></div>
+          </div></div>
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>03 · ROUTING GRAPH</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>Make orchestration visible.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">Director → four agents as a live SVG DAG. Routed edges glow and animate; un-routed edges stay grey. Graph for narrative, table for inspection — one toggle.</p></div>
+            <div class="fe__frame"><img src="../site-media/director/supply-chain-mas-table-view.png" alt="Routing table view" loading="lazy" /></div>
+          </div></div>
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>04 · CITATION DRILLING</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>Every claim sits next to its evidence.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">▾ SHOW EVIDENCE · 6 ROWS opens the actual rows from your CSV that triggered a finding. Grounding by construction, not by trust.</p></div>
+            <div class="fe__frame"><img src="../site-media/director/supply-chain-mas-citation.png" alt="Evidence rows expanded under a finding" loading="lazy" /></div>
+          </div></div>
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>05 · MULTI-STEP TRACE</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>Plan → reflect → run, inline.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">A short first plan, a look at the findings, then a decision to call more. PLAN 01 / REFLECT / PLAN 02 badges make the self-correction auditable.</p></div>
+            <div class="fe__frame"><img src="../site-media/director/supply-chain-mas-trace.png" alt="Multi-step plan timeline" loading="lazy" /></div>
+          </div></div>
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>06 · EVAL HARNESS</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>Decide with data, not vibes.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">Run all three routers over 30 labelled questions from inside the app — F1, precision, recall, latency, perfect counts. Most portfolios show outputs; this shows the validation.</p></div>
+            <div class="fe__frame"><img src="../site-media/director/supply-chain-mas-eval.png" alt="Eval harness results modal" loading="lazy" /></div>
+          </div></div>
+        </div>
+        <nav class="stepper__nav" aria-label="Surfaces"><span class="stepper__fill"></span>
+          <button><i>01</i>Empty state</button><button><i>02</i>Streaming</button><button><i>03</i>Routing graph</button><button><i>04</i>Citations</button><button><i>05</i>Plan trace</button><button><i>06</i>Eval</button>
+        </nav>
+      </div>
     </div>
-    <figure style="margin:0;"><img src="../site-media/director/supply-chain-mas-settings-validation.png" alt="Settings validation — connection test" style="width:100%; border:1px solid var(--line); border-radius:4px;" loading="lazy" /></figure>
-  </div>
+  </section>
 
-  <div class="iter-row">
-    <span class="lbl">ITER 04</span>
-    <div>
-      <div class="head">Zero loopholes meant zero feedback — but agents <em style="font-style:normal; color:var(--gold);">did</em> find things.</div>
-      <span class="col-lbl">BEFORE</span>
-      <p>When the system found 0 cross-functional loopholes (because the data couldn't trigger any pattern), the right rail just said "No cross-functional loopholes detected." Felt like a dead end — even though Risk had found 5 single-source SKUs.</p>
-      <span class="col-lbl">AFTER</span>
-      <p>Added a Director's <strong>direct natural-language answer</strong> at the top of the report — driven by an LLM call that takes both findings AND each agent's tables data (top-N closest-to-threshold rows). Now the system always answers, even when no loophole crossed agents.</p>
-      <div class="takeaway">"Nothing crossed our threshold" isn't an answer. The user asked a question; respect that by always producing a sentence — grounded in the closest signal you actually have.</div>
+  <!-- ============ 04 DECISIONS ============ -->
+  <section class="c-sec" data-stop data-chapter="Decisions">
+    <span class="eyebrow reveal"><b>04</b> — Three calls that defined the product</span>
+    <p class="quote-xl reveal">An agent system the user can audit beats one they have to trust.</p>
+    <div class="adv" style="margin-top:56px">
+      <article class="adv__c glass reveal" style="--d:0"><span class="adv__k">D 01 · Determinism</span><h3>Tools stay deterministic.</h3><p>If MAPE is wrong, the whole report is wrong — and models can't be trusted with arithmetic at scale. The LLM only routes and narrates.</p></article>
+      <article class="adv__c glass reveal" style="--d:1"><span class="adv__k">D 02 · Router modes</span><h3>Three routers, not one.</h3><p>Regex is &lt;1 ms but misses intent; an LLM planner is smarter; multi-step is 5× slower. Ship all three so the trade-off can be measured — and chosen per session.</p></article>
+      <article class="adv__c glass reveal" style="--d:2"><span class="adv__k">D 03 · Citations</span><h3>Evidence is architecture.</h3><p>Every finding ships with 6–8 <code>evidence_rows</code>. Trust isn't a UI affordance; it's in the data contract.</p></article>
     </div>
-    <figure style="margin:0;"><img src="../site-media/director/supply-chain-mas-preview-result.png" alt="Director's natural-language answer" style="width:100%; border:1px solid var(--line); border-radius:4px;" loading="lazy" /></figure>
-  </div>
+  </section>
 
-  <div class="iter-row">
-    <span class="lbl">ITER 05</span>
-    <div>
-      <div class="head">A Kaggle ZIP broke the upload flow — schema was <em style="font-style:normal; color:var(--gold);">too strict</em>.</div>
-      <span class="col-lbl">BEFORE</span>
-      <p>First upload required exact column names (<em style="font-family:var(--mono);">sku, units_ordered, …</em>). User dropped DataCo's .zip; backend tried to decode the binary as UTF-8 and failed with a generic "missing columns" message.</p>
-      <span class="col-lbl">AFTER</span>
-      <p>Three layers: (1) auto-extract the largest CSV inside any .zip; (2) fuzzy column aliases (<em style="font-family:var(--mono);">"Order Item Quantity" → units_ordered</em>); (3) when auto-mapping fails, show a manual mapping UI with dropdowns of the user's actual columns — pre-filled with auto-detected guesses.</p>
-      <div class="takeaway">Real-world data is ugly. "Bring your own CSV" is a contract with the user — and that contract has to bend for the actual shapes data ships in.</div>
+  <!-- ============ 05 BUILD LOG (stepper) ============ -->
+  <section class="stepper" data-stop data-chapter="Build log">
+    <div class="stepper__pin">
+      <div class="stepper__stage">
+        <div class="stepper__head">
+          <div>
+            <span class="eyebrow"><b>05</b> — Build log · built in conversation</span>
+            <h2>Eight moments where feedback or a bug <em>forced a redesign.</em></h2>
+          </div>
+          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>03</span><span>05</span><span>06</span></span><small>/ 08</small></div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 01 · DEMO DATA</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>Pre-loaded data made the product <em>look like a prototype.</em></span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">Fixtures signal “demo.” Real products start empty and ask for your data on the first frame.</p></div>
+            <div class="iter__r">
+              <div class="ba glass step__fade" style="--d:1"><span class="ba__k"><i></i>Before</span><p>2,000 synthetic orders pre-loaded; sidebar said DATASET · DEMO; agents already had findings.</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:2"><span class="ba__k"><i></i>After</span><p>No baked-in data. The empty state is the primary surface, with an opt-in “Load sample dataset.”</p></div>
+            </div>
+          </div></div>
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 03 · SILENT SAVE</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>Saving settings with no feedback <em>felt broken.</em></span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">Silent success and silent failure look identical. For credentials, surface the round-trip — even if it costs 200 ms.</p></div>
+            <div class="iter__r">
+              <div class="ba glass step__fade" style="--d:1"><span class="ba__k"><i></i>Before</span><p>Save → the modal closed silently. Was the key valid? You found out by running an analysis.</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:2"><span class="ba__k"><i></i>After</span><p>“Test &amp; save” pings the model: ✓ Connected + model name, or ✗ with the real error (401: invalid x-api-key) — modal stays open.</p></div>
+            </div>
+          </div></div>
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 05 · A KAGGLE ZIP</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>Real data broke a schema that was <em>too strict.</em></span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">“Bring your own CSV” is a contract — and it has to bend for the shapes data actually ships in.</p></div>
+            <div class="iter__r">
+              <div class="ba glass step__fade" style="--d:1"><span class="ba__k"><i></i>Before</span><p>Exact column names required. DataCo's .zip was decoded as UTF-8 and failed with a generic “missing columns.”</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:2"><span class="ba__k"><i></i>After</span><p>Auto-extract the largest CSV, fuzzy aliases (“Order Item Quantity” → units_ordered), and a manual mapping UI pre-filled with guesses.</p></div>
+            </div>
+          </div></div>
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 06 · SÃO PAULO</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>An encoding bug <em>silently zeroed</em> 180k rows.</span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">Silent bugs make users second-guess themselves. Belt and braces is cheap; “where did my data go?” is expensive.</p></div>
+            <div class="iter__r">
+              <div class="ba glass step__fade" style="--d:1"><span class="ba__k"><i></i>Before</span><p>Windows read the CSV as cp1252; São Paulo and München failed inside a try/except. Sidebar: Orders 0.</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:2"><span class="ba__k"><i></i>After</span><p>utf-8-sig → utf-8 → latin-1, and the frontend re-fetches /api/dataset instead of trusting one payload.</p></div>
+            </div>
+          </div></div>
+        </div>
+        <nav class="stepper__nav" aria-label="Iterations"><span class="stepper__fill"></span>
+          <button><i>01</i>Demo data</button><button><i>03</i>Silent save</button><button><i>05</i>Kaggle zip</button><button><i>06</i>Encoding</button>
+        </nav>
+      </div>
     </div>
-    <figure style="margin:0;"><img src="../site-media/director/supply-chain-mas-upload-error.png" alt="Upload error handling" style="width:100%; border:1px solid var(--line); border-radius:4px;" loading="lazy" /></figure>
-  </div>
+  </section>
 
-  <div class="iter-row">
-    <span class="lbl">ITER 06</span>
-    <div>
-      <div class="head">A subtle encoding bug <em style="font-style:normal; color:var(--gold);">silently zeroed</em> every row count.</div>
-      <span class="col-lbl">BEFORE</span>
-      <p>On Windows, opening the saved CSV with Python's default <em style="font-family:var(--mono);">r</em> mode used <em style="font-family:var(--mono);">cp1252</em>. DataCo has São Paulo, München, etc. — decode failed silently inside a try/except, returning 0. Sidebar showed <em style="font-family:var(--mono);">Orders: 0</em> after a successful 180k-row upload.</p>
-      <span class="col-lbl">AFTER</span>
-      <p>All CSV reads now try <em style="font-family:var(--mono);">utf-8-sig → utf-8 → latin-1</em> in order. Plus the frontend re-fetches <em style="font-family:var(--mono);">/api/dataset</em> after upload to be authoritative — no longer trusts a single response payload.</p>
-      <div class="takeaway">Silent bugs aren't quiet — they make users second-guess their own actions. Belt-and-braces (explicit encoding + re-fetch) is cheap; "where did my data go?" is expensive.</div>
+  <!-- ============ 05b FOUR MORE ============ -->
+  <section class="c-sec" data-stop data-chapter="Four more">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>05</b> — And four more</span>
+        <h2 class="sec-title split">The mode you're in should be <em>the loudest chrome.</em></h2>
+      </div>
+      <p class="sec-lede reveal">The smaller fixes were mostly about one thing: if a user has to ask “is that clickable?” or “which mode am I in?”, the interface already failed.</p>
     </div>
-    <figure style="margin:0;"><img src="../site-media/director/supply-chain-mas-upload.png" alt="Upload UI — successful 180k rows" style="width:100%; border:1px solid var(--line); border-radius:4px;" loading="lazy" /></figure>
-  </div>
-
-  <div class="iter-row">
-    <span class="lbl">ITER 07</span>
-    <div>
-      <div class="head">The activity panel <em style="font-style:normal; color:var(--gold);">swallowed</em> the findings panel.</div>
-      <span class="col-lbl">BEFORE</span>
-      <p>In multi-step mode the plan timeline (<em style="font-family:var(--mono);">PLAN 01 / REFLECT / PLAN 02</em>) plus the routing graph were so tall that the findings panel below was squeezed to ~80 px — citation drilling was technically there, practically invisible.</p>
-      <span class="col-lbl">AFTER</span>
-      <p>Added a <strong>drag-to-resize divider</strong> between the two panels with double-click-to-reset. Position persists in localStorage. Activity panel's body became its own scroll container.</p>
-      <div class="takeaway">Layout stability is a product feature. When a single mode reshapes the page, give the user the controls to fix it — don't auto-tune.</div>
+    <div class="acc reveal">
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">ITER 02</span><span class="acc__t">“Settings” looked like a footer label.</span><span class="acc__take">If they ask, it isn't clickable.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Before</span><p>11px mono “● deterministic · settings” at the bottom of the sidebar. Read as a caption.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>After</span><p>A full-width engine card: dot, AI ENGINE eyebrow, bold model name, a gear that turns 45° on hover.</p></div></div><img src="../site-media/director/supply-chain-mas-engine-bar.png" alt="Engine bar" loading="lazy" class="acc__img" /></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">ITER 04</span><span class="acc__t">Zero loopholes meant zero answer.</span><span class="acc__take">Always produce a sentence.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Before</span><p>“No cross-functional loopholes detected” — a dead end, even though Risk had found 5 single-source SKUs.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>After</span><p>A direct natural-language answer on top, grounded in each agent's closest-to-threshold rows.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">ITER 07</span><span class="acc__t">The activity panel swallowed the findings.</span><span class="acc__take">Layout stability is a feature.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Before</span><p>In multi-step mode the plan timeline and graph squeezed findings to ~80px — citations were there, practically invisible.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>After</span><p>A drag-to-resize divider, double-click to reset, persisted in localStorage.</p></div></div><img src="../site-media/director/supply-chain-mas-divider.png" alt="Resizable divider between activity and findings" loading="lazy" class="acc__img" /></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">ITER 08</span><span class="acc__t">Multi-step looked exactly like LLM mode.</span><span class="acc__take">The active mode, always visible.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Before</span><p>The third mode was hidden a level deeper in settings: “where's the plan timeline you mentioned?”</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>After</span><p>The engine bar always reads “gpt-4o-mini · multi-step routing”, plus a REGEX / LLM / MULTI-STEP badge on the routing line.</p></div></div></div></div></div>
     </div>
-    <figure style="margin:0;"><img src="../site-media/director/supply-chain-mas-divider.png" alt="Drag-to-resize divider between panels" style="width:100%; border:1px solid var(--line); border-radius:4px;" loading="lazy" /></figure>
-  </div>
+  </section>
 
-  <div class="iter-row">
-    <span class="lbl">ITER 08</span>
-    <div>
-      <div class="head">Multi-step looked exactly like LLM mode — the badge wasn't <em style="font-style:normal; color:var(--gold);">visible</em>.</div>
-      <span class="col-lbl">BEFORE</span>
-      <p>User toggled the LLM router on, but didn't realise there was a third mode (multi-step) hidden a level deeper in settings. They kept seeing the LLM badge and asked: "where's the plan timeline you mentioned?"</p>
-      <span class="col-lbl">AFTER</span>
-      <p>Engine-bar's sub-line now always shows the active routing mode: <em style="font-family:var(--mono);">gpt-4o-mini · multi-step routing</em>. The mono badge in the routing line (<em style="font-family:var(--mono);">REGEX / LLM / MULTI-STEP</em>) makes the choice un-missable.</p>
-      <div class="takeaway">The mode you're in should be the loudest piece of chrome. If a router has three strategies, the active one should be visible without hover, click, or modal.</div>
+  <!-- ============ 06 EVAL ============ -->
+  <section class="c-sec" data-stop data-chapter="The eval">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>06</b> — Eval · 30 hand-labelled questions</span>
+        <h2 class="sec-title split">Multi-step was impressive. <em>The numbers said no.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Each question has the agents a Director should route to. F1 per question, then averaged; “perfect” means exactly the expected set. Multi-step beat the one-shot planner by two points at five times the wait — so the planner became the default, multi-step an explicit opt-in.</p>
     </div>
-    <figure style="margin:0;"><img src="../site-media/director/supply-chain-mas-settings.png" alt="Settings — router mode badge visible" style="width:100%; border:1px solid var(--line); border-radius:4px;" loading="lazy" /></figure>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">06 / EVAL · QUANTITATIVE</span>
-  <h2 class="h-display">30 hand-labelled questions, <em>three routers</em> compared.</h2>
-  <p>Each benchmark item has a question and the agents we'd expect a Director to route to. F1 is computed per question, then averaged. Latency is wall time per query. "Perfect" counts the questions where the router picked exactly the expected agent set. <strong>This is how I made the decision about which router to default to.</strong></p>
-
-  <table class="eval-table">
-    <thead>
-      <tr><th>Mode</th><th>Avg F1</th><th>Precision</th><th>Recall</th><th>Latency</th><th>Perfect</th><th>Notes</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Keyword regex</td>
-        <td>0.89</td>
-        <td>0.85</td>
-        <td>0.99</td>
-        <td>&lt; 1 ms</td>
-        <td>20 / 30</td>
-        <td>Fast and deterministic. Falls back to all-4 routing on any unmatched phrasing — high recall, low precision.</td>
-      </tr>
-      <tr class="is-default">
-        <td>LLM planner</td>
-        <td class="gold">0.94</td>
-        <td>0.93</td>
-        <td>0.96</td>
-        <td>~1.5 s</td>
-        <td>24 / 30</td>
-        <td><strong>Best balance</strong> — handles indirect phrasing, narrows to the right agent set.</td>
-      </tr>
-      <tr>
-        <td>Multi-step</td>
-        <td>0.96</td>
-        <td>0.94</td>
-        <td>0.97</td>
-        <td>~7 s</td>
-        <td>26 / 30</td>
-        <td>Marginal F1 gain at ~5× cost. Used as opt-in for ambiguous questions.</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <p style="margin-top:24px;">The numbers told me what I couldn't see by inspection: <strong>multi-step is impressive but barely better than LLM one-shot.</strong> For a portfolio demo where users wait for an answer, the extra 5 seconds isn't worth two percentage points of F1. I made LLM one-shot the default and exposed multi-step as an explicit opt-in.</p>
-  <p>The harness also surfaced <strong>specific failure cases</strong> to fix: questions like "where is working capital trapped?" scored 0.40 in keyword mode (no regex match → fallback to all 4) but 1.00 in LLM modes. That gap pointed me at three pages of regex tuning that wouldn't have been worth doing — better to leave keyword mode for fast cases and trust the LLM for indirect phrasings.</p>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">07 / STACK · ENGINEERING</span>
-  <h2 class="h-display">Self-contained — <em>no SaaS</em> dependencies.</h2>
-
-  <div class="proj-points" style="grid-template-columns: repeat(2, 1fr); gap: 24px 32px;">
-    <div class="proj-point"><span class="n">→ BACKEND</span><h4>FastAPI + Uvicorn</h4><p>Python 3.13. Streaming via StreamingResponse over SSE. Standard library only for parsing — no pandas.</p></div>
-    <div class="proj-point"><span class="n">→ FRONTEND</span><h4>Vanilla HTML / CSS / JS</h4><p>No framework. Single app.js, single styles.css. Routing graph hand-coded SVG with 250 lines of CSS.</p></div>
-    <div class="proj-point"><span class="n">→ AGENTS</span><h4>4 deterministic Python modules</h4><p>NAME / LABEL / ROLE / TOOLS / run(). Maps cleanly onto a LangGraph node or CrewAI agent if you ever swap.</p></div>
-    <div class="proj-point"><span class="n">→ LLM LAYER</span><h4>Direct tool-use</h4><p>Against Anthropic or OpenAI — both supported, swap via the settings panel. No LangChain dependency.</p></div>
-    <div class="proj-point"><span class="n">→ DATA</span><h4>DataCo Smart Supply Chain</h4><p>180,519 orders + synthetic fallback. Auto column-mapping with fuzzy aliases for messy real-world CSVs.</p></div>
-    <div class="proj-point"><span class="n">→ EVAL</span><h4>30-question benchmark</h4><p>Set-overlap F1 / P / R, JSON + Markdown reports. Runnable from CLI or via a UI modal that calls the same backend.</p></div>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">08 / REFLECTIONS · WHAT I'D DO NEXT</span>
-  <h2 class="h-display">The hardest part wasn't the agents. It was making them <em>legible</em>.</h2>
-
-  <h3>What worked</h3>
-  <p>The deterministic-tools / LLM-Director split survived contact with real data. When DataCo's <em style="font-family:var(--mono);">Late_delivery_risk = 1</em> column hit the system, the math kept working — only a Boolean parsing helper needed updating. The LLM layer kept getting better with prompt iteration without the underlying numbers changing.</p>
-  <p><strong>Citation drilling turned out to be the feature people pointed at most.</strong> It's a 1-day implementation that pays back forever — every finding ships with its receipts.</p>
-
-  <h3>What I'd add next</h3>
-  <p><strong>Counterfactual simulation</strong> — given a loophole, click "simulate disruption" and the Director walks through downstream impact. Turns the tool from descriptive to prescriptive. The agent infrastructure is already there — it just needs a "what if" entry point.</p>
-  <p><strong>Confidence + assumptions layer</strong> — make the Director declare its own uncertainty and the assumptions it made (e.g. "I didn't have inventory data, so stockout risk is inferred from order pressure"). The data is already collected per-agent; the UX work is making it small and visible.</p>
-
-  <p class="lede" style="margin-top:40px; font-style:italic;">Agentic systems become products when their reasoning is <em>visible</em>. The Director's job isn't to be the smartest model in the room. Its job is to make the room <em>legible</em>.</p>
-</section>
-
-<nav class="proj-next">
-  <div>
-    <span class="label">[ PREVIOUS ]</span>
-    <a href="aipattern.html" data-magnet="0.1">← The <span class="sub">Translator Pattern</span></a>
-  </div>
-  <div style="text-align:right;">
-    <span class="label">[ NEXT ]</span>
-    <a href="rag.html" data-magnet="0.1">Visual RAG <span class="sub">Memory Map</span> →</a>
-  </div>
-</nav>
-
-<footer class="site-foot">
-  <div class="site-foot__grid">
-    <div class="site-foot__brand">
-      <div class="h-display">Jestaz Yao</div>
-      <div style="font-family:var(--mono);font-size:11px;color:var(--mute);">[ PRODUCT DESIGNER · NYC ]</div>
+    <div class="evt glass reveal">
+      <div class="evt__h"><span>Router</span><span>Avg F1</span><span>Precision</span><span>Recall</span><span>Latency</span><span>Perfect</span></div>
+      <div class="evt__r"><span><b>Keyword regex</b><small>falls back to all 4 on unmatched phrasing</small></span><span class="evt__f"><i style="--v:.89"></i>0.89</span><span>0.85</span><span>0.99</span><span>&lt; 1 ms</span><span>20 / 30</span></div>
+      <div class="evt__r is-pick"><span><b>LLM planner</b><small>default · handles indirect phrasing</small></span><span class="evt__f"><i style="--v:.94"></i>0.94</span><span>0.93</span><span>0.96</span><span>~1.5 s</span><span>24 / 30</span></div>
+      <div class="evt__r"><span><b>Multi-step</b><small>opt-in for ambiguous questions</small></span><span class="evt__f"><i style="--v:.96"></i>0.96</span><span>0.94</span><span>0.97</span><span>~7 s</span><span>26 / 30</span></div>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ WORK</span>
-      <a href="director.html">Director · Supply Chain MAS</a>
-      <a href="rag.html">Visual RAG Memory Map</a>
-      <a href="../index.html#selected">All projects</a>
+    <p class="note reveal">The harness also pointed at fixes not worth making: “where is working capital trapped?” scored 0.40 in keyword mode and 1.00 with the LLM — three pages of regex tuning, skipped. Keep regex for the fast cases; trust the model with indirect phrasing.</p>
+  </section>
+
+  <!-- ============ 07 REFLECTIONS ============ -->
+  <section class="c-sec" data-stop data-chapter="Reflections">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>07</b> — Reflections &amp; next</span>
+        <h2 class="sec-title split">From descriptive <em>to prescriptive.</em></h2>
+      </div>
+      <p class="sec-lede reveal">The deterministic-tools / LLM-Director split survived real data: when DataCo's Late_delivery_risk column arrived, only a Boolean parser changed. Citations were the feature people pointed at most — a one-day build that pays back forever.</p>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ ELSEWHERE</span>
-      <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+    <div class="dec">
+      <article class="dec__c glass reveal" style="--d:0"><span class="dec__k">Next · what if</span><h3>Counterfactual simulation.</h3><p class="note" style="margin-top:12px">Click “simulate disruption” on a loophole and the Director walks the downstream impact. The agent infrastructure is already there — it needs an entry point.</p></article>
+      <article class="dec__c glass reveal" style="--d:1"><span class="dec__k">Next · how sure</span><h3>Confidence and assumptions.</h3><p class="note" style="margin-top:12px">Let the Director declare its own uncertainty — “no inventory data, so stockout risk is inferred from order pressure.” The data exists per agent; the work is making it small and visible.</p></article>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ CONTACT</span>
-      <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+    <div class="tok-row reveal" style="margin-top:40px"><span class="tok">FastAPI + Uvicorn · SSE</span><span class="tok">no pandas · stdlib parsing</span><span class="tok">vanilla JS · hand-coded SVG graph</span><span class="tok">Anthropic / OpenAI tool-use · no LangChain</span><span class="tok">agents map onto LangGraph nodes</span><span class="tok">eval from CLI or in-app</span></div>
+  </section>
+
+  <!-- ============ 08 LEARNED ============ -->
+  <section class="c-sec statement" data-stop data-chapter="What I learned">
+    <span class="eyebrow reveal"><b>08</b> — What I learned</span>
+    <p class="scrub">Agentic systems become products when <em>their reasoning is visible.</em> The Director's job isn't to be the smartest model in the room — it's to make the room legible.</p>
+  </section>
+
+  <!-- ============ NEXT ============ -->
+  <section class="next" data-stop data-chapter="Next case" style="--next:#9CF5C8">
+    <span class="next__k">Next case · 07 / 08</span>
+    <a class="next__link" href="../projects/rag.html" data-transition data-cursor="Enter">
+      <span class="next__title">Visual RAG</span>
+      <span class="next__sub">A memory map you can see — retrieval made spatial.</span>
+    </a>
+    <div class="next__row">
+      <a class="btn btn--solid" href="../projects/rag.html" data-transition>Open the case study</a>
+      <a class="btn" href="../demon-rising/index.html" data-transition>← Previous · Demon Rising</a>
+      <a class="btn" href="../index.html#work" data-transition>All work</a>
     </div>
-  </div>
-  <div class="site-foot__legal">
-    <span>[ © 2026 JESTAZ YAO ]</span>
-    <span>NEW YORK CITY · WORKING GLOBALLY</span>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__row">
+    <span>© 2026 Jestaz Yao · Director, built with FastAPI and hand-coded SVG</span>
+    <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+    <a href="#" data-top>Back to top ↑</a>
   </div>
 </footer>
 
-<script src="../js/main.js"></script>
+<noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
+<script src="../js/vendor/lenis.min.js"></script>
+<script type="module" src="../js/cases/director.js?v=1"></script>
 </body>
 </html>
-
-<script src="../js/main.js"></script>
-</body>
-</html>
-
-<script src="../js/main.js"></script></body></html>
