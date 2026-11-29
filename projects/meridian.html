@@ -1,655 +1,376 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Meridian — Treasury Design System · Jestaz Yao</title>
-<meta name="description" content="A 3-tier tokenized design system with 179 governed Figma components, published as a real React library and consumed by a working banking dashboard — design and code linked through Code Connect." />
-<meta name="theme-color" content="#08080A" />
+<title>Meridian · Enterprise Design System — Jestaz Yao</title>
+<meta name="description" content="Meridian: a 3-tier tokenized design system — 288 Figma Variables, 179 governed components, published as a React library and consumed by a working banking dashboard, with Code Connect and WCAG-AA tokens. Built solo." />
+<meta name="theme-color" content="#050507" />
+<meta property="og:title" content="Meridian · Enterprise Design System — Jestaz Yao" />
+<meta property="og:image" content="../site-media/meridian/insights.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="../css/styles.css" />
-<style>
-  /* ── token swatch strip ── */
-  .tok-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-  .tok{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text-2);
-    border:1px solid var(--line);border-radius:6px;padding:6px 10px}
-  .tok i{width:14px;height:14px;border-radius:4px;display:block}
-
-  /* ── three-tier / layer rows ── */
-  .layer-row{display:grid;grid-template-columns:96px 1fr;gap:28px;padding:22px 0;border-top:1px solid var(--line)}
-  .layer-row .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--gold)}
-  .layer-row .head{font-family:var(--display);font-size:22px;font-weight:500;color:var(--text);margin-bottom:8px;letter-spacing:-.015em}
-  .layer-row p{font-size:14.5px;line-height:1.6;color:var(--text-2);margin:0}
-  .layer-row p strong{color:var(--text)}
-  @media(max-width:900px){.layer-row{grid-template-columns:1fr;gap:8px}}
-
-  /* ── animated Meridian mini-dashboard ── */
-  .md-frame{margin-top:30px;border-radius:14px;overflow:hidden;border:1px solid var(--line);
-    box-shadow:0 30px 80px rgba(0,0,0,.45);background:#F7F8FA;font-family:'Geist',system-ui,sans-serif}
-  .md-bar{height:34px;background:#fff;border-bottom:1px solid #E6E9EF;display:flex;align-items:center;gap:6px;padding:0 12px}
-  .md-bar i{width:9px;height:9px;border-radius:50%}
-  .md-bar .u{margin-left:10px;font-family:'Geist Mono',monospace;font-size:10px;color:#9BA3B4}
-  .md-body{padding:18px}
-  .md-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .md-kpi{background:#fff;border:1px solid #E6E9EF;border-radius:10px;padding:12px}
-  .md-kpi .l{font-size:10px;color:#6E7686;font-weight:500}
-  .md-kpi .n{font-size:19px;font-weight:600;color:#161A20;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  .md-kpi .d{display:inline-flex;align-items:center;gap:3px;margin-top:6px;font-size:10px;font-weight:600;
-    background:#E7F8EF;color:#0C7741;border-radius:999px;padding:2px 7px}
-  .md-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:10px;margin-top:10px}
-  .md-card{background:#fff;border:1px solid #E6E9EF;border-radius:10px;padding:14px}
-  .md-card .t{font-size:12px;font-weight:600;color:#161A20}
-  .md-card .s{font-size:10px;color:#9BA3B4;margin-top:1px}
-  .md-chart{width:100%;height:108px;margin-top:8px}
-  .md-line{fill:none;stroke-width:2.2;stroke-dasharray:360;stroke-dashoffset:360}
-  .md-area{opacity:0;transition:opacity .9s ease .5s}
-  .md-donut{display:block;margin:2px auto}
-  .md-seg{fill:none;stroke-width:13;stroke-dasharray:0 340;transition:stroke-dasharray .9s cubic-bezier(.4,0,.2,1)}
-  .md-dctr{font-size:15px;font-weight:600;fill:#161A20;font-variant-numeric:tabular-nums}
-  .md-ai{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-  .md-ai .c{background:#fff;border:1px solid #E6E9EF;border-radius:10px;padding:11px;opacity:0;transform:translateY(12px)}
-  .md-ai .c.r{background:#FDECEC;border-color:transparent}
-  .md-ai .c.b{border-color:#2E5CE6;box-shadow:0 0 0 3px rgba(46,92,229,.12)}
-  .md-tag{display:inline-block;font-size:9px;font-weight:600;border-radius:999px;padding:2px 7px;background:#ECF2FF;color:#1D43B8}
-  .md-tag.g{background:#E7F8EF;color:#0C7741}.md-tag.d{background:#FDECEC;color:#B92B30}
-  .md-ai .c .h{font-size:12px;font-weight:600;color:#161A20;margin-top:7px;line-height:1.3}
-  .md-ai .c .p{font-size:10px;color:#515868;margin-top:4px;line-height:1.45}
-  .md-agents{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
-  .md-agent{font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:.06em;color:#1D43B8;background:#ECF2FF;
-    border-radius:999px;padding:3px 9px;opacity:.45}
-  .play .md-line{animation:mdDraw 1.5s ease forwards}
-  .play .md-line.out{animation-delay:.25s}
-  .play .md-area{opacity:1}
-  .play .md-seg.op{stroke-dasharray:142.5 340;transition-delay:.15s}
-  .play .md-seg.rs{stroke-dasharray:95 340;transition-delay:.35s}
-  .play .md-seg.pr{stroke-dasharray:61 340;transition-delay:.55s}
-  .play .md-seg.fx{stroke-dasharray:40.7 340;transition-delay:.75s}
-  .play .md-ai .c{animation:mdRise .6s ease forwards}
-  .play .md-ai .c:nth-child(1){animation-delay:.55s}
-  .play .md-ai .c:nth-child(2){animation-delay:.7s}
-  .play .md-ai .c:nth-child(3){animation-delay:.85s}
-  .play .md-agent{animation:mdPulse 2.4s ease-in-out infinite}
-  .play .md-agent:nth-child(2){animation-delay:.3s}.play .md-agent:nth-child(3){animation-delay:.6s}.play .md-agent:nth-child(4){animation-delay:.9s}
-  @keyframes mdDraw{to{stroke-dashoffset:0}}
-  @keyframes mdRise{to{opacity:1;transform:translateY(0)}}
-  @keyframes mdPulse{0%,100%{opacity:.4}50%{opacity:1}}
-  @media(max-width:720px){.md-kpis{grid-template-columns:repeat(2,1fr)}.md-grid,.md-ai{grid-template-columns:1fr}}
-
-  .comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:22px}
-  .comp{border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-family:var(--mono);font-size:11px;color:var(--text-2)}
-  .comp b{display:block;font-family:'Geist',sans-serif;font-size:13px;color:var(--text);font-weight:500;margin-bottom:3px}
-
-  /* ── framed media (GIF / still) ── */
-  .embed-frame{margin-top:18px;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45);background:#fff}
-  .embed-bar{height:34px;background:#fff;border-bottom:1px solid #E6E9EF;display:flex;align-items:center;gap:6px;padding:0 12px}
-  .embed-bar i{width:9px;height:9px;border-radius:50%}
-  .embed-bar .u{margin-left:10px;font-family:'Geist Mono',monospace;font-size:10px;color:#9BA3B4}
-  .embed-app{display:block;width:100%;height:700px;border:0;background:#F7F8FA}
-  @media(max-width:720px){.embed-app{height:560px}}
-  .sw__tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-  .sw__tab{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--text-2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;transition:all .2s}
-  .sw__tab:hover{color:var(--text);border-color:var(--text-2)}
-  .sw__tab.is-on{color:#08080A;background:var(--gold);border-color:var(--gold)}
-  .sw__note{font-size:14.5px;line-height:1.6;color:var(--text-2);margin:14px 0 0;min-height:44px}
-  .sw__note strong{color:var(--text)}
-  .sys-live{height:780px}
-  .embed-shot{display:block;width:100%}
-  .fig-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;align-items:start}
-  .fig-grid img{width:100%;border:1px solid var(--line);border-radius:10px;display:block;background:#fff}
-  .fig-scroll{margin-top:14px;height:520px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-  .fig-scroll img{width:100%;display:block}
-  @media(max-width:760px){.fig-grid{grid-template-columns:1fr}}
-  .feat{display:grid;grid-template-columns:.82fr 1.18fr;gap:28px;align-items:center;padding:30px 0;border-top:1px solid var(--line)}
-  .feat__copy .n{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--gold)}
-  .feat__copy h3{font-family:var(--display);font-size:22px;font-weight:500;color:var(--text);margin:8px 0 10px;letter-spacing:-.015em}
-  .feat__copy p{font-size:14.5px;line-height:1.6;color:var(--text-2);margin:0 0 12px}
-  .feat__pts{list-style:none;padding:0;margin:0}
-  .feat__pts li{font-size:13.5px;color:var(--text-2);padding:5px 0 5px 18px;position:relative}
-  .feat__pts li:before{content:'→';position:absolute;left:0;color:var(--gold)}
-  .feat__demo .embed-app{height:470px}
-  @media(max-width:860px){.feat{grid-template-columns:1fr;gap:14px}}
-  .af-demo{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .af-sw{width:22px;height:22px;border-radius:5px;border:1px solid var(--line)}
-  .af-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 12px;border-radius:7px;font:600 12px/1 'Geist',sans-serif}
-  .af-code{font-family:var(--mono);font-size:11px;color:var(--text-2);background:var(--bg-2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;line-height:1.5;word-break:break-word}
-  .af-ico{color:var(--text-2)}
-  .tx{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:stretch;margin:18px 0 8px}
-  .tx__panel{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:16px}
-  .tx__lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--gold);margin-bottom:14px}
-  .tx__btn{display:inline-flex;align-items:center;height:38px;padding:0 18px;border-radius:8px;font:600 14px/1 'Geist',sans-serif;color:#fff;background:#2E5CE6;transition:all .5s}
-  .tx__chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-  .tx__chip{font-family:var(--mono);font-size:10px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 9px;transition:all .4s}
-  .tx__chip.on{color:#08080A;background:var(--gold);border-color:var(--gold)}
-  .tx__code{font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--text-2);white-space:pre-wrap;margin:0}
-  .tx__code b{color:var(--gold);font-weight:400}
-  .tx__tok{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--text-2);padding:6px 0}
-  .tx__tok i{width:16px;height:16px;border-radius:4px;border:1px solid var(--line);flex:none}
-  .tx__arrow{display:grid;place-items:center;color:var(--gold);font-size:20px;animation:txPulse 1.8s ease-in-out infinite}
-  @keyframes txPulse{0%,100%{opacity:.3}50%{opacity:1}}
-  @media(max-width:860px){.tx{grid-template-columns:1fr}.tx__arrow{transform:rotate(90deg)}}
-
-  /* token graph */
-  .tg{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin-top:18px}
-  .tg__col{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:16px}
-  .tg__h{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--gold);margin-bottom:10px}
-  .tg__row{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--text-2);padding:4px 0}
-  .tg__row i{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid var(--line)}
-  .tg__arrow{display:grid;place-items:center;color:var(--gold);font-size:18px}
-  @media(max-width:860px){.tg{grid-template-columns:1fr}.tg__arrow{transform:rotate(90deg)}}
-  .a11y{width:100%;border-collapse:collapse;margin-top:18px;font-size:13.5px}
-  .a11y th,.a11y td{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--line)}
-  .a11y th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:400}
-  .a11y td:first-child{font-family:var(--mono);font-size:11px;color:var(--text-2)}
-  .a11y .pass{color:var(--gold);font-family:var(--mono);font-size:11px}
-  .a11y .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px;border:1px solid var(--line)}
-  .gov{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
-  .gov__card{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:18px}
-  .gov__card h4{font-family:var(--display);font-size:16px;color:var(--text);margin:0 0 8px}
-  .gov__card p,.gov__card li{font-size:13.5px;color:var(--text-2);line-height:1.6}
-  .gov__card ul{margin:0;padding-left:16px}
-  .gov__code{font-family:var(--mono);font-size:11.5px;color:var(--text-2);line-height:1.8}
-  @media(max-width:760px){.gov{grid-template-columns:1fr}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/home.css?v=2" />
+<link rel="stylesheet" href="../css/case.css?v=2" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
-<body class="project-page">
+<body class="case hud-on" style="--accent:#8FB0FF">
 
-<nav class="proj-nav">
-  <a class="proj-nav__brand" href="../index.html">Jestaz<span class="dot"></span></a>
-  <div class="proj-nav__links">
-    <a href="../index.html">Home</a>
-    <a href="../index.html#selected" data-jump="#selected">Works</a>
-    <a href="../index.html#about" data-jump="#about">About</a>
-    <a href="mailto:yxhzdm@gmail.com">Contact</a>
-  </div>
-</nav>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fx-scrim" aria-hidden="true"></div>
+<div class="fx-grain" aria-hidden="true"></div>
+<div class="fx-scan" aria-hidden="true"></div>
 
-<script src="../js/main.js" defer></script>
+<div class="arrive" aria-hidden="true"><span>Case 02 / 08 — Meridian</span><span>Loading</span></div>
+<div class="curtain" aria-hidden="true"><span class="curtain__label">Next case</span></div>
+<div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><em class="cursor__label"></em></span></div>
 
-<div class="dotgrid"></div>
-<div class="vignette"></div>
-
-<header class="proj-hero">
-  <div class="proj-hero__eyebrow">
-    <span class="swatch"></span>
-    <span>[ AI DESIGN SYSTEMS · ENTERPRISE · SOLO BUILD ]</span>
-  </div>
-  <h1 class="h-display proj-hero__title">An enterprise design system that <em>ships as a product.</em></h1>
-  <p class="proj-hero__sub">A 3-tier <strong>tokenized</strong> design system — 288 Figma Variables, 179 governed components, published as a real React library and <strong>consumed</strong> by a working banking dashboard, with Figma↔code mappings authored in <strong>Code Connect</strong> and WCAG-AA tokens. Designed, engineered and governed <strong>end-to-end, by one person.</strong></p>
-
-  <p style="margin-top:14px;font-family:var(--mono);font-size:12px;line-height:1.65;color:var(--mute);max-width:74ch;">A <strong style="color:var(--text-2)">self-initiated reference system</strong> — built to demonstrate the end-to-end design-system work that client NDAs usually keep private. "Meridian Bank" is a realistic stand-in, not a real client; every artifact here (the Figma file, the published React library, the Code Connect mappings) is real, working, and public.</p>
-
-  <div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:8px;">
-    <a class="featured__link" href="../meridian-app/index.html" target="_blank" rel="noopener" data-magnet="0.12">Open the live demo →</a>
-    <a class="featured__link is-secondary" href="https://github.com/ChengzhiYao/meridian-design-system" target="_blank" rel="noopener" data-magnet="0.12">View source ↗</a>
-  </div>
-
-  <div class="tok-row">
-    <span class="tok"><i style="background:#2E5CE6"></i>color/bg/brand-bold</span>
-    <span class="tok"><i style="background:#119651"></i>success</span>
-    <span class="tok"><i style="background:#CE8400"></i>warning</span>
-    <span class="tok"><i style="background:#DA3A3F"></i>danger</span>
-    <span class="tok"><i style="background:#161A20"></i>text/primary</span>
-    <span class="tok"><i style="background:#DFE3EA"></i>border/default</span>
-    <span class="tok">86 + 81 + 89 tokens · light / dark</span>
-  </div>
-
-  <!-- ░░ animated mini-dashboard (live HTML/CSS, no images) ░░ -->
-  <div class="md-frame" id="mdStage">
-    <div class="md-bar"><i style="background:#F76D6D"></i><i style="background:#F6C744"></i><i style="background:#54C588"></i><span class="u">meridian.app / overview</span></div>
-    <div class="md-body">
-      <div class="md-kpis">
-        <div class="md-kpi"><div class="l">Total Balance</div><div class="n" data-to="2847250" data-pre="$">$0</div><div class="d">↗ 12.5%</div></div>
-        <div class="md-kpi"><div class="l">Monthly Income</div><div class="n" data-to="486200" data-pre="$">$0</div><div class="d">↗ 8.2%</div></div>
-        <div class="md-kpi"><div class="l">Monthly Expenses</div><div class="n" data-to="312940" data-pre="$">$0</div><div class="d" style="background:#FDECEC;color:#B92B30">↘ 4.7%</div></div>
-        <div class="md-kpi"><div class="l">Net Cash Flow</div><div class="n" data-to="173260" data-pre="$">$0</div><div class="d">↗ 21.4%</div></div>
-      </div>
-      <div class="md-grid">
-        <div class="md-card">
-          <div class="t">Cash Flow</div><div class="s">Inflow vs outflow · last 12 months</div>
-          <svg class="md-chart" viewBox="0 0 320 120" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="mdIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E5CE6" stop-opacity=".28"/><stop offset="1" stop-color="#2E5CE6" stop-opacity="0"/></linearGradient>
-              <linearGradient id="mdOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CE8400" stop-opacity=".22"/><stop offset="1" stop-color="#CE8400" stop-opacity="0"/></linearGradient>
-            </defs>
-            <path class="md-area" fill="url(#mdIn)" d="M8,80 35.6,76 63.3,77 90.9,70 118.5,66 146.2,62 173.8,64 201.5,55 229.1,50 256.7,46 284.4,40 312,52 V120 H8 Z"/>
-            <path class="md-area" fill="url(#mdOut)" d="M8,95 35.6,92 63.3,90 90.9,88 118.5,85 146.2,82 173.8,84 201.5,80 229.1,78 256.7,75 284.4,72 312,82 V120 H8 Z"/>
-            <polyline class="md-line" stroke="#2E5CE6" points="8,80 35.6,76 63.3,77 90.9,70 118.5,66 146.2,62 173.8,64 201.5,55 229.1,50 256.7,46 284.4,40 312,52"/>
-            <polyline class="md-line out" stroke="#CE8400" points="8,95 35.6,92 63.3,90 90.9,88 118.5,85 146.2,82 173.8,84 201.5,80 229.1,78 256.7,75 284.4,72 312,82"/>
-          </svg>
-        </div>
-        <div class="md-card">
-          <div class="t">Balance by Account</div>
-          <svg class="md-donut" width="150" height="150" viewBox="0 0 150 150">
-            <g transform="rotate(-90 75 75)">
-              <circle class="md-seg op" cx="75" cy="75" r="54" stroke="#2E5CE6" style="stroke-dashoffset:0"/>
-              <circle class="md-seg rs" cx="75" cy="75" r="54" stroke="#119651" style="stroke-dashoffset:-142.5"/>
-              <circle class="md-seg pr" cx="75" cy="75" r="54" stroke="#7C5CFC" style="stroke-dashoffset:-237.5"/>
-              <circle class="md-seg fx" cx="75" cy="75" r="54" stroke="#CE8400" style="stroke-dashoffset:-298.5"/>
-            </g>
-            <text class="md-dctr" x="75" y="80" text-anchor="middle">$2.85M</text>
-          </svg>
-        </div>
-      </div>
-      <div class="md-ai">
-        <div class="c"><span class="md-tag">+ AI generated</span><span class="md-tag g" style="float:right">High</span><div class="h">Expenses up 14% this month</div><div class="p">Software &amp; cloud drove most of the increase vs. your 3-month average.</div></div>
-        <div class="c r"><span class="md-tag d">⚠ Risk</span><div class="h">Unusual payroll spike</div><div class="p">Payroll is 38% above the typical cycle. Review before approving.</div></div>
-        <div class="c b"><span class="md-tag">+ Recommendation</span><div class="h">Move $40,000 to Reserve</div><div class="p">Operating is trending toward your $50K threshold by month-end.</div></div>
-      </div>
-      <div class="md-agents">
-        <span class="md-agent">◆ ANALYST</span><span class="md-agent">◆ RISK</span><span class="md-agent">◆ FORECASTER</span><span class="md-agent">◆ ADVISOR</span>
-      </div>
-    </div>
-  </div>
-  <p style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--mute);margin-top:10px;text-align:center;">BUILT FROM THE SAME TOKENS AS THE PRODUCT</p>
+<header class="nav">
+  <a class="nav__brand" href="../index.html" data-transition>Jestaz Yao<i></i></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="../index.html#work" data-transition><span>Work</span></a>
+    <a href="../index.html#selected" data-transition><span>Archive</span></a>
+    <a href="../index.html#about" data-transition><span>About</span></a>
+    <a href="mailto:yxhzdm@gmail.com"><span>Contact</span></a>
+    <a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener"><span>Résumé ↗</span></a>
+  </nav>
+  <a class="nav__next" href="mystnight.html" data-transition><i>Next</i> MystNight →</a>
+  <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
 </header>
 
-<section class="proj-meta">
-  <div class="proj-meta__cell"><span class="k">→ ROLE</span><span class="v">Solo — design system architecture, Figma component library, token pipeline, and the React product that consumes it.</span></div>
-  <div class="proj-meta__cell"><span class="k">→ TYPE</span><span class="v">Self-initiated, interview-grade build. Sample client: "Meridian Bank" corporate treasury.</span></div>
-  <div class="proj-meta__cell"><span class="k">→ STACK</span><span class="v">Figma Variables + Code Connect · React · Vite · Tailwind (token preset) · Recharts · Node/Express + OpenAI (4-agent layer).</span></div>
-  <div class="proj-meta__cell"><span class="k">→ SURFACES</span><span class="v">10 functional product screens · 179 Figma components/sets · one published code library.</span></div>
-</section>
+<nav class="chapters" aria-label="Chapters"></nav>
+<div class="hud hud--bl" aria-hidden="true"><span>Case 02 · Meridian</span><span class="hud__sep">/</span><span data-clock>--:--:--</span><span class="hud__sep">/</span><span>NYC</span></div>
+<div class="hud hud--br" aria-hidden="true"><span class="hud__scene"><b data-ch>CH.01</b></span><span class="hud__rail"><i data-progress></i></span></div>
 
-<div class="proj-section">
-  <span class="eyebrow">00 / OVERVIEW</span>
-  <h2 class="h-display" style="margin-top:12px;">One system, <em>two surfaces</em>, kept in sync.</h2>
-  <p class="lede">Most "design systems" are sticker sheets. Meridian is a single source of truth that drives both the Figma files and a running product — I built it end-to-end to prove I can <strong>operate</strong> one, not just draw one.</p>
-  <div class="embed-frame">
-    <div class="embed-bar"><i style="background:#F76D6D"></i><i style="background:#F6C744"></i><i style="background:#54C588"></i><span class="u">meridian.app/overview</span></div>
-    <iframe class="embed-app" src="../meridian-app/index.html?v=7#/overview" title="Meridian Overview" loading="lazy"></iframe>
-  </div>
-</div>
+<main>
 
-<div class="proj-section">
-  <div class="proj-stats" style="grid-template-columns:repeat(5,1fr);margin-top:0;">
-    <div class="proj-stat"><div class="v">179</div><div class="k">governed components · screens are instances only</div></div>
-    <div class="proj-stat"><div class="v">288</div><div class="k">design tokens · 3 tiers, Light/Dark</div></div>
-    <div class="proj-stat"><div class="v">779</div><div class="k">instances placed · 0 hand-drawn</div></div>
-    <div class="proj-stat"><div class="v">27</div><div class="k">components bridged to code · Code Connect</div></div>
-    <div class="proj-stat"><div class="v">100%</div><div class="k">app UI assembled from the library</div></div>
-  </div>
-</div>
-
-<section class="proj-section">
-  <span class="eyebrow">THE DESIGN SYSTEM</span>
-  <h2 class="h-display">288 tokens, <em>one toggle</em>.</h2>
-  <p class="lede">The component library, rendered from the shipped React code. Flip the mode and all 81 semantic tokens re-theme together — light to dark in a single move.</p>
-  <div class="embed-frame">
-    <div class="embed-bar"><i style="background:#F76D6D"></i><i style="background:#F6C744"></i><i style="background:#54C588"></i><span class="u">jestaz-design-system</span></div>
-    <iframe class="embed-app sys-live" src="../meridian-app/index.html?v=7#/styleguide" title="Jestaz Design System — live components" loading="lazy"></iframe>
-  </div>
-  <p style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--mute);margin-top:10px;">LIVE REACT COMPONENTS · THE DEMO'S AI RUNS A DETERMINISTIC MOCK; THE REAL OPENAI 4-AGENT PATH SHIPS IN THE CODE.</p>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">THE FIGMA FILE</span>
-  <h2 class="h-display">Built solo — <em>nine pages</em>, 179 masters, governed.</h2>
-  <p>The source of truth: a structured Figma file with multi-mode Variables, variant sets, component properties and an icon library. Foundations and the Button set, straight from the file:</p>
-  <div class="fig-grid">
-    <img src="../site-media/meridian/figma/foundations.png" alt="Figma Foundations — color, type, spacing, elevation and data-viz tokens" loading="lazy"/>
-    <img src="../site-media/meridian/figma/button-set.png" alt="Figma Button component set — 15 variants, Variant × Size" loading="lazy"/>
-  </div>
-  <p style="margin-top:18px;color:var(--text-2);font-size:14.5px;line-height:1.6;">Every component in that file is rebuilt as real React code — the full library, all 35+ components and their variants, is in the design-system section above with a working dark-mode toggle.</p>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">01 / THE THESIS</span>
-  <h2 class="h-display">Proof you <em>use</em> a system, not just make one.</h2>
-  <p class="lede">The hard part of a design system isn't the components — it's the discipline that keeps design and code one thing as the product grows.</p>
-  <div class="proj-points">
-    <div class="proj-point"><span class="n">→ 01 / TOKENS</span><h4>Nothing is hard-coded.</h4><p>Every color, radius and space binds to a variable. Change a token once and both Figma and the live app move together.</p></div>
-    <div class="proj-point"><span class="n">→ 02 / INSTANCES</span><h4>Screens are composed, not drawn.</h4><p>In Figma, screens contain only instances. In code, pages import only library components. No hand-built blocks on either side.</p></div>
-    <div class="proj-point"><span class="n">→ 03 / THE BRIDGE</span><h4>Design points at code.</h4><p>Code Connect maps each Figma component to its real code component, so Dev Mode shows the exact import + props.</p></div>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">02 / THE SYSTEM</span>
-  <h2 class="h-display"><em>Tokens</em> → <em>Components</em> → <em>Patterns</em> → <em>Product</em>.</h2>
-
-  <div class="layer-row"><span class="lbl">01 · TOKENS</span><div>
-    <div class="head">One source, two surfaces.</div>
-    <p>Primitives (118) → Semantic (81, Light/Dark modes) → Component (89). <strong>288 Figma Variables across 3 collections</strong> mirror exactly to CSS variables + a Tailwind preset in code. Flip the Semantic mode and the entire product re-themes.</p>
-  </div></div>
-  <div class="layer-row"><span class="lbl">02 · COMPONENTS</span><div>
-    <div class="head">Built once, in the library.</div>
-    <p>179 components/sets in Figma. The product consumes a focused set, each a real export in <strong>@jestaz/design-system</strong>.</p>
-    <div class="comp-grid">
-      <div class="comp"><b>Button</b>Variant × Size</div>
-      <div class="comp"><b>KPICard</b>Trend up / down</div>
-      <div class="comp"><b>BankCard</b>chip · masked PAN</div>
-      <div class="comp"><b>Badge</b>6 tones</div>
-      <div class="comp"><b>Input</b>4 states</div>
-      <div class="comp"><b>NavItem</b>active</div>
-      <div class="comp"><b>ChatBubble</b>role</div>
-      <div class="comp"><b>Charts</b>area · donut</div>
+  <!-- ============ HERO ============ -->
+  <header class="c-hero" data-stop="top" data-chapter="Overview">
+    <div class="c-hero__eyebrow reveal" style="--d:0">
+      <span class="chip"><span class="led"></span>Live demo · React library</span>
+      <span class="chip chip--ghost">AI design systems · enterprise · solo build</span>
     </div>
-  </div></div>
-  <div class="layer-row"><span class="lbl">03 · PATTERNS</span><div>
-    <div class="head">Composition with discipline.</div>
-    <p>Top bar, sidebar nav, page-header cards, page states, stat groups — all components, never loose frames. Screens assemble from instances only.</p>
-  </div></div>
-  <div class="layer-row"><span class="lbl">04 · PRODUCT</span><div>
-    <div class="head">The system in use.</div>
-    <p>A Meridian Bank treasury dashboard — 10 screens, a detailed simulated user, and a 4-agent AI layer (Analyst · Risk · Forecaster · Advisor). <strong>The app imports 100% of its UI from the library;</strong> the page files are pure composition.</p>
-  </div></div>
-</section>
+    <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Meridian</span></span></h1>
+    <p class="c-hero__sub reveal" style="--d:3">An enterprise design system that <em>ships as a product.</em></p>
+    <div class="c-hero__grid">
+      <div class="reveal" style="--d:4">
+        <p class="c-hero__lede">A 3-tier <strong>tokenized</strong> design system — 288 Figma Variables, 179 governed components, published as a real React library and <strong>consumed</strong> by a working banking dashboard, with Figma↔code mappings in <strong>Code Connect</strong> and WCAG-AA tokens. Designed, engineered and governed <strong>end-to-end, by one person.</strong></p>
+        <p class="c-hero__note">A <b>self-initiated reference system</b>, built to show the end-to-end design-system work client NDAs usually keep private. “Meridian Bank” is a realistic stand-in, not a real client; every artifact here — the Figma file, the React library, the Code Connect mappings — is real, working and public.</p>
+        <div class="c-hero__ctas">
+          <a class="btn btn--solid" href="../meridian-app/index.html" target="_blank" rel="noopener">Open the live demo ↗</a>
+          <a class="btn" href="https://github.com/ChengzhiYao/meridian-design-system" target="_blank" rel="noopener">View source ↗</a>
+        </div>
+      </div>
+      <dl class="c-meta reveal" style="--d:5">
+        <div><dt>Role</dt><dd>Solo — system architecture, Figma library, token pipeline, and the React product that consumes it.</dd></div>
+        <div><dt>Type</dt><dd>Self-initiated, interview-grade build. Sample client: “Meridian Bank” corporate treasury.</dd></div>
+        <div><dt>Stack</dt><dd>Figma Variables + Code Connect · React · Vite · Tailwind token preset · Recharts · Node/Express + OpenAI (4-agent layer)</dd></div>
+        <div><dt>Surfaces</dt><dd>10 product screens · 179 Figma components/sets · one published code library</dd></div>
+      </dl>
+    </div>
+    <div class="tok-row reveal" style="--d:6">
+      <span class="tok"><i style="background:#2E5CE6"></i>color/bg/brand-bold</span>
+      <span class="tok"><i style="background:#119651"></i>success</span>
+      <span class="tok"><i style="background:#CE8400"></i>warning</span>
+      <span class="tok"><i style="background:#DA3A3F"></i>danger</span>
+      <span class="tok"><i style="background:#161A20"></i>text/primary</span>
+      <span class="tok"><i style="background:#DFE3EA"></i>border/default</span>
+      <span class="tok">86 + 81 + 89 tokens · light / dark</span>
+    </div>
+  </header>
 
-<section class="proj-section">
-  <span class="eyebrow">TOKEN ARCHITECTURE</span>
-  <h2 class="h-display">Three tiers, <em>one resolution path</em>.</h2>
-  <p class="lede">A component never references a raw color. Every value resolves Primitive → Semantic (mode-aware) → Component — so a brand change or a theme flip is one edit, not a migration.</p>
-  <div class="tg">
-    <div class="tg__col">
-      <div class="tg__h">① PRIMITIVE · raw scale</div>
-      <div class="tg__row"><i style="background:#ECF2FF"></i>color/primary/50</div>
-      <div class="tg__row"><i style="background:#85A4FF"></i>color/primary/300</div>
-      <div class="tg__row"><i style="background:#2E5CE6"></i>color/primary/500</div>
-      <div class="tg__row"><i style="background:#1D43B8"></i>color/primary/700</div>
-      <div class="tg__row" style="color:var(--mute)">118 variables · value only</div>
-    </div>
-    <div class="tg__arrow">→</div>
-    <div class="tg__col">
-      <div class="tg__h">② SEMANTIC · Light / Dark modes</div>
-      <div class="tg__row"><i style="background:#2E5CE6"></i>color/bg/brand-bold → primary/500</div>
-      <div class="tg__row"><i style="background:#1D43B8"></i>color/text/brand → primary/700</div>
-      <div class="tg__row"><i style="background:#161A20"></i>color/text/primary → neutral/900</div>
-      <div class="tg__row"><i style="background:#FFFFFF"></i>color/bg/surface → neutral/0</div>
-      <div class="tg__row" style="color:var(--mute)">81 variables · 2 modes</div>
-    </div>
-    <div class="tg__arrow">→</div>
-    <div class="tg__col">
-      <div class="tg__h">③ COMPONENT · scoped alias</div>
-      <div class="tg__row"><i style="background:#2E5CE6"></i>color/button/primary-bg → bg/brand-bold</div>
-      <div class="tg__row"><i style="background:#FFFFFF"></i>color/button/primary-fg → text/on-brand</div>
-      <div class="tg__row"><i style="background:#DFE3EA"></i>color/input/border → border/default</div>
-      <div class="tg__row" style="color:var(--mute)">89 variables · alias only</div>
-    </div>
+  <div class="c-stats" style="--cols:5">
+    <div class="c-stat glass reveal" style="--d:0"><b data-count="179">179</b><span>Governed components · screens are instances only</span></div>
+    <div class="c-stat glass reveal" style="--d:1"><b data-count="288">288</b><span>Design tokens · 3 tiers, light / dark</span></div>
+    <div class="c-stat glass reveal" style="--d:2"><b data-count="779">779</b><span>Instances placed · 0 hand-drawn</span></div>
+    <div class="c-stat glass reveal" style="--d:3"><b data-count="27">27</b><span>Components bridged to code · Code Connect</span></div>
+    <div class="c-stat glass reveal" style="--d:4"><b data-count="100%">100%</b><span>App UI assembled from the library</span></div>
   </div>
-  <p style="margin-top:16px;color:var(--text-2);font-size:14px;"><strong style="color:var(--text)">Naming</strong> is <code>color/category/role-state</code> — <code>color/button/primary-bg-hover</code>, <code>color/text/secondary</code>, <code>color/border/default</code>. Components alias Semantic; Semantic aliases Primitive; a primitive never appears in a component. Flip the Semantic collection's mode and all 81 tokens re-resolve at once — that's the dark-mode toggle in the live library above.</p>
-</section>
 
-<section class="proj-section">
-  <span class="eyebrow">ADVANCED FIGMA</span>
-  <h2 class="h-display">Built with Figma's <em>system primitives</em> — not hand-drawn frames.</h2>
-  <p class="lede">This is where the design-system craft lives: variables with modes, real component sets, component properties, an instance-swapped icon library, and Code Connect.</p>
-  <div class="proj-points" style="grid-template-columns:repeat(2,1fr);gap:24px;">
-    <div class="proj-point"><span class="n">→ VARIABLES · 3 COLLECTIONS</span><h4>288 variables, Light/Dark modes.</h4><p>Primitives (118) → Semantic (81, Light/Dark) → Component (89). One mode toggle re-themes the whole product — tokens, not styles.</p>
-      <div class="af-demo"><span class="af-sw" style="background:#2E5CE6"></span><span class="af-sw" style="background:#119651"></span><span class="af-sw" style="background:#CE8400"></span><span class="af-sw" style="background:#DA3A3F"></span><span class="af-sw" style="background:#161A20"></span><span class="af-sw" style="background:#DFE3EA"></span></div></div>
-    <div class="proj-point"><span class="n">→ COMPONENT SETS</span><h4>Variants, not copies.</h4><p>Button = 15 variants (Variant × Size). Badge 6 tones, Input 4 states, KPICard Up/Down — authored as proper variant sets.</p>
-      <div class="af-demo"><span class="af-btn" style="background:#2E5CE6;color:#fff">Primary</span><span class="af-btn" style="background:#fff;color:#161A20;border:1px solid #DFE3EA">Secondary</span><span class="af-btn" style="background:#ECF2FF;color:#1D43B8">Subtle</span><span class="af-btn" style="background:#DA3A3F;color:#fff">Danger</span></div></div>
-    <div class="proj-point"><span class="n">→ COMPONENT PROPERTIES</span><h4>Boolean + instance-swap slots.</h4><p>Button exposes Leading/Trailing icon (BOOLEAN) and icon source (INSTANCE_SWAP); NavItem swaps its own icon. No baked-in glyphs.</p>
-      <div class="af-demo"><span class="af-btn" style="background:#2E5CE6;color:#fff">Label</span><span class="af-btn" style="background:#2E5CE6;color:#fff"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Label</span><span style="font-family:var(--mono);font-size:10px;color:var(--mute)">Leading icon ⇄ on/off</span></div></div>
-    <div class="proj-point"><span class="n">→ ICON LIBRARY</span><h4>One component per icon.</h4><p>A dedicated Icon/ library, instance-swapped into buttons, nav and inputs — referenced across the system, never re-drawn.</p>
-      <div class="af-demo af-ico">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8H3.5S6 15 6 9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18M7 14v4M12 9v9M17 5v13"/></svg>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-        <span style="font-family:var(--mono);font-size:10px;color:var(--mute)">Icon/…</span>
-      </div></div>
-    <div class="proj-point"><span class="n">→ AUTO-LAYOUT · GOVERNANCE</span><h4>Screens are instances only.</h4><p>179 masters across 9 pages (Foundations, Primitives, Components, Patterns, States, Data Table, Auth, Dashboard). If it can appear twice, it's a component.</p>
-      <div class="af-demo"><span class="af-code" style="width:auto">179 masters · 779 instances · 0 hand-drawn</span></div></div>
-    <div class="proj-point"><span class="n">→ CODE CONNECT</span><h4>27 components mapped to real code.</h4><p>Each maps to its React export with variant→prop translation — engineering copies a working component, not a redraw. (Publish to Dev Mode is gated to Org/Enterprise plans; mappings are committed and publish-ready.)</p>
-      <div class="af-demo"><span class="af-code">figma.connect(Button, '…node-id=46-22', { variant: figma.enum('Variant', …) })</span></div></div>
-  </div>
-</section>
+  <!-- ============ LIVE PRODUCT ============ -->
+  <section class="cinema" data-stop data-chapter="Live product">
+    <div class="cinema__sticky">
+      <div class="cinema__cap">
+        <span class="eyebrow"><b>00</b> — Overview · the running product</span>
+        <h2 class="sec-title split">One system, <em>two surfaces,</em> kept in sync.</h2>
+        <p class="sec-lede">Most “design systems” are sticker sheets. Meridian is a single source of truth that drives both the Figma files and a running product — built end-to-end to prove I can <strong>operate</strong> one, not just draw one.</p>
+      </div>
+      <div class="cinema__frame">
+        <iframe src="../meridian-app/index.html?v=7#/overview" title="Meridian overview — the live product" loading="lazy" tabindex="-1"></iframe>
+      </div>
+      <a class="btn btn--solid cinema__open" href="../meridian-app/index.html" target="_blank" rel="noopener">Open the live demo ↗</a>
+      <span class="cinema__hint">Live React app · keep scrolling</span>
+    </div>
+  </section>
 
-<section class="proj-section">
-  <span class="eyebrow">THE BRIDGE</span>
-  <h2 class="h-display">Figma and code, <em>pointing at each other</em>.</h2>
-  <p>Code Connect maps each Figma component to its React export and translates variant props to code props, so Dev Mode shows the real snippet for that node — handoff with zero re-draw. <strong>Status, plainly:</strong> 27 components are mapped and committed (<code>code-connect/*.figma.jsx</code> — the real file is shown below) — every component the code library implements, each bound to its Figma node with variant→prop maps. The remaining Figma components are screen-level compositions, not standalone code exports, so there is nothing to bind. Going live in Dev Mode is gated to Figma's <strong>Organization / Enterprise</strong> plan — I verified this directly against Figma's publish API on my Full seat: the mappings validate, the plan tier is the only gate. The repo ships <strong>publish-ready</strong> — one command, <code>npx figma connect publish</code>, the day the file sits on an Org plan. I left it un-published rather than overstate it.</p>
-
-  <p style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--mute);margin-top:20px;">↓ ON LOOP — ONE COMPONENT RESOLVING: VARIANT → CODE PROP → THE TOKENS IT BINDS.</p>
-  <div class="tx" id="tx">
-    <div class="tx__panel">
-      <div class="tx__lbl">① COMPONENT</div>
-      <span class="tx__btn" id="txBtn">Primary</span>
-      <div class="tx__chips">
-        <span class="tx__chip on" data-k="primary">Primary</span>
-        <span class="tx__chip" data-k="secondary">Secondary</span>
-        <span class="tx__chip" data-k="subtle">Subtle</span>
-        <span class="tx__chip" data-k="danger">Danger</span>
+  <!-- ============ 01 THE SYSTEM ============ -->
+  <section class="stepper" data-stop data-chapter="The system">
+    <div class="stepper__pin">
+      <div class="stepper__stage">
+        <div class="stepper__head">
+          <div>
+            <span class="eyebrow"><b>01</b> — The system</span>
+            <h2><em>Tokens → Components → Patterns → Product.</em> The hard part isn't the components — it's the discipline that keeps design and code one thing as the product grows.</h2>
+          </div>
+          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span><span>04</span></span><small>/ 04</small></div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>01 · Tokens</span></span></span><h3 class="sys__t"><span class="w"><span>One source,</span></span> <span class="w"><span>two surfaces.</span></span></h3><p class="sys__d"><span class="w blk"><span>Primitives (118) → Semantic (81, light/dark) → Component (89). <strong>288 Figma Variables</strong> mirror exactly to CSS variables and a Tailwind preset. Nothing is hard-coded — flip the Semantic mode and the entire product re-themes.</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>02 · Components</span></span></span><h3 class="sys__t"><span class="w"><span>Built once,</span></span> <span class="w"><span>in the library.</span></span></h3><p class="sys__d"><span class="w blk"><span>179 components and sets in Figma; the product consumes a focused set, each a real export in <strong>@jestaz/design-system</strong> — Button, KPICard, BankCard, Badge, Input, NavItem, ChatBubble, charts.</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>03 · Patterns</span></span></span><h3 class="sys__t"><span class="w"><span>Composed,</span></span> <span class="w"><span>never drawn.</span></span></h3><p class="sys__d"><span class="w blk"><span>Top bar, sidebar nav, page-header cards, page states, stat groups — all components, never loose frames. In Figma screens contain only instances; in code, pages import only library components.</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>04 · Product</span></span></span><h3 class="sys__t"><span class="w"><span>The system</span></span> <span class="w"><span>in use.</span></span></h3><p class="sys__d"><span class="w blk"><span>A treasury dashboard — 10 screens, a simulated user, and a 4-agent AI layer (Analyst · Risk · Forecaster · Advisor). <strong>The app imports 100% of its UI from the library;</strong> page files are pure composition.</span></span></p></div></div>
+        </div>
+        <nav class="stepper__nav" aria-label="System layers"><span class="stepper__fill"></span>
+          <button><i>01</i>Tokens</button><button><i>02</i>Components</button><button><i>03</i>Patterns</button><button><i>04</i>Product</button>
+        </nav>
       </div>
     </div>
-    <div class="tx__arrow">→</div>
-    <div class="tx__panel">
-      <div class="tx__lbl">② REACT CODE</div>
-      <pre class="tx__code" id="txCode">&lt;Button variant=<b>"primary"</b>&gt;Label&lt;/Button&gt;</pre>
+  </section>
+
+  <!-- ============ 02 TOKEN ARCHITECTURE ============ -->
+  <section class="c-sec" data-stop data-chapter="Token architecture">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>02</b> — Token architecture</span>
+        <h2 class="sec-title split">Three tiers, <em>one resolution path.</em></h2>
+      </div>
+      <p class="sec-lede reveal">A component never references a raw color. Every value resolves Primitive → Semantic (mode-aware) → Component — so a brand change or a theme flip is one edit, not a migration.</p>
     </div>
-    <div class="tx__arrow">→</div>
-    <div class="tx__panel">
-      <div class="tx__lbl">③ BOUND TOKENS</div>
-      <div id="txTokens"></div>
+    <div class="tiers">
+      <div class="tier glass reveal" style="--d:0"><div class="tier__h">① Primitive · raw scale</div>
+        <div class="tier__row"><i style="background:#ECF2FF"></i>color/primary/50</div><div class="tier__row"><i style="background:#85A4FF"></i>color/primary/300</div><div class="tier__row"><i style="background:#2E5CE6"></i>color/primary/500</div><div class="tier__row"><i style="background:#1D43B8"></i>color/primary/700</div><div class="tier__row m">118 variables · value only</div></div>
+      <span class="tier__arrow reveal" style="--d:1">→</span>
+      <div class="tier glass reveal" style="--d:2"><div class="tier__h">② Semantic · light / dark</div>
+        <div class="tier__row"><i style="background:#2E5CE6"></i>bg/brand-bold → primary/500</div><div class="tier__row"><i style="background:#1D43B8"></i>text/brand → primary/700</div><div class="tier__row"><i style="background:#161A20"></i>text/primary → neutral/900</div><div class="tier__row"><i style="background:#FFFFFF"></i>bg/surface → neutral/0</div><div class="tier__row m">81 variables · 2 modes</div></div>
+      <span class="tier__arrow reveal" style="--d:3">→</span>
+      <div class="tier glass reveal" style="--d:4"><div class="tier__h">③ Component · scoped alias</div>
+        <div class="tier__row"><i style="background:#2E5CE6"></i>button/primary-bg → bg/brand-bold</div><div class="tier__row"><i style="background:#FFFFFF"></i>button/primary-fg → text/on-brand</div><div class="tier__row"><i style="background:#DFE3EA"></i>input/border → border/default</div><div class="tier__row m">89 variables · alias only</div></div>
     </div>
-  </div>
+    <p class="note reveal"><strong style="color:var(--text)">Naming</strong> is <code>color/category/role-state</code> — <code>color/button/primary-bg-hover</code>, <code>color/text/secondary</code>. Components alias Semantic; Semantic aliases Primitive; a primitive never appears in a component. Flip the Semantic mode and all 81 tokens re-resolve at once.</p>
+  </section>
 
-  <div class="media-mid" style="padding:28px;background:var(--bg-2);border:1px solid var(--line);border-radius:6px;font-family:var(--mono);font-size:13px;color:var(--text-2);line-height:1.7;">
-    <span style="color:var(--mute)">// Button.figma.jsx — committed in the repo</span><br/>
-    figma.connect(Button, <span style="color:var(--gold)">'…?node-id=46-22'</span>, {<br/>
-    &nbsp;&nbsp;props: {<br/>
-    &nbsp;&nbsp;&nbsp;&nbsp;variant: figma.enum(<span style="color:var(--gold)">'Variant'</span>, { Primary:<span style="color:var(--gold)">'primary'</span>, … }),<br/>
-    &nbsp;&nbsp;&nbsp;&nbsp;size: figma.enum(<span style="color:var(--gold)">'Size'</span>, { Small:<span style="color:var(--gold)">'sm'</span>, Medium:<span style="color:var(--gold)">'md'</span>, Large:<span style="color:var(--gold)">'lg'</span> }),<br/>
-    &nbsp;&nbsp;},<br/>
-    &nbsp;&nbsp;example: (p) =&gt; &lt;Button variant={p.variant} size={p.size}&gt;Label&lt;/Button&gt;,<br/>
-    });
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">ACCESSIBILITY</span>
-  <h2 class="h-display">WCAG AA, <em>measured</em> — not claimed.</h2>
-  <p>Real contrast ratios from the shipped semantic tokens (computed, not estimated):</p>
-  <table class="a11y">
-    <thead><tr><th>Pair</th><th>Ratio</th><th>Level</th></tr></thead>
-    <tbody>
-      <tr><td><span class="sw" style="background:#161A20"></span>text/primary on bg/surface</td><td>17.5 : 1</td><td class="pass">AAA</td></tr>
-      <tr><td><span class="sw" style="background:#515868"></span>text/secondary on bg/surface</td><td>7.1 : 1</td><td class="pass">AAA</td></tr>
-      <tr><td><span class="sw" style="background:#2E5CE6"></span>text/on-brand on bg/brand-bold</td><td>5.5 : 1</td><td class="pass">AA</td></tr>
-      <tr><td><span class="sw" style="background:#1D43B8"></span>brand/fg on brand/subtle</td><td>7.4 : 1</td><td class="pass">AAA</td></tr>
-      <tr><td><span class="sw" style="background:#0C7741"></span>success/fg on success/bg</td><td>5.1 : 1</td><td class="pass">AA</td></tr>
-      <tr><td><span class="sw" style="background:#B92B30"></span>danger/fg on danger/bg</td><td>5.3 : 1</td><td class="pass">AA</td></tr>
-      <tr><td><span class="sw" style="background:#161A20"></span>text on surface · dark mode</td><td>16.4 : 1</td><td class="pass">AAA</td></tr>
-    </tbody>
-  </table>
-  <p style="margin-top:16px;color:var(--text-2);font-size:14px;">Status is never color-only — every badge and trend pairs an icon + label with the color. Interactive components carry a brand focus ring (Button, Input, Tabs, nav).</p>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">GOVERNANCE</span>
-  <h2 class="h-display">A system you can <em>contribute to</em>, not just admire.</h2>
-  <div class="gov">
-    <div class="gov__card"><h4>The one rule</h4><p>If a piece of UI can appear twice, it's a component — never a hand-drawn frame. Figma screens and code pages are composed only of instances / imports. Tokens are never hard-coded.</p></div>
-    <div class="gov__card"><h4>Adding a component</h4><ul><li>Reuse-check the library first.</li><li>Build the Figma component + React export together.</li><li>New value? add a Semantic token, alias it in the Component tier.</li><li>Author the Code Connect mapping; publish on the next release.</li></ul></div>
-    <div class="gov__card"><h4>Versioning · @jestaz/design-system</h4><div class="gov__code">v0.1.0 — 3-tier tokens + core components<br/>v0.2.0 — Data Table, Page States, AI components<br/>v0.3.0 — Icon library + Code Connect mappings<br/><span style="color:var(--mute)">// semver · breaking token renames = major</span></div></div>
-    <div class="gov__card"><h4>Enforced, not just documented</h4><p>The rules live in a committed governance skill (<code>jestaz-ds-governance</code>) so every future change — by me or an agent — stays component-driven, token-bound and instances-only.</p></div>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">04 / FEATURE WALKTHROUGH</span>
-  <h2 class="h-display">Not screenshots — <em>working features</em>, each explained.</h2>
-  <p class="lede">Three of the ten screens, in action — read what each does, then watch it happen.</p>
-
-  <div class="feat">
-    <div class="feat__copy">
-      <span class="n">→ AI ASSISTANT</span>
-      <h3>A 4-agent treasury copilot, grounded in the data.</h3>
-      <p>Ask in plain English; the question routes to the right specialists and the Advisor answers — with the agents it used shown as tags.</p>
-      <ul class="feat__pts">
-        <li>Tap a suggestion — “Analyze cash flow”, “Find unusual expenses”, “Forecast Q4”.</li>
-        <li>Routes across Analyst · Risk · Forecaster · Advisor.</li>
-        <li>Right rail surfaces live AI insights &amp; recommendations.</li>
-      </ul>
+  <!-- ============ 03 LIVE LIBRARY ============ -->
+  <section class="c-sec" data-stop data-chapter="One toggle">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>03</b> — The design system, live</span>
+        <h2 class="sec-title split">288 tokens, <em>one toggle.</em></h2>
+      </div>
+      <p class="sec-lede reveal">The component library, rendered from the shipped React code. Flip the mode and all 81 semantic tokens re-theme together — light to dark in a single move. Try it.</p>
     </div>
-    <div class="feat__demo"><div class="embed-frame"><div class="embed-bar"><i style="background:#F76D6D"></i><i style="background:#F6C744"></i><i style="background:#54C588"></i><span class="u">meridian.app/assistant</span></div>
-      <img class="embed-shot" src="../site-media/meridian/gif/assistant.gif?v=2" alt="AI Assistant — asking the 4-agent copilot, agents shown as tags"/></div></div>
-  </div>
-
-  <div class="feat">
-    <div class="feat__copy">
-      <span class="n">→ TRANSACTIONS</span>
-      <h3>A sortable, filterable data table.</h3>
-      <p>Search, filter and page through activity across accounts — every cell built from library components.</p>
-      <ul class="feat__pts">
-        <li>Search by merchant or category — rows update as you type.</li>
-        <li>Cycle the Status filter (All / Completed / Pending / Failed).</li>
-        <li>Badge tones encode category &amp; status; paginate the footer.</li>
-      </ul>
+    <div class="embed reveal">
+      <div class="embed__bar"><i></i><i></i><i></i><span>jestaz-design-system · styleguide</span></div>
+      <iframe src="../meridian-app/index.html?v=7#/styleguide" title="Jestaz Design System — live components" loading="lazy"></iframe>
+      <button class="embed__shield" type="button" data-cursor="Try"><span>Click to interact with the live library</span></button>
     </div>
-    <div class="feat__demo"><div class="embed-frame"><div class="embed-bar"><i style="background:#F76D6D"></i><i style="background:#F6C744"></i><i style="background:#54C588"></i><span class="u">meridian.app/transactions</span></div>
-      <img class="embed-shot" src="../site-media/meridian/gif/transactions.gif" alt="Transactions — cycling the status filter, rows update live"/></div></div>
-  </div>
+    <p class="cap-mono reveal">Live React components · the demo's AI runs a deterministic mock; the real OpenAI 4-agent path ships in the code.</p>
+  </section>
 
-  <div class="feat">
-    <div class="feat__copy">
-      <span class="n">→ PAYMENTS</span>
-      <h3>A guided transfer flow that totals as you type.</h3>
-      <p>A four-step stepper, a transfer-details form, and a Review card that recomputes live.</p>
-      <ul class="feat__pts">
-        <li>Switch the From / To accounts.</li>
-        <li>Edit the amount — the Review summary updates instantly.</li>
-        <li>Stepper: Account ✓ · Verify ✓ · Fund · Review.</li>
-      </ul>
+  <!-- ============ 04 THE FIGMA FILE ============ -->
+  <section class="c-sec" data-stop data-chapter="The Figma file">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>04</b> — The Figma file</span>
+        <h2 class="sec-title split">Built solo — <em>nine pages,</em> 179 masters, governed.</h2>
+      </div>
+      <p class="sec-lede reveal">The source of truth: a structured file with multi-mode Variables, variant sets, component properties and an icon library. Every component in it is rebuilt as real React code — the full library is live in the chapter above.</p>
     </div>
-    <div class="feat__demo"><div class="embed-frame"><div class="embed-bar"><i style="background:#F76D6D"></i><i style="background:#F6C744"></i><i style="background:#54C588"></i><span class="u">meridian.app/payments</span></div>
-      <img class="embed-shot" src="../site-media/meridian/gif/payments.gif" alt="Payments — typing an amount, the Review total recomputes"/></div></div>
-  </div>
-
-
-  <p style="margin-top:30px;">The full set — all ten, every one pure composition over the library:</p>
-  <div class="comp-grid">
-    <div class="comp"><b>Overview</b>KPI cards · chart · donut · AI insights</div>
-    <div class="comp"><b>Accounts</b>page-header card · data table</div>
-    <div class="comp"><b>Cards</b>BankCard · freeze switch · limit bar</div>
-    <div class="comp"><b>Payments</b>stepper · form · review card</div>
-    <div class="comp"><b>Transactions</b>filters · table · pagination</div>
-    <div class="comp"><b>Reports</b>stat cards · report table</div>
-    <div class="comp"><b>Insights</b>stat cards · chart · key insights</div>
-    <div class="comp"><b>AI Assistant</b>chat · agent tags · sidebar</div>
-    <div class="comp"><b>Settings</b>tabs · toggle rows · save bar</div>
-    <div class="comp"><b>Support</b>contact form · FAQ · live chat</div>
-  </div>
-</section>
-
-<section class="proj-section">
-  <span class="eyebrow">05 / DECISIONS &amp; TRADEOFFS</span>
-  <h2 class="h-display">Every choice is a <em>killed alternative</em>.</h2>
-  <div class="proj-points" style="grid-template-columns:repeat(2,1fr);gap:24px;">
-    <div class="proj-point"><span class="n">→ THEMING</span><h4>Semantic modes, not duplicate dark components.</h4><p><strong>Chose:</strong> one component set; dark is a mode on the Semantic collection. <strong>Cost:</strong> every component must bind to semantic tokens — discipline upfront. <strong>Win:</strong> theming is one toggle, zero duplication, 81 tokens re-resolve at once.</p></div>
-    <div class="proj-point"><span class="n">→ VARIANTS</span><h4>One variant set, not many components.</h4><p><strong>Chose:</strong> Button = Variant × Size (15). <strong>Ruled out:</strong> separate Primary/Secondary components — the matrix would sprawl. <strong>Guardrail:</strong> icons are instance-swap + boolean props, not new variants, so the matrix stays small.</p></div>
-    <div class="proj-point"><span class="n">→ ICONS</span><h4>One component per icon + instance-swap.</h4><p><strong>Chose:</strong> a dedicated Icon library, swapped into buttons / nav / inputs. <strong>Ruled out:</strong> baked-in glyphs (un-swappable, duplicated). <strong>Cost:</strong> more components; <strong>win:</strong> one source, referenced everywhere.</p></div>
-    <div class="proj-point"><span class="n">→ THE PRODUCT</span><h4>The app imports the library — no local UI.</h4><p><strong>Chose:</strong> the dashboard consumes <code>@jestaz/design-system</code>; pages are pure composition. <strong>Cost:</strong> a real package boundary to maintain. <strong>Win:</strong> proves the system is consumable, not just drawable.</p></div>
-  </div>
-</section>
-
-<nav class="proj-next">
-  <div>
-    <span class="label">[ PREVIOUS ]</span>
-    <a href="rag.html" data-magnet="0.1">← Visual <span class="sub">RAG Memory Map</span></a>
-  </div>
-  <div style="text-align:right;">
-    <span class="label">[ NEXT ]</span>
-    <a href="aipattern.html" data-magnet="0.1">The <span class="sub">Translator Pattern</span> →</a>
-  </div>
-</nav>
-
-<footer class="site-foot">
-  <div class="site-foot__grid">
-    <div class="site-foot__brand">
-      <div class="h-display">Jestaz Yao</div>
-      <div style="font-family:var(--mono);font-size:11px;color:var(--mute);">[ PRODUCT DESIGNER · NYC ]</div>
+    <div class="gallery reveal">
+      <div class="gallery__track">
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/meridian/figma/foundations.png" alt="Figma Foundations — color, type, spacing, elevation and data-viz tokens" loading="lazy" draggable="false" /></div><figcaption class="gcard__b"><b>Foundations</b><p>Color, type, spacing, elevation and data-viz tokens — every value a Variable.</p></figcaption></figure>
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/meridian/figma/button-set.png" alt="Figma Button component set — 15 variants, Variant × Size" loading="lazy" draggable="false" /></div><figcaption class="gcard__b"><b>Button set</b><p>15 variants — Variant × Size — with boolean and instance-swap icon slots.</p></figcaption></figure>
+        <figure class="gcard gcard--img glass"><div class="gcard__media"><img src="../site-media/meridian/figma/components-board.png" alt="Figma components board" loading="lazy" draggable="false" /></div><figcaption class="gcard__b"><b>Components board</b><p>179 masters across Foundations, Primitives, Components, Patterns, States, Data Table, Auth and Dashboard.</p></figcaption></figure>
+      </div>
+      <div class="gallery__hint"><span>Drag or swipe →</span><span>03 frames</span></div>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ WORK</span>
-      <a href="meridian.html">Meridian · Treasury Design System</a>
-      <a href="rag.html">Visual RAG Memory Map</a>
-      <a href="../index.html#selected">All projects</a>
+  </section>
+
+  <!-- ============ 05 ADVANCED FIGMA ============ -->
+  <section class="c-sec" data-stop data-chapter="Figma craft">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>05</b> — Advanced Figma</span>
+        <h2 class="sec-title split">Built with Figma's <em>system primitives</em> — not hand-drawn frames.</h2>
+      </div>
+      <p class="sec-lede reveal">Variables with modes, real component sets, component properties, an instance-swapped icon library, and Code Connect.</p>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ ELSEWHERE</span>
-      <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+    <div class="adv">
+      <article class="adv__c glass reveal" style="--d:0"><span class="adv__k">Variables · 3 collections</span><h3>288 variables, light / dark.</h3><p>Primitives → Semantic (two modes) → Component. One mode toggle re-themes the whole product — tokens, not styles.</p>
+        <div class="adv__demo"><span class="af-sw" style="background:#2E5CE6"></span><span class="af-sw" style="background:#119651"></span><span class="af-sw" style="background:#CE8400"></span><span class="af-sw" style="background:#DA3A3F"></span><span class="af-sw" style="background:#161A20"></span><span class="af-sw" style="background:#DFE3EA"></span></div></article>
+      <article class="adv__c glass reveal" style="--d:1"><span class="adv__k">Component sets</span><h3>Variants, not copies.</h3><p>Button = 15 variants (Variant × Size). Badge 6 tones, Input 4 states, KPICard up/down — authored as proper variant sets.</p>
+        <div class="adv__demo"><span class="af-btn" style="background:#2E5CE6;color:#fff">Primary</span><span class="af-btn" style="background:#fff;color:#161A20;border:1px solid #DFE3EA">Secondary</span><span class="af-btn" style="background:#ECF2FF;color:#1D43B8">Subtle</span><span class="af-btn" style="background:#DA3A3F;color:#fff">Danger</span></div></article>
+      <article class="adv__c glass reveal" style="--d:2"><span class="adv__k">Component properties</span><h3>Boolean + instance-swap slots.</h3><p>Button exposes leading/trailing icon (BOOLEAN) and icon source (INSTANCE_SWAP); NavItem swaps its own icon. No baked-in glyphs.</p>
+        <div class="adv__demo"><span class="af-btn" style="background:#2E5CE6;color:#fff">Label</span><span class="af-btn" style="background:#2E5CE6;color:#fff">＋ Label</span><span class="cap-mono" style="margin:0">Leading icon ⇄</span></div></article>
+      <article class="adv__c glass reveal" style="--d:3"><span class="adv__k">Icon library</span><h3>One component per icon.</h3><p>A dedicated Icon/ library, instance-swapped into buttons, nav and inputs — referenced across the system, never re-drawn.</p>
+        <div class="adv__demo"><span class="af-code">Icon/home · Icon/card · Icon/chart · Icon/bell · Icon/search</span></div></article>
+      <article class="adv__c glass reveal" style="--d:4"><span class="adv__k">Auto-layout · governance</span><h3>Screens are instances only.</h3><p>179 masters across 9 pages. If it can appear twice, it's a component.</p>
+        <div class="adv__demo"><span class="af-code">179 masters · 779 instances · 0 hand-drawn</span></div></article>
+      <article class="adv__c glass reveal" style="--d:5"><span class="adv__k">Code Connect</span><h3>27 components mapped to code.</h3><p>Each maps to its React export with variant→prop translation — engineering copies a working component, not a redraw.</p>
+        <div class="adv__demo"><span class="af-code">figma.connect(Button, '…node-id=46-22', {…})</span></div></article>
     </div>
-    <div class="site-foot__col">
-      <span class="k">→ CONTACT</span>
-      <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+  </section>
+
+  <!-- ============ 06 THE BRIDGE ============ -->
+  <section class="c-sec" data-stop data-chapter="The bridge">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>06</b> — The bridge · Code Connect</span>
+        <h2 class="sec-title split">Figma and code, <em>pointing at each other.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Code Connect maps each Figma component to its React export and translates variant props to code props, so Dev Mode shows the real snippet — handoff with zero re-draw. Pick a variant:</p>
     </div>
-  </div>
-  <div class="site-foot__legal">
-    <span>[ © 2026 JESTAZ YAO ]</span>
-    <span>NEW YORK CITY · WORKING GLOBALLY</span>
+    <div class="tx reveal" id="tx">
+      <div class="tx__panel glass"><div class="tx__lbl">① COMPONENT</div><span class="tx__btn" id="txBtn">Primary</span>
+        <div class="tx__chips"><button class="tx__chip on" data-k="primary">Primary</button><button class="tx__chip" data-k="secondary">Secondary</button><button class="tx__chip" data-k="subtle">Subtle</button><button class="tx__chip" data-k="danger">Danger</button></div></div>
+      <div class="tx__arrow">→</div>
+      <div class="tx__panel glass"><div class="tx__lbl">② REACT CODE</div><pre class="tx__code" id="txCode">&lt;Button variant=<b>"primary"</b>&gt;Label&lt;/Button&gt;</pre></div>
+      <div class="tx__arrow">→</div>
+      <div class="tx__panel glass"><div class="tx__lbl">③ BOUND TOKENS</div><div id="txTokens"></div></div>
+    </div>
+    <pre class="codeblock glass reveal"><span class="c">// Button.figma.jsx — committed in the repo</span>
+figma.connect(Button, <span class="s">'…?node-id=46-22'</span>, {
+  props: {
+    variant: figma.enum(<span class="s">'Variant'</span>, { Primary: <span class="s">'primary'</span>, … }),
+    size: figma.enum(<span class="s">'Size'</span>, { Small: <span class="s">'sm'</span>, Medium: <span class="s">'md'</span>, Large: <span class="s">'lg'</span> }),
+  },
+  example: (p) =&gt; &lt;Button variant={p.variant} size={p.size}&gt;Label&lt;/Button&gt;,
+});</pre>
+    <p class="note reveal"><strong style="color:var(--text)">Status, plainly:</strong> 27 components are mapped and committed (<code>code-connect/*.figma.jsx</code>) — every component the code library implements; the rest of the Figma file is screen-level composition with nothing to bind. Going live in Dev Mode is gated to Figma's Organization / Enterprise plan — I verified this against Figma's publish API: the mappings validate, the plan tier is the only gate. The repo ships publish-ready (<code>npx figma connect publish</code>); I left it un-published rather than overstate it.</p>
+  </section>
+
+  <!-- ============ 07 ACCESSIBILITY ============ -->
+  <section class="c-sec" data-stop data-chapter="Accessibility">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>07</b> — Accessibility</span>
+        <h2 class="sec-title split">WCAG AA, <em>measured</em> — not claimed.</h2>
+      </div>
+      <p class="sec-lede reveal">Real contrast ratios from the shipped semantic tokens — computed, not estimated. Status is never color-only: every badge and trend pairs an icon and a label with the color, and interactive components carry a brand focus ring.</p>
+    </div>
+    <div class="a11y">
+      <div class="a11y__t glass reveal" style="--d:0"><div class="a11y__sw" style="background:#FFFFFF;color:#161A20">Aa · text/primary</div><div class="a11y__r"><b>17.5:1</b><span class="a11y__lv">AAA</span></div><span class="a11y__n">text/primary on bg/surface</span></div>
+      <div class="a11y__t glass reveal" style="--d:1"><div class="a11y__sw" style="background:#FFFFFF;color:#515868">Aa · text/secondary</div><div class="a11y__r"><b>7.1:1</b><span class="a11y__lv">AAA</span></div><span class="a11y__n">text/secondary on bg/surface</span></div>
+      <div class="a11y__t glass reveal" style="--d:2"><div class="a11y__sw" style="background:#2E5CE6;color:#FFFFFF">Aa · on-brand</div><div class="a11y__r"><b>5.5:1</b><span class="a11y__lv">AA</span></div><span class="a11y__n">text/on-brand on bg/brand-bold</span></div>
+      <div class="a11y__t glass reveal" style="--d:3"><div class="a11y__sw" style="background:#ECF2FF;color:#1D43B8">Aa · brand/fg</div><div class="a11y__r"><b>7.4:1</b><span class="a11y__lv">AAA</span></div><span class="a11y__n">brand/fg on brand/subtle</span></div>
+      <div class="a11y__t glass reveal" style="--d:4"><div class="a11y__sw" style="background:#E7F6EE;color:#0C7741">Aa · success</div><div class="a11y__r"><b>5.1:1</b><span class="a11y__lv">AA</span></div><span class="a11y__n">success/fg on success/bg</span></div>
+      <div class="a11y__t glass reveal" style="--d:5"><div class="a11y__sw" style="background:#FDECEC;color:#B92B30">Aa · danger</div><div class="a11y__r"><b>5.3:1</b><span class="a11y__lv">AA</span></div><span class="a11y__n">danger/fg on danger/bg</span></div>
+      <div class="a11y__t glass reveal" style="--d:6"><div class="a11y__sw" style="background:#161A20;color:#EAEAEC">Aa · dark mode</div><div class="a11y__r"><b>16.4:1</b><span class="a11y__lv">AAA</span></div><span class="a11y__n">text on surface · dark mode</span></div>
+      <div class="a11y__t glass reveal" style="--d:7"><div class="a11y__sw" style="background:transparent;color:var(--text);border:1px dashed var(--line-2)">◎ focus ring</div><div class="a11y__r"><b>7/7</b><span class="a11y__lv">PASS</span></div><span class="a11y__n">Button · Input · Tabs · nav</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 08 GOVERNANCE ============ -->
+  <section class="c-sec" data-stop data-chapter="Governance">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>08</b> — Governance</span>
+        <h2 class="sec-title split">A system you can <em>contribute to,</em> not just admire.</h2>
+      </div>
+      <p class="sec-lede reveal">Rules that survive the next person — or the next agent — touching the library.</p>
+    </div>
+    <div class="gov">
+      <div class="gov__c glass reveal" style="--d:0"><h3>The one rule</h3><p>If a piece of UI can appear twice, it's a component — never a hand-drawn frame. Screens and pages are composed only of instances / imports. Tokens are never hard-coded.</p></div>
+      <div class="gov__c glass reveal" style="--d:1"><h3>Adding a component</h3><ul><li>Reuse-check the library first.</li><li>Build the Figma component and the React export together.</li><li>New value? Add a Semantic token, alias it in the Component tier.</li><li>Author the Code Connect mapping; publish on the next release.</li></ul></div>
+      <div class="gov__c glass reveal" style="--d:2"><h3>Versioning</h3><div class="gov__code">@jestaz/design-system<br/>v0.1.0 — 3-tier tokens + core<br/>v0.2.0 — Data Table, Page States, AI<br/>v0.3.0 — Icons + Code Connect<br/><span style="color:var(--mute)">// semver · token renames = major</span></div></div>
+      <div class="gov__c glass reveal" style="--d:3"><h3>Enforced, not documented</h3><p>The rules live in a committed governance skill (<code>jestaz-ds-governance</code>), so every future change — by me or an agent — stays component-driven, token-bound and instances-only.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 09 FEATURES ============ -->
+  <section class="stepper" data-stop data-chapter="Working features">
+    <div class="stepper__pin">
+      <div class="stepper__stage">
+        <div class="stepper__head">
+          <div>
+            <span class="eyebrow"><b>09</b> — Feature walkthrough</span>
+            <h2>Not screenshots — <em>working features,</em> each explained. Three of the ten screens, in action.</h2>
+          </div>
+          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span></span><small>/ 03</small></div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>→ AI ASSISTANT</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>A 4-agent treasury copilot, grounded in the data.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">Ask in plain English; the question routes to the right specialists and the Advisor answers — with the agents it used shown as tags.</p>
+              <ul class="fe__pts step__fade" style="--d:2"><li>Tap “Analyze cash flow”, “Find unusual expenses”, “Forecast Q4”.</li><li>Routes across Analyst · Risk · Forecaster · Advisor.</li><li>Right rail surfaces live AI insights and recommendations.</li></ul></div>
+            <div class="fe__frame"><img src="../site-media/meridian/gif/assistant.gif?v=2" alt="AI Assistant — asking the 4-agent copilot, agents shown as tags" loading="lazy" /></div>
+          </div></div>
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>→ TRANSACTIONS</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>A sortable, filterable data table.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">Search, filter and page through activity across accounts — every cell built from library components.</p>
+              <ul class="fe__pts step__fade" style="--d:2"><li>Search by merchant or category — rows update as you type.</li><li>Cycle the status filter: All / Completed / Pending / Failed.</li><li>Badge tones encode category and status; paginate the footer.</li></ul></div>
+            <div class="fe__frame"><img src="../site-media/meridian/gif/transactions.gif" alt="Transactions — cycling the status filter, rows update live" loading="lazy" /></div>
+          </div></div>
+          <div class="step"><div class="fe">
+            <div><span class="fe__n"><span class="w"><span>→ PAYMENTS</span></span></span>
+              <h3 class="fe__h"><span class="w blk"><span>A guided transfer flow that totals as you type.</span></span></h3>
+              <p class="fe__p step__fade" style="--d:1">A four-step stepper, a transfer-details form, and a Review card that recomputes live.</p>
+              <ul class="fe__pts step__fade" style="--d:2"><li>Switch the From / To accounts.</li><li>Edit the amount — the Review summary updates instantly.</li><li>Stepper: Account ✓ · Verify ✓ · Fund · Review.</li></ul></div>
+            <div class="fe__frame"><img src="../site-media/meridian/gif/payments.gif" alt="Payments — typing an amount, the Review total recomputes" loading="lazy" /></div>
+          </div></div>
+        </div>
+        <nav class="stepper__nav" aria-label="Features"><span class="stepper__fill"></span>
+          <button><i>01</i>AI Assistant</button><button><i>02</i>Transactions</button><button><i>03</i>Payments</button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10 DECISIONS ============ -->
+  <section class="c-sec" data-stop data-chapter="Decisions">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>10</b> — Decisions &amp; tradeoffs</span>
+        <h2 class="sec-title split">Every choice is a <em>killed alternative.</em></h2>
+      </div>
+      <div class="reveal">
+        <p class="sec-lede" style="margin-top:0">All ten screens are pure composition over the library:</p>
+        <div class="screens" style="margin-top:18px"><span><b>Overview</b>KPIs · chart · AI</span><span><b>Accounts</b>table</span><span><b>Cards</b>freeze · limits</span><span><b>Payments</b>stepper</span><span><b>Transactions</b>filters</span><span><b>Reports</b>stats</span><span><b>Insights</b>chart</span><span><b>Assistant</b>chat · agents</span><span><b>Settings</b>tabs · toggles</span><span><b>Support</b>FAQ · chat</span></div>
+      </div>
+    </div>
+    <div class="dec">
+      <article class="dec__c glass reveal" style="--d:0"><span class="dec__k">Theming</span><h3>Semantic modes, not duplicate dark components.</h3>
+        <div class="dec__row"><span>Chose</span>One component set; dark is a mode on the Semantic collection.</div><div class="dec__row"><span>Cost</span>Every component must bind to semantic tokens — discipline upfront.</div><div class="dec__row"><span>Win</span>Theming is one toggle, zero duplication, 81 tokens re-resolve at once.</div></article>
+      <article class="dec__c glass reveal" style="--d:1"><span class="dec__k">Variants</span><h3>One variant set, not many components.</h3>
+        <div class="dec__row"><span>Chose</span>Button = Variant × Size (15).</div><div class="dec__row"><span>Ruled out</span>Separate Primary / Secondary components — the matrix would sprawl.</div><div class="dec__row"><span>Guard</span>Icons are instance-swap + boolean props, not new variants.</div></article>
+      <article class="dec__c glass reveal" style="--d:2"><span class="dec__k">Icons</span><h3>One component per icon + instance-swap.</h3>
+        <div class="dec__row"><span>Chose</span>A dedicated Icon library, swapped into buttons, nav and inputs.</div><div class="dec__row"><span>Ruled out</span>Baked-in glyphs — un-swappable, duplicated.</div><div class="dec__row"><span>Win</span>More components, but one source referenced everywhere.</div></article>
+      <article class="dec__c glass reveal" style="--d:3"><span class="dec__k">The product</span><h3>The app imports the library — no local UI.</h3>
+        <div class="dec__row"><span>Chose</span>The dashboard consumes <code>@jestaz/design-system</code>; pages are pure composition.</div><div class="dec__row"><span>Cost</span>A real package boundary to maintain.</div><div class="dec__row"><span>Win</span>Proves the system is consumable, not just drawable.</div></article>
+    </div>
+  </section>
+
+  <!-- ============ NEXT ============ -->
+  <section class="next" data-stop data-chapter="Next case" style="--next:#B9A4FF">
+    <span class="next__k">Next case · 03 / 08</span>
+    <a class="next__link" href="mystnight.html" data-transition data-cursor="Enter">
+      <span class="next__title">MystNight</span>
+      <span class="next__sub">The AI that hosts a murder mystery.</span>
+    </a>
+    <div class="next__row">
+      <a class="btn btn--solid" href="mystnight.html" data-transition>Open the case study</a>
+      <a class="btn" href="linger.html" data-transition>← Previous · Linger</a>
+      <a class="btn" href="../index.html#work" data-transition>All work</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__row">
+    <span>© 2026 Jestaz Yao</span>
+    <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="https://github.com/ChengzhiYao" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+    <a href="#" data-top>Back to top ↑</a>
   </div>
 </footer>
 
-<script>
-  (function(){
-    var stage = document.getElementById('mdStage');
-    if(!stage) return;
-    function fmt(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
-    function countUp(){
-      stage.querySelectorAll('.md-kpi .n').forEach(function(el){
-        var to = +el.getAttribute('data-to'), dur = 1400, t0 = null;
-        function step(t){ if(!t0) t0 = t; var k = Math.min((t-t0)/dur,1); var e = 1-Math.pow(1-k,3);
-          el.textContent = fmt(to*e); if(k<1) requestAnimationFrame(step); }
-        requestAnimationFrame(step);
-      });
-    }
-    var done = false;
-    function play(){ if(done) return; done = true; stage.classList.add('play'); countUp(); }
-    if('IntersectionObserver' in window){
-      new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) play(); }); }, {threshold:.35}).observe(stage);
-    } else { play(); }
-  })();
-</script>
-
-<script>
-  (function(){
-    var btn=document.getElementById('txBtn'), code=document.getElementById('txCode'),
-        toks=document.getElementById('txTokens'), wrap=document.getElementById('tx');
-    if(!btn||!wrap) return;
-    var chips=wrap.querySelectorAll('.tx__chip');
-    var V=[
-      {k:'primary',  label:'Primary',   bg:'#2E5CE6', fg:'#fff', bd:'none', toks:[['color/button/primary-bg','#2E5CE6'],['color/button/primary-fg','#FFFFFF'],['radius/lg','8px']]},
-      {k:'secondary',label:'Secondary', bg:'#FFFFFF', fg:'#161A20', bd:'1px solid #DFE3EA', toks:[['color/button/secondary-bg','#FFFFFF'],['color/button/secondary-border','#DFE3EA'],['color/button/secondary-fg','#161A20']]},
-      {k:'subtle',   label:'Subtle',    bg:'#ECF2FF', fg:'#1D43B8', bd:'none', toks:[['color/button/subtle-bg','#ECF2FF'],['color/button/subtle-fg','#1D43B8'],['radius/lg','8px']]},
-      {k:'danger',   label:'Danger',    bg:'#DA3A3F', fg:'#fff', bd:'none', toks:[['color/button/danger-bg','#DA3A3F'],['color/button/danger-fg','#FFFFFF'],['radius/lg','8px']]}
-    ];
-    function render(v){
-      btn.textContent=v.label; btn.style.background=v.bg; btn.style.color=v.fg; btn.style.border=v.bd;
-      code.innerHTML='&lt;Button variant=<b>"'+v.k+'"</b>&gt;Label&lt;/Button&gt;';
-      toks.innerHTML=v.toks.map(function(t){ var c=t[1].charAt(0)==='#'?t[1]:'transparent';
-        return '<div class="tx__tok"><i style="background:'+c+'"></i>'+t[0]+' · '+t[1]+'</div>'; }).join('');
-      chips.forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-k')===v.k); });
-    }
-    var i=0; render(V[0]);
-    function start(){ if(btn._t) return; btn._t=setInterval(function(){ i=(i+1)%V.length; render(V[i]); }, 2200); }
-    if('IntersectionObserver' in window){
-      new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) start(); }); },{threshold:.4}).observe(wrap);
-    } else start();
-  })();
-</script>
-
-<script src="../js/main.js"></script>
-<script>
-  /* keep the portfolio custom cursor following over same-origin iframes */
-  (function(){
-    function hook(f){ try{
-      var d=f.contentDocument||f.contentWindow.document;
-      var st=d.createElement('style'); st.textContent='*{cursor:none!important}'; if(d.head)d.head.appendChild(st);
-      d.addEventListener('mousemove',function(e){
-        var r=f.getBoundingClientRect();
-        window.dispatchEvent(new MouseEvent('mousemove',{clientX:r.left+e.clientX,clientY:r.top+e.clientY}));
-      },{passive:true});
-    }catch(err){} }
-    document.querySelectorAll('iframe.embed-app').forEach(function(f){
-      f.addEventListener('load',function(){ hook(f); });
-      try{ if(f.contentDocument&&f.contentDocument.readyState==='complete') hook(f); }catch(e){}
-    });
-  })();
-</script>
+<noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
+<script src="../js/vendor/lenis.min.js"></script>
+<script type="module" src="../js/cases/meridian.js?v=1"></script>
 </body>
 </html>
