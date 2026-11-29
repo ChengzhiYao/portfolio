@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/home.css?v=1" />
+<link rel="stylesheet" href="css/home.css?v=3" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
 <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
@@ -189,20 +189,20 @@
         </div>
 
         <!-- media frames -->
-        <div class="work__media" data-cursor="View">
-          <div class="work__frame-ui" aria-hidden="true">
-            <span class="dots"><i></i><i></i><i></i></span>
-            <span class="url" data-work-url>lingers.app</span>
-            <span class="rec"><i></i>LIVE</span>
-          </div>
-          <div class="work__frames">
-            <a class="mframe is-active" href="projects/linger.html" data-transition aria-label="Open Linger case study">
-              <video src="site-media/linger/linger-life-engine.mp4" poster="site-media/linger/life-engine-poster.jpg" muted loop playsinline preload="none" data-lazy-video></video>
+        <!-- 3D carousel: the case studies orbit the current project's particle form -->
+        <div class="ring" data-cursor="View">
+          <div class="ring__stage">
+            <a class="rcard" style="--i:0" href="projects/linger.html" data-transition aria-label="Open Linger case study">
+              <span class="rcard__bar" aria-hidden="true"><i></i><i></i><i></i><em>lingers.app</em><b>01</b></span>
+              <span class="rcard__media "><video src="site-media/linger/linger-life-engine.mp4" poster="site-media/linger/life-engine-poster.jpg" muted loop playsinline preload="none"></video></span>
             </a>
-            <a class="mframe" href="projects/meridian.html" data-transition aria-label="Open Meridian case study">
-              <img src="site-media/meridian/insights.png" alt="Meridian treasury dashboard, insights view" loading="lazy" />
+            <a class="rcard" style="--i:1" href="projects/meridian.html" data-transition aria-label="Open Meridian case study">
+              <span class="rcard__bar" aria-hidden="true"><i></i><i></i><i></i><em>meridian · react library</em><b>02</b></span>
+              <span class="rcard__media "><img src="site-media/meridian/insights.png" alt="Meridian treasury dashboard, insights view" loading="lazy" /></span>
             </a>
-            <a class="mframe mframe--svg" href="projects/mystnight.html" data-transition aria-label="Open MystNight case study"><svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+            <a class="rcard" style="--i:2" href="projects/mystnight.html" data-transition aria-label="Open MystNight case study">
+              <span class="rcard__bar" aria-hidden="true"><i></i><i></i><i></i><em>mystnight.com</em><b>03</b></span>
+              <span class="rcard__media rcard__media--svg"><svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
             <defs>
               <radialGradient id="mn-glow" cx="50%" cy="35%" r="55%">
                 <stop offset="0%" stop-color="#8E7DEF" stop-opacity=".50"/>
@@ -273,19 +273,25 @@
             <line x1="332" y1="170" x2="358" y2="170" class="mn-arrow"/>
 
             <text x="20" y="376" class="mn-l">every case generated live · never the same twice · shipped &amp; monetized</text>
-          </svg></a>
-            <a class="mframe mframe--phones" href="projects/bitez.html" data-transition aria-label="Open Bitez case study">
-              <img src="site-media/home/bitez-1.jpg" alt="Bitez welcome screen" loading="lazy" />
+          </svg></span>
+            </a>
+            <a class="rcard" style="--i:3" href="projects/bitez.html" data-transition aria-label="Open Bitez case study">
+              <span class="rcard__bar" aria-hidden="true"><i></i><i></i><i></i><em>app store · bitez</em><b>04</b></span>
+              <span class="rcard__media rcard__media--phones"><img src="site-media/home/bitez-1.jpg" alt="Bitez welcome screen" loading="lazy" />
               <img src="site-media/home/bitez-2.jpg" alt="Bitez pick with budget honesty" loading="lazy" />
-              <img src="site-media/home/bitez-3.jpg" alt="Bitez calibration with live data" loading="lazy" />
+              <img src="site-media/home/bitez-3.jpg" alt="Bitez calibration with live data" loading="lazy" /></span>
             </a>
-            <a class="mframe" href="demon-rising/index.html" data-transition aria-label="Open Demon Rising case study">
-              <img src="site-media/home/demon.jpg" alt="Demon Rising: The Council, in-game screenshot" loading="lazy" />
+            <a class="rcard" style="--i:4" href="demon-rising/index.html" data-transition aria-label="Open Demon Rising case study">
+              <span class="rcard__bar" aria-hidden="true"><i></i><i></i><i></i><em>steam · demon rising</em><b>05</b></span>
+              <span class="rcard__media "><img src="site-media/home/demon.jpg" alt="Demon Rising: The Council, in-game screenshot" loading="lazy" /></span>
             </a>
-            <a class="mframe" href="projects/director.html" data-transition aria-label="Open Director case study">
-              <img src="site-media/director/supply-chain-mas-graph-running.png" alt="Director multi-agent graph running" loading="lazy" />
+            <a class="rcard" style="--i:5" href="projects/director.html" data-transition aria-label="Open Director case study">
+              <span class="rcard__bar" aria-hidden="true"><i></i><i></i><i></i><em>director · supply chain mas</em><b>06</b></span>
+              <span class="rcard__media "><img src="site-media/director/supply-chain-mas-graph-running.png" alt="Director multi-agent graph running" loading="lazy" /></span>
             </a>
-            <a class="mframe mframe--svg" href="projects/rag.html" data-transition aria-label="Open Visual RAG Memory Map case study"><svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+            <a class="rcard" style="--i:6" href="projects/rag.html" data-transition aria-label="Open Visual RAG Memory Map case study">
+              <span class="rcard__bar" aria-hidden="true"><i></i><i></i><i></i><em>visual rag · memory map</em><b>07</b></span>
+              <span class="rcard__media rcard__media--svg"><svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
             <defs>
               <!-- Subtle dot-grid background for coordinate space -->
               <pattern id="rag-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -464,8 +470,11 @@
             <!-- Footer signal: live query strip -->
             <line x1="24" y1="370" x2="516" y2="370" class="axis"/>
             <text x="24" y="386" class="micro">QUERY · &quot;rewrite this passage in my voice&quot; → cluster: style · top-K=5 · ~38ms</text>
-          </svg></a>
-            <a class="mframe mframe--svg" href="projects/aipattern.html" data-transition aria-label="Open The Translator Pattern case study"><svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+          </svg></span>
+            </a>
+            <a class="rcard" style="--i:7" href="projects/aipattern.html" data-transition aria-label="Open The Translator Pattern case study">
+              <span class="rcard__bar" aria-hidden="true"><i></i><i></i><i></i><em>pattern · llm translates, code decides</em><b>08</b></span>
+              <span class="rcard__media rcard__media--svg"><svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
             <defs>
               <style>
                 .tp-box   { fill: #131318; stroke: rgba(255,255,255,.14); stroke-width: 1; }
@@ -534,9 +543,10 @@
             <text x="460" y="336" class="tp-lbl" text-anchor="middle">log · escalate</text>
 
             <text x="20" y="376" class="tp-lbl">6/6 attacks blocked · 0 hallucinated approvals across 3 runs</text>
-          </svg></a>
+          </svg></span>
+            </a>
           </div>
-          <div class="work__wipe" aria-hidden="true"></div>
+          <div class="ring__floor" aria-hidden="true"></div>
         </div>
 
         <!-- copy blocks -->
@@ -785,6 +795,6 @@
 
 <noscript><style>.intro,.curtain,.cursor{display:none!important}</style></noscript>
 <script src="js/vendor/lenis.min.js"></script>
-<script type="module" src="js/home.js?v=1"></script>
+<script type="module" src="js/home.js?v=3"></script>
 </body>
 </html>

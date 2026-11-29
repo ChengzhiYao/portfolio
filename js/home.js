@@ -64,7 +64,7 @@ const docTop = el => el.getBoundingClientRect().top + getScroll();
 const work = $('#work');
 const pin = $('.work__pin');
 const projs = $$('.proj');
-const frames = $$('.mframe');
+const frames = $$('.rcard');
 const navBtns = $$('.work__nav button');
 const N_WORK = projs.length;
 let vh = innerHeight, pinTop = 0, stops = [], secs = [];
@@ -106,14 +106,14 @@ function sceneAt(s) {
 const CAM = [
   [0.00, .06, 6.6, 1.95, .15],   // hero
   [0.70, .18, 8.2, 2.35, -.55],  // capabilities
-  [1.30, .10, 6.2, .80, .30],   // linger
-  [1.90, .20, 7.3, .75, .20],   // meridian
-  [2.50, .05, 6.2, .80, .30],   // mystnight
-  [3.10, .16, 6.0, .80, .30],   // bitez
-  [3.70, .12, 6.6, .80, .30],   // demon rising
-  [4.30, .24, 6.4, .80, .30],   // director
-  [4.90, .05, 6.6, .80, .30],   // rag
-  [5.50, .10, 7.0, .70, .25],   // translator
+  [1.30, .10, 6.8, .72, .55],   // linger
+  [1.90, .20, 7.9, .72, .55],   // meridian
+  [2.50, .05, 6.8, .72, .55],   // mystnight
+  [3.10, .16, 6.6, .72, .55],   // bitez
+  [3.70, .12, 7.2, .72, .55],   // demon rising
+  [4.30, .24, 7.0, .72, .55],   // director
+  [4.90, .05, 7.2, .72, .55],   // rag
+  [5.50, .10, 7.6, .72, .55],   // translator
   [6.05, .46, 7.0, 0.00, .20],   // archive
   [6.60, .14, 6.6, 1.90, .55],   // about
   [7.15, .00, 6.9, 2.05, .10],   // contact
@@ -137,10 +137,10 @@ function camForHome(i, c, small) {
    --------------------------------------------------------- */
 const roll = $('[data-roll]');
 const catEl = $('[data-work-cat]');
-const urlEl = $('[data-work-url]');
 const navFill = $('[data-nav-fill]');
-const wipe = $('.work__wipe');
-const media = $('.work__media');
+const ring = $('.ring'), ringStage = $('.ring__stage');
+const STEP = 360 / 8;
+let ringA = 0;
 let curProj = 0;
 
 function setProject(k) {
@@ -151,10 +151,7 @@ function setProject(k) {
   navBtns.forEach((b, i) => b.classList.toggle('is-active', i === k));
   roll.style.setProperty('--k', k);
   work.style.setProperty('--accent', ACCENT[k]);
-  media.style.setProperty('--glow', ACCENT[k] + '55');
   catEl.textContent = projs[k].dataset.cat;
-  urlEl.textContent = projs[k].dataset.url;
-  wipe.classList.remove('go'); void wipe.offsetWidth; wipe.classList.add('go');
   syncVideos();
 }
 let stageVisible = false;
@@ -170,6 +167,26 @@ work.style.setProperty('--accent', ACCENT[0]);
 projs.forEach((p, i) => { if (i > 0) p.classList.add('is-after'); });
 frames.forEach((f, i) => { if (i > 0) f.classList.add('is-after'); });
 navBtns.forEach((b, i) => b.addEventListener('click', () => scrollToY(pinTop + i * vh + 2, 1.6)));
+frames.forEach((f, i) => f.addEventListener('click', e => {
+  if (i === curProj) return;            // the front card opens its case study
+  e.preventDefault(); e.stopImmediatePropagation();
+  scrollToY(pinTop + i * vh + 2, 1.4);  // a side card rotates to the front
+}, true));
+
+/* ring: every card's depth, light and focus come from its angle to the viewer */
+function updateRing(p, mouseNX, mouseNY) {
+  const target = -p * STEP;
+  ringA = reduce ? target : lerp(ringA, target, .14);
+  const tiltX = -11 + mouseNY * 3, tiltY = mouseNX * 4;
+  ringStage.style.transform = `translateZ(calc(var(--R) * -1)) rotateX(${tiltX.toFixed(2)}deg) rotateY(${(ringA + tiltY).toFixed(3)}deg)`;
+  frames.forEach((f, i) => {
+    let rel = ((i * STEP + ringA) % 360 + 540) % 360 - 180;   // -180..180, 0 = facing you
+    const c = Math.cos(rel * Math.PI / 180), front = Math.max(0, c);
+    f.style.opacity = (.12 + .88 * Math.pow(front, 1.6)).toFixed(3);
+    f.style.filter = `blur(${((1 - front) * 5).toFixed(2)}px) brightness(${(.45 + .55 * front).toFixed(3)})`;
+    f.classList.toggle('is-front', Math.abs(rel) < STEP / 2);
+  });
+}
 
 /* ---------------------------------------------------------
    10 · UI wiring
@@ -277,13 +294,11 @@ function frame(now) {
   for (const [sel, y] of secs) if (s >= y) navSel = sel;
   if (navSel !== lastNav) { lastNav = navSel; navLinks.forEach(a => a.classList.toggle('is-active', a.dataset.scroll === navSel)); }
 
-  // media breathes during a morph so the form behind it reads
-  const inWorkSeg = st.i >= 2 && st.i < 2 + N_WORK - 1;
-  const br = inWorkSeg ? Math.sin(st.mt * Math.PI) : 0;
-  media.style.setProperty('--br', br.toFixed(3));
-  // media tilt
-  if (fine && !reduce) { media.style.setProperty('--ry', (mouse.nx * -3.5).toFixed(2) + 'deg'); media.style.setProperty('--rx', (mouse.ny * 2.5).toFixed(2) + 'deg'); }
-
+  // the carousel turns with the scroll, holding on each project while its form settles
+  {
+    const raw = clamp((s - pinTop) / vh, 0, N_WORK - 1), k0 = Math.floor(raw), u = raw - k0;
+    updateRing(k0 + smooth(.22, .86, u), mouse.nx, mouse.ny);
+  }
   // cursor
   if (fine) {
     mouse.rx = lerp(mouse.rx, mouse.x, .18); mouse.ry = lerp(mouse.ry, mouse.y, .18);
