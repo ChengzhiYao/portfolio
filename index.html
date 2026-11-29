@@ -505,8 +505,8 @@
 
             <!-- Validator -->
             <rect class="tp-box" x="400" y="70" width="120" height="46" rx="4"/>
-            <text x="460" y="92" class="tp-tx" text-anchor="middle">Validator</text>
-            <text x="460" y="106" class="tp-lbl" text-anchor="middle">schema · range · policy</text>
+            <text x="460" y="92" class="tp-tx" text-anchor="middle">Code · decides</text>
+            <text x="460" y="106" class="tp-lbl" text-anchor="middle">rules · audit log</text>
 
             <line x1="140" y1="93" x2="170" y2="93" class="tp-arr" marker-end="url(#tp-arrow)"/>
             <line x1="370" y1="93" x2="400" y2="93" class="tp-arr" marker-end="url(#tp-arrow)"/>
@@ -514,35 +514,35 @@
             <!-- Gates -->
             <text x="20" y="160" class="tp-lbl">4 gates · deterministic</text>
             <rect class="tp-box" x="20"  y="172" width="115" height="52" rx="4"/>
-            <text x="77" y="194" class="tp-tx" text-anchor="middle">Schema</text>
-            <text x="77" y="210" class="tp-lbl" text-anchor="middle">/01 · typed</text>
+            <text x="77" y="194" class="tp-tx" text-anchor="middle">Intent</text>
+            <text x="77" y="210" class="tp-lbl" text-anchor="middle">/01 · json schema</text>
             <rect class="tp-box" x="148" y="172" width="115" height="52" rx="4"/>
-            <text x="205" y="194" class="tp-tx" text-anchor="middle">Range</text>
-            <text x="205" y="210" class="tp-lbl" text-anchor="middle">/02 · bounded</text>
+            <text x="205" y="194" class="tp-tx" text-anchor="middle">Params</text>
+            <text x="205" y="210" class="tp-lbl" text-anchor="middle">/02 · never guess</text>
             <rect class="tp-box" x="276" y="172" width="115" height="52" rx="4"/>
-            <text x="333" y="194" class="tp-tx" text-anchor="middle">Policy</text>
-            <text x="333" y="210" class="tp-lbl" text-anchor="middle">/03 · gated</text>
+            <text x="333" y="194" class="tp-tx" text-anchor="middle">Confidence</text>
+            <text x="333" y="210" class="tp-lbl" text-anchor="middle">/03 · ≥ 0.80</text>
             <rect class="tp-box-a" x="404" y="172" width="115" height="52" rx="4"/>
-            <text x="461" y="194" class="tp-tx" text-anchor="middle">Sandbox</text>
-            <text x="461" y="210" class="tp-gold" text-anchor="middle">/04 · simulated</text>
+            <text x="461" y="194" class="tp-tx" text-anchor="middle">Policy</text>
+            <text x="461" y="210" class="tp-gold" text-anchor="middle">/04 · plain code</text>
 
             <!-- Output rails -->
             <line x1="20" y1="262" x2="520" y2="262" stroke="rgba(255,255,255,.08)"/>
             <text x="20" y="284" class="tp-lbl">output rail</text>
 
             <rect class="tp-box-a" x="20" y="300" width="220" height="44" rx="4"/>
-            <text x="130" y="320" class="tp-tx" text-anchor="middle">ACCEPT</text>
+            <text x="130" y="320" class="tp-tx" text-anchor="middle">EXECUTE</text>
             <text x="130" y="336" class="tp-gold" text-anchor="middle">deterministic · executed</text>
 
             <rect class="tp-box" x="260" y="300" width="120" height="44" rx="4"/>
-            <text x="320" y="320" class="tp-tx" text-anchor="middle">REVISE</text>
-            <text x="320" y="336" class="tp-lbl" text-anchor="middle">retry · &lt;3</text>
+            <text x="320" y="320" class="tp-tx" text-anchor="middle">CLARIFY</text>
+            <text x="320" y="336" class="tp-lbl" text-anchor="middle">0.60 – 0.80 · ask</text>
 
             <rect class="tp-box" x="400" y="300" width="120" height="44" rx="4"/>
-            <text x="460" y="320" class="tp-tx" text-anchor="middle">REJECT</text>
-            <text x="460" y="336" class="tp-lbl" text-anchor="middle">log · escalate</text>
+            <text x="460" y="320" class="tp-tx" text-anchor="middle">ESCALATE</text>
+            <text x="460" y="336" class="tp-lbl" text-anchor="middle">&lt; 0.60 · human</text>
 
-            <text x="20" y="376" class="tp-lbl">6/6 attacks blocked · 0 hallucinated approvals across 3 runs</text>
+            <text x="20" y="376" class="tp-lbl">6/6 adversarial tests blocked · 0 hallucinated refunds</text>
           </svg></span>
             </a>
           </div>
