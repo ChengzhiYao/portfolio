@@ -1,405 +1,208 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Jestaz Yao — Senior Product Designer · Design Systems & AI · NYC</title>
 <meta name="description" content="Senior product designer in New York. I build enterprise design systems — tokens, governed components, Figma↔code — and the AI decision layer inside the products that consume them." />
-<meta name="theme-color" content="#08080A" />
-
+<meta name="theme-color" content="#050507" />
 <meta property="og:title" content="Jestaz Yao — Senior Product Designer · Design Systems & AI" />
-<meta property="og:description" content="I build enterprise design systems and the AI decisions inside products — tokens to components to the running product." />
+<meta property="og:description" content="I design the decisions AI products make — not just the screens." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://www.jestazyao.com/" />
 <meta property="og:image" content="site-media/meridian/insights.png" />
 <meta name="twitter:card" content="summary_large_image" />
-
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/styles.css?v=4" />
-
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308080A'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/home.css?v=1" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
-<!-- Background layers -->
-<div class="dotgrid"></div>
-<div class="vignette"></div>
+<!-- ======= persistent 3D world ======= -->
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fx-scrim" aria-hidden="true"></div>
+<div class="fx-grain" aria-hidden="true"></div>
+<div class="fx-scan" aria-hidden="true"></div>
 
-<!-- Loader -->
-<div class="loader" aria-hidden="true">
-  <div class="loader__brand">Jestaz<span class="dot">.</span></div>
-  <div class="loader__progress">[ INITIALIZING · NYC · 2026 ]</div>
-</div>
-
-<!-- HUD: top-left brand + status -->
-<div class="hud hud-tl">
-  <a class="hud__brand" href="index.html">Jestaz<span class="dot"></span></a>
-  <span class="hud__sep">/</span>
-  <span class="hud__live"><span class="led"></span>OPEN · AVAILABLE NOW</span>
-</div>
-
-<!-- HUD: top-right nav pills -->
-<div class="hud hud-tr">
-  <nav class="hud__nav">
-    <a class="hud__chip is-active" href="#hero" data-jump="#hero" data-magnet="0.18">Home</a>
-    <a class="hud__chip" href="demon-rising/index.html" data-magnet="0.18">Game</a>
-    <a class="hud__chip" href="projects/director.html" data-magnet="0.18">AI System</a>
-    <a class="hud__chip" href="#selected" data-jump="#selected" data-magnet="0.18">Works</a>
-    <a class="hud__chip" href="#about" data-jump="#about" data-magnet="0.18">About</a>
-    <a class="hud__chip" href="#contact" data-jump="#contact" data-magnet="0.18">Contact</a>
-  </nav>
-  <button class="hud__menu-btn" aria-label="Toggle menu">Menu</button>
-</div>
-
-<!-- HUD: bottom-left coordinates -->
-<div class="hud hud-bl">
-  <span>40.7128°N · 74.0060°W</span>
-  <span class="hud__sep">/</span>
-  <span data-clock>--:--:--</span>
-  <span class="hud__sep">/</span>
-  <span>NYC</span>
-</div>
-
-<!-- HUD: bottom-right scroll readout -->
-<div class="hud hud-br">
-  <div class="scroll-readout">
-    <span class="count"><strong>001</strong> <span class="max">/ 013</span></span>
-    <div class="rail"></div>
-    <span class="hint">drag · wheel · arrows</span>
+<!-- ======= intro ======= -->
+<div class="intro" aria-hidden="true">
+  <div class="intro__row">
+    <span class="intro__brand">JESTAZ<i>.</i></span>
+    <span class="intro__pct"><b data-pct>000</b>%</span>
+  </div>
+  <div class="intro__bar"><span></span></div>
+  <div class="intro__row intro__row--sub">
+    <span>INITIALIZING DECISION FIELD</span>
+    <span>NYC · 40.7128°N</span>
   </div>
 </div>
 
-<main class="h-scroll" id="h-scroll">
-  <div class="h-scroll__track">
+<!-- ======= page-leave curtain ======= -->
+<div class="curtain" aria-hidden="true"><span class="curtain__label">LOADING CASE STUDY</span></div>
 
-    <!-- ============ PANEL 01 — HERO ============ -->
-    <section class="panel panel--hero" id="hero">
-      <div class="panel__index"><strong>[ 01 ]</strong> · INDEX</div>
-      <div class="panel__edge">PORTFOLIO · 2026</div>
-      <div class="panel__ruler"><span>NYC</span><span>EST 2019</span><span>DESIGN SYSTEMS</span><span>AI SYSTEMS</span></div>
+<!-- ======= cursor ======= -->
+<div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><em class="cursor__label"></em></span></div>
 
-      <div class="hero__wrap">
-        <div class="hero__status">
-          <span class="dot"></span>
-          <span>[ AVAILABLE NOW ] / NYC / DESIGN SYSTEMS · AI · PRODUCT</span>
-        </div>
+<!-- ======= nav ======= -->
+<header class="nav">
+  <a class="nav__brand" href="#top" data-scroll="#top">Jestaz Yao<i></i></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#work" data-scroll="#work"><span>Work</span></a>
+    <a href="#capabilities" data-scroll="#capabilities"><span>Capabilities</span></a>
+    <a href="#selected" data-scroll="#selected"><span>Archive</span></a>
+    <a href="#about" data-scroll="#about"><span>About</span></a>
+    <a href="demon-rising/index.html" data-transition><span>Game ↗</span></a>
+    <a href="Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener"><span>Résumé ↗</span></a>
+  </nav>
+  <a class="nav__cta" href="#contact" data-scroll="#contact"><span class="led"></span>Available now</a>
+  <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+</header>
 
-        <h1 class="h-display hero__title">
-          <span class="reveal-line"><span class="reveal-inner">I design the <em>decisions</em></span></span>
-          <span class="reveal-line"><span class="reveal-inner">AI <em>products</em> make —</span></span>
-          <span class="reveal-line"><span class="reveal-inner">not just the screens.</span></span>
-        </h1>
+<!-- ======= HUD ======= -->
+<div class="hud hud--bl" aria-hidden="true">
+  <span>40.7128°N · 74.0060°W</span><span class="hud__sep">/</span><span data-clock>--:--:--</span><span class="hud__sep">/</span><span>NYC</span>
+</div>
+<div class="hud hud--br" aria-hidden="true">
+  <span class="hud__scene"><b data-scene-n>00</b> <span data-scene-name>INDEX</span></span>
+  <span class="hud__rail"><i data-progress></i></span>
+</div>
+<div class="hud hud--side" aria-hidden="true">
+  <span data-cam>CAM θ 000° · φ 00°</span>
+</div>
 
-        <p class="hero__sub">
-          I build enterprise design systems — tokens, governed components, Figma↔code — and design the line where AI meets real consequences. <strong>What the model is allowed to decide. What has to be a rule. How the system shows its work.</strong> Recent case studies span design systems, multi-agent systems, and LLM policy architecture.
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" data-scene="hero" data-label="INDEX">
+    <div class="hero__inner">
+      <div class="hero__status reveal" style="--d:0">
+        <span class="chip"><span class="led"></span>Open to senior product / AI design roles</span>
+        <span class="chip chip--ghost">NYC · Remote</span>
+      </div>
+
+      <h1 class="hero__title">
+        <span class="line"><span class="reveal-up" style="--d:1">I design the <em>decisions</em></span></span>
+        <span class="line"><span class="reveal-up" style="--d:2">AI products make —</span></span>
+        <span class="line"><span class="reveal-up" style="--d:3">not just the <span class="outline">screens.</span></span></span>
+      </h1>
+
+      <div class="hero__foot">
+        <p class="hero__sub reveal" style="--d:4">
+          <strong>Jestaz Yao</strong> — senior product designer. I build enterprise design systems — tokens, governed components, Figma↔code — and design the line where AI meets real consequences: <span class="hl">what the model may decide, what has to be a rule, and how the system shows its work.</span>
         </p>
-
-        <div class="hero__meta">
-          <div class="hero__meta-cell">
-            <span class="k">→ BASED IN</span>
-            <span class="v">New York City <span class="sep">·</span> working globally</span>
-          </div>
-          <div class="hero__meta-cell">
-            <span class="k">→ FOCUS</span>
-            <span class="v">Design systems <span class="sep">·</span> AI decision architecture <span class="sep">·</span> dashboards</span>
-          </div>
-          <div class="hero__meta-cell">
-            <span class="k">→ LATEST</span>
-            <span class="v"><a href="projects/director.html">Director · Supply Chain MAS</a> <span class="sep">·</span> Apr 2026</span>
-          </div>
-          <div class="hero__meta-cell">
-            <span class="k">→ BACKGROUND</span>
-            <span class="v">5 yrs <span class="sep">·</span> B2B <span class="sep">·</span> social <span class="sep">·</span> finance <span class="sep">·</span> a11y</span>
-          </div>
-        </div>
+        <dl class="hero__meta reveal" style="--d:5">
+          <div><dt>Based in</dt><dd>New York City · working globally</dd></div>
+          <div><dt>Focus</dt><dd>Design systems · AI decision architecture · dashboards</dd></div>
+          <div><dt>Latest</dt><dd><a href="projects/linger.html" data-transition>Linger · live on web, iOS, Android</a></dd></div>
+          <div><dt>Background</dt><dd>5 yrs · B2B · social · finance · a11y</dd></div>
+        </dl>
       </div>
-    </section>
+    </div>
 
-    <!-- ============ PANEL 02 — CAPABILITIES ============ -->
-    <section class="panel" id="capabilities">
-      <div class="panel__index"><strong>[ 02 ]</strong> · WHAT I DO</div>
-      <div class="panel__edge">4 PILLARS</div>
-      <div class="panel__ruler"><span>DESIGN SYSTEMS</span><span>AI DECISIONS</span><span>DASHBOARDS</span><span>SHIPS IN CODE</span></div>
-      <div class="caps">
-        <div class="caps__head">
-          <span class="eyebrow">CAPABILITIES</span>
-          <h2 class="h-display caps__title">I design the <em>system</em> — and the <em>AI decisions</em> inside it.</h2>
-          <p class="caps__lede">Four things I do end-to-end: the tokens and components, the AI decision layer, the data-heavy product that consumes them, and the code it all ships in.</p>
-        </div>
-        <div class="caps__grid">
-          <div class="cap">
-            <span class="cap__ghost">01</span>
-            <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-            <h4>Design Systems &amp; Tokens</h4>
-            <p>3-tier tokens · Figma Variables (light/dark) · governed component libraries · Figma↔code via Code Connect · semantic versioning &amp; governance · WCAG-AA baked in.</p>
-            <div class="cap__proof"><a href="projects/meridian.html" data-magnet="0.08">Meridian →</a></div>
-          </div>
-          <div class="cap">
-            <span class="cap__ghost">02</span>
-            <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6.9 17 11M7 17.1 17 13"/></svg>
-            <h4>AI Decision Architecture</h4>
-            <p>Multi-agent orchestration · intent taxonomies · policy &amp; confidence gating · structured outputs · grounded, legible, fallback-first behavior.</p>
-            <div class="cap__proof"><a href="projects/director.html" data-magnet="0.08">Director</a> · <a href="projects/aipattern.html" data-magnet="0.08">Translator</a> · <a href="projects/mystnight.html" data-magnet="0.08">MystNight</a></div>
-          </div>
-          <div class="cap">
-            <span class="cap__ghost">03</span>
-            <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M8 14v3M13 9v8M18 5v12"/></svg>
-            <h4>Data-heavy Product &amp; Dashboards</h4>
-            <p>Treasury &amp; analytics dashboards · KPIs &amp; data-viz · configurators · permission-gated, high-stakes B2B flows.</p>
-            <div class="cap__proof"><a href="projects/meridian.html" data-magnet="0.08">Meridian</a> · <a href="projects/mechapro.html" data-magnet="0.08">MechaPro</a> · <a href="projects/sage.html" data-magnet="0.08">SAGE</a></div>
-          </div>
-          <div class="cap">
-            <span class="cap__ghost">04</span>
-            <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
-            <h4>Designs in Code</h4>
-            <p>I ship, not just hand off — published React component libraries, SwiftUI apps, and TypeScript / Python prototypes that prove the design works in production.</p>
-            <div class="cap__proof"><a href="projects/meridian.html" data-magnet="0.08">React lib</a> · <a href="projects/bitez.html" data-magnet="0.08">SwiftUI</a> · <a href="projects/director.html" data-magnet="0.08">FastAPI</a></div>
-          </div>
-        </div>
-        <div class="caps__proof-bar">
-          <span><b>Live</b> on the App Store</span>
-          <span><b>Shipped</b> on Steam · 86% completion</span>
-          <span><b>$38K</b> in 30 days</span>
-          <span><b>288</b> tokens / <b>179</b> components</span>
-          <span><b>WCAG 2.1 AA</b> measured</span>
-        </div>
-      </div>
-    </section>
+    <a class="hero__scroll" href="#capabilities" data-scroll="#capabilities" aria-label="Scroll to explore">
+      <span class="hero__scroll-line"><i></i></span><span>Scroll to explore</span>
+    </a>
+  </section>
 
-    <!-- ============ PANEL 02 — FEATURED INTRO ============ -->
-    <section class="panel">
-      <div class="panel__index"><strong>[ 03 ]</strong> · OVERVIEW</div>
-      <div class="panel__edge">2026 · IN DEPTH</div>
-      <div class="panel__ruler"><span>SEVEN CASE STUDIES</span><span>MYSTNIGHT · NEWEST</span><span>6 SHIPPED · 1 BETA</span></div>
+  <!-- ================= MARQUEE ================= -->
+  <div class="marquee" aria-label="Proof points">
+    <div class="marquee__track">
+      <span><b>Live</b> on the App Store</span><i>✦</i>
+      <span><b>Shipped</b> on Steam · 86% completion</span><i>✦</i>
+      <span><b>$38K</b> in 30 days</span><i>✦</i>
+      <span><b>288</b> tokens · <b>179</b> components</span><i>✦</i>
+      <span><b>F1 0.94</b> router benchmark</span><i>✦</i>
+      <span><b>6/6</b> adversarial prompts blocked</span><i>✦</i>
+      <span><b>WCAG 2.1 AA</b> measured</span><i>✦</i>
+      <span aria-hidden="true"><b>Live</b> on the App Store</span><i>✦</i>
+      <span aria-hidden="true"><b>Shipped</b> on Steam · 86% completion</span><i>✦</i>
+      <span aria-hidden="true"><b>$38K</b> in 30 days</span><i>✦</i>
+      <span aria-hidden="true"><b>288</b> tokens · <b>179</b> components</span><i>✦</i>
+      <span aria-hidden="true"><b>F1 0.94</b> router benchmark</span><i>✦</i>
+      <span aria-hidden="true"><b>6/6</b> adversarial prompts blocked</span><i>✦</i>
+      <span aria-hidden="true"><b>WCAG 2.1 AA</b> measured</span><i>✦</i>
+    </div>
+  </div>
 
-      <div class="featured-intro">
-        <div class="featured-intro__copy">
-          <span class="eyebrow">FEATURED WORK</span>
-          <h2 class="h-display featured-intro__title">
-            Seven case studies about the <em>hardest part</em> of AI design — deciding what the model doesn't decide.
-          </h2>
-          <p class="featured-intro__sub">
-            All seven started from the same observation: LLM products fail in predictable ways. These are the design responses when you take that seriously — shipped, working code, not mockups.
-          </p>
-        </div>
+  <!-- ================= CAPABILITIES ================= -->
+  <section class="caps" id="capabilities" data-scene="caps" data-label="CAPABILITIES">
+    <div class="sec-head">
+      <span class="eyebrow reveal"><b>01</b> — Capabilities</span>
+      <h2 class="sec-title split">I design the <em>system</em> — and the <em>AI decisions</em> inside it.</h2>
+      <p class="sec-lede reveal">Four things I do end-to-end: the tokens and components, the AI decision layer, the data-heavy product that consumes them, and the code it all ships in.</p>
+    </div>
 
-        <div class="featured-intro__list">
-          <div class="ftabs">
-            <button class="ftab is-active" data-cat="all">All <i>7</i></button>
-            <button class="ftab" data-cat="ds">Design Systems <i>1</i></button>
-            <button class="ftab" data-cat="product">AI Products <i>2</i></button>
-            <button class="ftab" data-cat="system">AI Systems <i>4</i></button>
-          </div>
-          <a href="projects/linger.html" class="featured-intro__row" data-magnet="0.05" data-cat="product">
-            <span class="n">/01</span>
-            <span class="t">Linger · <span class="gold">AI with a life of its own</span></span>
-            <span class="d"><b class="cat">AI PRODUCT</b> · founder · live on web, iOS, Android</span>
-            <span class="y">10 MIN</span>
-          </a>
-          <a href="projects/meridian.html" class="featured-intro__row" data-magnet="0.05" data-cat="ds">
-            <span class="n">/02</span>
-            <span class="t">Meridian · <span class="gold">Treasury Design System</span></span>
-            <span class="d"><b class="cat">DESIGN SYSTEM</b> · 3-tier tokens · 179 components</span>
-            <span class="y">7 MIN</span>
-          </a>
-          <a href="projects/mystnight.html" class="featured-intro__row" data-magnet="0.05" data-cat="product">
-            <span class="n">/03</span>
-            <span class="t">MystNight · <span class="gold">AI Game Master</span></span>
-            <span class="d"><b class="cat">AI PRODUCT</b> · live AI host · real-time 2-player</span>
-            <span class="y">10 MIN</span>
-          </a>
-          <a href="projects/bitez.html" class="featured-intro__row" data-magnet="0.05" data-cat="product">
-            <span class="n">/04</span>
-            <span class="t">Bitez · <span class="gold">iOS · Product AI</span></span>
-            <span class="d"><b class="cat">AI PRODUCT</b> · on-device LLM · graceful fallback</span>
-            <span class="y">11 MIN</span>
-          </a>
-          <a href="demon-rising/index.html" class="featured-intro__row" data-magnet="0.05" data-cat="system">
-            <span class="n">/05</span>
-            <span class="t">Demon Rising · <span class="gold">The Council</span></span>
-            <span class="d"><b class="cat">AI SYSTEM</b> · LLM in the loop · fallback design</span>
-            <span class="y">9 MIN</span>
-          </a>
-          <a href="projects/director.html" class="featured-intro__row" data-magnet="0.05" data-cat="system">
-            <span class="n">/06</span>
-            <span class="t">Director · <span class="gold">Supply Chain MAS</span></span>
-            <span class="d"><b class="cat">AI SYSTEM</b> · multi-agent · eval-driven</span>
-            <span class="y">10 MIN</span>
-          </a>
-          <a href="projects/rag.html" class="featured-intro__row" data-magnet="0.05" data-cat="system">
-            <span class="n">/07</span>
-            <span class="t">Visual RAG <span class="gold">Memory Map</span></span>
-            <span class="d"><b class="cat">AI SYSTEM</b> · AI memory · retrieval UX</span>
-            <span class="y">6 MIN</span>
-          </a>
-          <a href="projects/aipattern.html" class="featured-intro__row" data-magnet="0.05" data-cat="system">
-            <span class="n">/08</span>
-            <span class="t">The <span class="gold">Translator Pattern</span></span>
-            <span class="d"><b class="cat">AI PATTERN</b> · design pattern · AI + policy</span>
-            <span class="y">8 MIN</span>
-          </a>
-        </div>
-      </div>
-    </section>
+    <div class="caps__grid">
+      <article class="cap glass reveal" style="--d:0">
+        <div class="cap__top"><span class="cap__n">01</span>
+          <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <h3>Design Systems &amp; Tokens</h3>
+        <p>3-tier tokens · Figma Variables (light/dark) · governed component libraries · Figma↔code via Code Connect · semantic versioning &amp; governance · WCAG-AA baked in.</p>
+        <div class="cap__proof"><a href="projects/meridian.html" data-transition>Meridian →</a></div>
+      </article>
+      <article class="cap glass reveal" style="--d:1">
+        <div class="cap__top"><span class="cap__n">02</span>
+          <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6.9 17 11M7 17.1 17 13"/></svg></div>
+        <h3>AI Decision Architecture</h3>
+        <p>Multi-agent orchestration · intent taxonomies · policy &amp; confidence gating · structured outputs · grounded, legible, fallback-first behavior.</p>
+        <div class="cap__proof"><a href="projects/director.html" data-transition>Director</a> · <a href="projects/aipattern.html" data-transition>Translator</a> · <a href="projects/mystnight.html" data-transition>MystNight</a></div>
+      </article>
+      <article class="cap glass reveal" style="--d:2">
+        <div class="cap__top"><span class="cap__n">03</span>
+          <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M8 14v3M13 9v8M18 5v12"/></svg></div>
+        <h3>Data-heavy Product &amp; Dashboards</h3>
+        <p>Treasury &amp; analytics dashboards · KPIs &amp; data-viz · configurators · permission-gated, high-stakes B2B flows.</p>
+        <div class="cap__proof"><a href="projects/meridian.html" data-transition>Meridian</a> · <a href="projects/mechapro.html" data-transition>MechaPro</a> · <a href="projects/sage.html" data-transition>SAGE</a></div>
+      </article>
+      <article class="cap glass reveal" style="--d:3">
+        <div class="cap__top"><span class="cap__n">04</span>
+          <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></div>
+        <h3>Designs in Code</h3>
+        <p>I ship, not just hand off — published React component libraries, SwiftUI apps, and TypeScript / Python prototypes that prove the design works in production.</p>
+        <div class="cap__proof"><a href="projects/meridian.html" data-transition>React lib</a> · <a href="projects/bitez.html" data-transition>SwiftUI</a> · <a href="projects/director.html" data-transition>FastAPI</a></div>
+      </article>
+    </div>
+  </section>
 
-        <!-- ============ Featured: Linger ============ -->
-    <section class="panel" id="linger">
-      <div class="panel__index"><strong>[ 04 ]</strong> · FEATURED / 01</div>
-      <div class="panel__edge">2026 · 8 MIN READ · LIVE AT LINGERS.APP</div>
-      <div class="panel__ruler"><span>NEXT.JS · SUPABASE</span><span>PROACTIVE AI</span><span>EMOTIONAL VOICE</span><span>LIFE ENGINE R&amp;D</span></div>
-      <div class="featured">
-        <a href="projects/linger.html" class="featured__media-main" aria-label="Open Linger case study" style="background:#08080A; overflow:hidden;">
-          <video src="site-media/linger/linger-life-engine.mp4" poster="site-media/linger/life-engine-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Linger life engine film" style="width:100%; height:100%; object-fit:cover; display:block;"></video>
-        </a>
+  <!-- ================= WORK (pinned, continuous) ================= -->
+  <section class="work" id="work" data-label="WORK" style="--count:8">
+    <div class="work__intro">
+      <span class="eyebrow reveal"><b>02</b> — Featured work · 2026</span>
+      <h2 class="sec-title split">Eight case studies about the <em>hardest part</em> of AI design — deciding what the model doesn't decide.</h2>
+      <p class="sec-lede reveal">LLM products fail in predictable ways. These are the design responses when you take that seriously — shipped, working code, not mockups.</p>
+    </div>
 
-        <div class="featured__copy">
-          <div class="featured__tags">
-            <span class="featured__tag is-filled">FEATURED</span>
-            <span class="featured__tag">Founder</span>
-            <span class="featured__tag">Consumer AI</span>
-            <span class="featured__tag">Voice</span>
-          </div>
+    <div class="work__pin">
+      <div class="work__stage">
 
-          <h2 class="h-display featured__title">
-            Linger · <span class="sub">an AI with a life of its own.</span>
-          </h2>
-
-          <p class="featured__desc">
-            Every character has a job, friends, a schedule and a time zone. They <strong>text first</strong>, get busy, sleep, leave you on read, send voice notes in the mood of the moment and remember what you said. Code decides <em>whether and when</em> they speak; the model only decides <em>what</em>. Designed and built solo, live on web, iOS and Android.
-          </p>
-
-          <div class="featured__meta">
-            <span>ROLE <span class="sep">·</span> <strong>Founder · design + full-stack</strong></span>
-            <span>YEAR <span class="sep">·</span> <strong>2026</strong></span>
-            <span>READ <span class="sep">·</span> <strong>8 min</strong></span>
-          </div>
-
-          <div class="featured__ctas">
-            <a href="projects/linger.html" class="featured__link" data-magnet="0.12">Read the case study →</a>
-            <a href="https://www.lingers.app" target="_blank" rel="noopener" class="featured__link" data-magnet="0.12" style="margin-left:18px;">Try it live →</a>
+        <div class="work__head">
+          <span class="work__label">Featured / <span class="work__cat" data-work-cat>AI Product</span></span>
+          <div class="work__count" aria-hidden="true">
+            <span class="work__count-roll" data-roll>
+              <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span>
+            </span>
+            <span class="work__count-max">/ 08</span>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ============ PANEL — Featured: Meridian ============ -->
-    <section class="panel" id="meridian">
-      <div class="panel__index"><strong>[ 05 ]</strong> · FEATURED / 02</div>
-      <div class="panel__edge">2026 · 7 MIN READ · DESIGN SYSTEM</div>
-      <div class="panel__ruler"><span>3-TIER TOKENS</span><span>179 COMPONENTS</span><span>FIGMA ↔ CODE</span><span>LIGHT · DARK</span></div>
-      <div class="featured">
-        <a href="projects/meridian.html" class="featured__media-main" aria-label="Open Meridian case study">
-          <svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="width:100%; height:100%;">
-            <defs>
-              <style>
-                .ms-l { font-family: 'Geist Mono', monospace; font-size: 8px; letter-spacing: .07em; fill: #8A8A92; }
-                .ms-bn { font-family: 'Geist', sans-serif; font-size: 11px; font-weight: 500; }
-              </style>
-            </defs>
-
-            <text x="20" y="26" font-family="Geist Mono, monospace" font-size="10" letter-spacing="2" fill="#8A8A92">MERIDIAN · design system · tokens → components → product</text>
-            <line x1="20" y1="38" x2="520" y2="38" stroke="rgba(255,255,255,.08)"/>
-
-            <!-- (1) primitive ramp -->
-            <text x="20" y="62" class="ms-l">① PRIMITIVES · raw scale</text>
-            <rect x="20"  y="70" width="22" height="20" rx="4" fill="#ECF2FF"/>
-            <rect x="46"  y="70" width="22" height="20" rx="4" fill="#C9D8FF"/>
-            <rect x="72"  y="70" width="22" height="20" rx="4" fill="#85A4FF"/>
-            <rect x="98"  y="70" width="22" height="20" rx="4" fill="#5C82F0"/>
-            <rect x="124" y="70" width="22" height="20" rx="4" fill="#2E5CE6"/>
-            <rect x="150" y="70" width="22" height="20" rx="4" fill="#1D43B8"/>
-            <rect x="176" y="70" width="22" height="20" rx="4" fill="#13307F"/>
-            <rect x="210" y="70" width="22" height="20" rx="4" fill="#FFFFFF"/>
-            <rect x="236" y="70" width="22" height="20" rx="4" fill="#DFE3EA"/>
-            <rect x="262" y="70" width="22" height="20" rx="4" fill="#6E6E78"/>
-            <rect x="288" y="70" width="22" height="20" rx="4" fill="#161A20" stroke="rgba(255,255,255,.18)"/>
-            <text x="330" y="84" class="ms-l">118 variables · blue + neutral</text>
-
-            <!-- (2) components from variant sets -->
-            <text x="20" y="124" class="ms-l">② COMPONENTS · from variant sets</text>
-            <rect x="20" y="134" width="118" height="34" rx="8" fill="#2E5CE6"/>
-            <text x="79" y="156" class="ms-bn" fill="#FFFFFF" text-anchor="middle">Button</text>
-            <rect x="148" y="134" width="118" height="34" rx="8" fill="none" stroke="#3A3A44"/>
-            <text x="207" y="156" class="ms-bn" fill="#EAEAEC" text-anchor="middle">Secondary</text>
-            <rect x="276" y="134" width="160" height="34" rx="8" fill="#131318" stroke="#2A2A33"/>
-            <text x="288" y="155" class="ms-l" fill="#6E6E78">Amount</text>
-            <text x="424" y="156" font-family="Geist, sans-serif" font-size="11" fill="#EAEAEC" text-anchor="end">$40,000</text>
-            <rect x="448" y="140" width="40" height="22" rx="11" fill="#2E5CE6"/>
-            <circle cx="478" cy="151" r="8" fill="#FFFFFF"/>
-
-            <rect x="20" y="182" width="46" height="20" rx="10" fill="rgba(17,150,81,.16)" stroke="rgba(17,150,81,.5)"/>
-            <text x="43" y="195" class="ms-l" fill="#57E08F" text-anchor="middle">Live</text>
-            <rect x="74" y="182" width="34" height="20" rx="10" fill="rgba(46,92,230,.16)" stroke="rgba(46,92,230,.5)"/>
-            <text x="91" y="195" class="ms-l" fill="#6E9AFF" text-anchor="middle">AI</text>
-            <rect x="116" y="182" width="44" height="20" rx="10" fill="none" stroke="#3A3A44"/>
-            <text x="138" y="195" class="ms-l" fill="#8A8A92" text-anchor="middle">Beta</text>
-            <circle cx="184" cy="192" r="11" fill="#2E5CE6" stroke="#0D0D11" stroke-width="2"/>
-            <circle cx="200" cy="192" r="11" fill="#5C82F0" stroke="#0D0D11" stroke-width="2"/>
-            <circle cx="216" cy="192" r="11" fill="#1D43B8" stroke="#0D0D11" stroke-width="2"/>
-            <rect x="276" y="189" width="160" height="6" rx="3" fill="#2A2A33"/>
-            <rect x="276" y="189" width="104" height="6" rx="3" fill="#2E5CE6"/>
-
-            <!-- (3) one switch · light / dark — same card -->
-            <text x="20" y="240" class="ms-l">③ ONE SWITCH · light / dark — same component</text>
-            <rect x="20" y="250" width="240" height="120" rx="10" fill="#FAF7EF"/>
-            <text x="40" y="278" font-family="Geist Mono, monospace" font-size="8" letter-spacing=".08em" fill="#6E6E78">TOTAL BALANCE</text>
-            <text x="40" y="312" font-family="Geist, sans-serif" font-size="26" font-weight="600" fill="#161A20">$2.85M</text>
-            <text x="40" y="335" font-family="Geist, sans-serif" font-size="10" fill="#119651">+12.4% MoM</text>
-            <circle cx="214" cy="306" r="24" fill="none" stroke="#E4DECC" stroke-width="7"/>
-            <circle cx="214" cy="306" r="24" fill="none" stroke="#2E5CE6" stroke-width="7" stroke-dasharray="98 160" stroke-linecap="round" transform="rotate(-90 214 306)"/>
-            <text x="40" y="362" font-family="Geist Mono, monospace" font-size="7" fill="#9A958A">LIGHT MODE</text>
-            <rect x="280" y="250" width="240" height="120" rx="10" fill="#131318" stroke="rgba(255,255,255,.10)"/>
-            <text x="300" y="278" font-family="Geist Mono, monospace" font-size="8" letter-spacing=".08em" fill="#8A8A92">TOTAL BALANCE</text>
-            <text x="300" y="312" font-family="Geist, sans-serif" font-size="26" font-weight="600" fill="#EAEAEC">$2.85M</text>
-            <text x="300" y="335" font-family="Geist, sans-serif" font-size="10" fill="#57E08F">+12.4% MoM</text>
-            <circle cx="474" cy="306" r="24" fill="none" stroke="#2A2A33" stroke-width="7"/>
-            <circle cx="474" cy="306" r="24" fill="none" stroke="#2E5CE6" stroke-width="7" stroke-dasharray="98 160" stroke-linecap="round" transform="rotate(-90 474 306)"/>
-            <text x="300" y="362" font-family="Geist Mono, monospace" font-size="7" fill="#6E6E78">DARK MODE</text>
-
-            <text x="20" y="392" class="ms-l">288 variables · 179 governed components · authored in Figma, consumed in code</text>
-          </svg>
-        </a>
-
-        <div class="featured__copy">
-          <div class="featured__tags">
-            <span class="featured__tag is-filled">FEATURED</span>
-            <span class="featured__tag">Design System</span>
-            <span class="featured__tag">Tokens</span>
-            <span class="featured__tag">Figma ↔ Code</span>
+        <!-- media frames -->
+        <div class="work__media" data-cursor="View">
+          <div class="work__frame-ui" aria-hidden="true">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="url" data-work-url>lingers.app</span>
+            <span class="rec"><i></i>LIVE</span>
           </div>
-
-          <h2 class="h-display featured__title">
-            Meridian · <span class="sub">an enterprise design system, end to end.</span>
-          </h2>
-
-          <p class="featured__desc">
-            A 3-tier tokenized design system — <strong>288 variables</strong> and <strong>179 governed components</strong>, authored in Figma and published as a React library that a working banking dashboard actually consumes. Figma and code are linked with <em>Code Connect</em>, so one design change resolves to the same token in both — and a single mode switch re-themes the entire product, Light to Dark.
-          </p>
-
-          <div class="featured__meta">
-            <span>ROLE <span class="sep">·</span> <strong>Solo · design system + code</strong></span>
-            <span>YEAR <span class="sep">·</span> <strong>2026</strong></span>
-            <span>READ <span class="sep">·</span> <strong>7 min</strong></span>
-          </div>
-
-          <div class="featured__ctas">
-            <a href="projects/meridian.html" class="featured__link" data-magnet="0.12">Read the case study →</a>
-            <a href="meridian-app/index.html" target="_blank" rel="noopener" class="featured__link" data-magnet="0.12" style="margin-left:18px;">Open the live demo →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-        <!-- ============ PANEL 03 — Featured 01: MystNight ============ -->
-    <section class="panel" id="mystnight">
-      <div class="panel__index"><strong>[ 06 ]</strong> · FEATURED / 03</div>
-      <div class="panel__edge">2026 · 9 MIN READ · LIVE AT MYSTNIGHT.COM</div>
-      <div class="panel__ruler"><span>NEXT.JS · SUPABASE</span><span>LLM GAME MASTER</span><span>REAL-TIME DUO</span><span>VOICED · MONETIZED</span></div>
-      <div class="featured">
-        <a href="projects/mystnight.html" class="featured__media-main" aria-label="Open MystNight case study">
-          <svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="width:100%; height:100%;">
+          <div class="work__frames">
+            <a class="mframe is-active" href="projects/linger.html" data-transition aria-label="Open Linger case study">
+              <video src="site-media/linger/linger-life-engine.mp4" poster="site-media/linger/life-engine-poster.jpg" muted loop playsinline preload="none" data-lazy-video></video>
+            </a>
+            <a class="mframe" href="projects/meridian.html" data-transition aria-label="Open Meridian case study">
+              <img src="site-media/meridian/insights.png" alt="Meridian treasury dashboard, insights view" loading="lazy" />
+            </a>
+            <a class="mframe mframe--svg" href="projects/mystnight.html" data-transition aria-label="Open MystNight case study"><svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
             <defs>
               <radialGradient id="mn-glow" cx="50%" cy="35%" r="55%">
                 <stop offset="0%" stop-color="#8E7DEF" stop-opacity=".50"/>
@@ -470,342 +273,19 @@
             <line x1="332" y1="170" x2="358" y2="170" class="mn-arrow"/>
 
             <text x="20" y="376" class="mn-l">every case generated live · never the same twice · shipped &amp; monetized</text>
-          </svg>
-        </a>
-
-        <div class="featured__copy">
-          <div class="featured__tags">
-            <span class="featured__tag is-filled">FEATURED</span>
-            <span class="featured__tag">Product AI</span>
-            <span class="featured__tag">Multiplayer</span>
-            <span class="featured__tag">Live-generated</span>
-          </div>
-
-          <h2 class="h-display featured__title">
-            MystNight · <span class="sub">the AI that hosts a murder mystery.</span>
-          </h2>
-
-          <p class="featured__desc">
-            Two players, one link. An AI generates a <strong>locked</strong> hidden case, plays every lying suspect, paces the clues across 5–8 acts, then adjudicates the accusation — <em>live</em>, so it never plays the same way twice. Built and shipped solo as a real product: bilingual, voiced, Stripe-monetized.
-          </p>
-
-          <div class="featured__meta">
-            <span>ROLE <span class="sep">·</span> <strong>Solo · design + full-stack</strong></span>
-            <span>YEAR <span class="sep">·</span> <strong>2026</strong></span>
-            <span>READ <span class="sep">·</span> <strong>9 min</strong></span>
-          </div>
-
-          <div class="featured__ctas">
-            <a href="projects/mystnight.html" class="featured__link" data-magnet="0.12">Read the case study →</a>
-            <a href="https://www.mystnight.com" target="_blank" rel="noopener" class="featured__link" data-magnet="0.12" style="margin-left:18px;">Play the live game →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ PANEL 04 — Featured 02: Bitez ============ -->
-    <section class="panel" id="bitez">
-      <div class="panel__index"><strong>[ 07 ]</strong> · FEATURED / 04</div>
-      <div class="panel__edge">2026 · 11 MIN READ · LIVE ON APP STORE</div>
-      <div class="panel__ruler"><span>iOS · SwiftUI</span><span>APPLE FOUNDATION MODELS</span><span>2 AI MOMENTS</span><span>~80% API SAVINGS</span></div>
-
-      <div class="featured">
-        <a href="projects/bitez.html" class="featured__media-main" aria-label="Open Bitez case study">
-          <svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="width:100%; height:100%;">
-            <defs>
-              <radialGradient id="bb-glow" cx="50%" cy="35%" r="55%">
-                <stop offset="0%" stop-color="#FF7A2F" stop-opacity=".55"/>
-                <stop offset="55%" stop-color="#FF7A2F" stop-opacity=".14"/>
-                <stop offset="100%" stop-color="#FF7A2F" stop-opacity="0"/>
-              </radialGradient>
-              <style>
-                .bb-card { fill: #131318; stroke: rgba(255,255,255,.18); stroke-width: 1; }
-                .bb-card-a { fill: #131318; stroke: #FF7A2F; stroke-width: 1.4; }
-                .bb-t { font-family: 'Geist', sans-serif; font-size: 11px; font-weight: 500; fill: #EAEAEC; }
-                .bb-l { font-family: 'Geist Mono', monospace; font-size: 8px; letter-spacing: .08em; fill: #8A8A92; text-transform: uppercase; }
-                .bb-arrow { stroke: rgba(255,122,47,.45); stroke-width: 1; fill: none; marker-end: url(#bb-arrowhead); }
-              </style>
-              <marker id="bb-arrowhead" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M 0 0 L 8 4 L 0 8 z" fill="rgba(255,122,47,.6)"/>
-              </marker>
-            </defs>
-
-            <text x="20" y="26" font-family="Geist Mono, monospace" font-size="10" letter-spacing="2" fill="#8A8A92">BESTBITE · iOS · model reads → code decides → model narrates</text>
-            <line x1="20" y1="38" x2="520" y2="38" stroke="rgba(255,255,255,.08)"/>
-
-            <!-- Left card: AI side (model) -->
-            <rect x="40" y="80" width="140" height="220" rx="10" fill="url(#bb-glow)"/>
-            <rect x="40" y="80" width="140" height="220" rx="10" class="bb-card-a"/>
-            <text x="110" y="106" class="bb-l" text-anchor="middle">apple foundation models</text>
-            <text x="110" y="138" class="bb-t" text-anchor="middle">PARSE</text>
-            <text x="110" y="152" class="bb-l" text-anchor="middle">free text → intent</text>
-            <line x1="60" y1="170" x2="160" y2="170" stroke="rgba(255,255,255,.10)"/>
-            <text x="110" y="196" class="bb-t" text-anchor="middle">NARRATE</text>
-            <text x="110" y="210" class="bb-l" text-anchor="middle">friend voice</text>
-            <text x="110" y="280" class="bb-l" text-anchor="middle">grounded · sourced facts</text>
-
-            <!-- Center: deterministic core -->
-            <rect x="210" y="60" width="120" height="260" rx="10" class="bb-card"/>
-            <text x="270" y="86" class="bb-l" text-anchor="middle">deterministic core</text>
-            <text x="270" y="118" class="bb-t" text-anchor="middle">RECOMMENDER</text>
-            <text x="270" y="134" class="bb-l" text-anchor="middle">weighted scoring</text>
-            <line x1="225" y1="152" x2="315" y2="152" stroke="rgba(255,255,255,.10)"/>
-            <text x="270" y="172" class="bb-t" text-anchor="middle">REASONING</text>
-            <text x="270" y="188" class="bb-l" text-anchor="middle">sourced facts</text>
-            <line x1="225" y1="206" x2="315" y2="206" stroke="rgba(255,255,255,.10)"/>
-            <text x="270" y="226" class="bb-t" text-anchor="middle">CACHE</text>
-            <text x="270" y="242" class="bb-l" text-anchor="middle">multi-pool · 24h</text>
-            <line x1="225" y1="260" x2="315" y2="260" stroke="rgba(255,255,255,.10)"/>
-            <text x="270" y="280" class="bb-t" text-anchor="middle">WEATHER</text>
-            <text x="270" y="296" class="bb-l" text-anchor="middle">emergency refetch</text>
-
-            <!-- Right card: output -->
-            <rect x="360" y="80" width="140" height="220" rx="10" class="bb-card"/>
-            <text x="430" y="106" class="bb-l" text-anchor="middle">user surface</text>
-            <text x="430" y="138" class="bb-t" text-anchor="middle">ONE PICK</text>
-            <text x="430" y="152" class="bb-l" text-anchor="middle">not fifty</text>
-            <line x1="380" y1="170" x2="480" y2="170" stroke="rgba(255,255,255,.10)"/>
-            <text x="430" y="196" class="bb-t" text-anchor="middle">WHY</text>
-            <text x="430" y="210" class="bb-l" text-anchor="middle">auditable reasons</text>
-            <line x1="380" y1="228" x2="480" y2="228" stroke="rgba(255,255,255,.10)"/>
-            <text x="430" y="248" class="bb-t" text-anchor="middle">$$ HONEST</text>
-            <text x="430" y="262" class="bb-l" text-anchor="middle">budget mismatch fact</text>
-
-            <!-- Arrows between cards -->
-            <line x1="180" y1="170" x2="208" y2="170" class="bb-arrow"/>
-            <line x1="332" y1="170" x2="358" y2="170" class="bb-arrow"/>
-
-            <text x="20" y="376" class="bb-l">2 AI integration points · grounded narration · live on the App Store</text>
-          </svg>
-        </a>
-
-        <div class="featured__copy">
-          <div class="featured__tags">
-            <span class="featured__tag is-filled">FEATURED</span>
-            <span class="featured__tag">Product AI</span>
-            <span class="featured__tag">On-device LLM</span>
-            <span class="featured__tag">Transparent reasoning</span>
-          </div>
-
-          <h2 class="h-display featured__title">
-            Bitez · <span class="sub">the on-device AI that picks one.</span>
-          </h2>
-
-          <p class="featured__desc">
-            You're hungry. You open Bitez. It picks <em>one</em> place — not fifty — and explains why in a sentence you'd want to hear from a friend. Apple's on-device AI does the language part: <strong>reading what you typed, writing the explanation</strong>. The actual reasoning behind the pick is laid out on screen — every fact sourced, never a black box. Now live on the App Store.
-          </p>
-
-          <div class="featured__meta">
-            <span>ROLE <span class="sep">·</span> <strong>Founder · Product AI designer</strong></span>
-            <span>YEAR <span class="sep">·</span> <strong>2026</strong></span>
-            <span>READ <span class="sep">·</span> <strong>11 min</strong></span>
-          </div>
-
-          <div class="featured__ctas">
-            <a href="projects/bitez.html" class="featured__link" data-magnet="0.12">Read the case study →</a>
-            <a href="https://apps.apple.com/us/app/bitez/id6773829209" target="_blank" rel="noopener" class="featured__link" data-magnet="0.12" style="margin-left:18px;">Download on App Store →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ PANEL 05 — Featured 03: Demon Rising ============ -->
-    <section class="panel" id="demon">
-      <div class="panel__index"><strong>[ 08 ]</strong> · FEATURED / 05</div>
-      <div class="panel__edge">2026 · 9 MIN READ</div>
-      <div class="panel__ruler"><span>≤ 8s LATENCY</span><span>0 DEAD-ENDS</span><span>5-WAY INTENT</span></div>
-
-      <div class="featured">
-        <a href="demon-rising/index.html" class="featured__media-main" aria-label="Open Demon Rising · The Council">
-          <svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="width:100%; height:100%;">
-            <defs>
-              <radialGradient id="dr-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#D4B86A" stop-opacity=".45"/>
-                <stop offset="60%" stop-color="#D4B86A" stop-opacity=".12"/>
-                <stop offset="100%" stop-color="#D4B86A" stop-opacity="0"/>
-              </radialGradient>
-              <style>
-                .dr-circle { fill: #131318; stroke: rgba(255,255,255,.18); stroke-width: 1; }
-                .dr-circle-a { fill: #131318; stroke: #D4B86A; stroke-width: 1.4; }
-                .dr-t { font-family: 'Geist', sans-serif; font-size: 11px; font-weight: 500; fill: #EAEAEC; }
-                .dr-l { font-family: 'Geist Mono', monospace; font-size: 8px; letter-spacing: .08em; fill: #8A8A92; text-transform: uppercase; }
-                .dr-link { stroke: rgba(212,184,106,.35); stroke-width: .8; fill: none; }
-              </style>
-            </defs>
-
-            <text x="20" y="26" font-family="Geist Mono, monospace" font-size="10" letter-spacing="2" fill="#8A8A92">DEMON RISING · THE COUNCIL · 5 advisors · llm-in-loop</text>
-            <line x1="20" y1="38" x2="520" y2="38" stroke="rgba(255,255,255,.08)"/>
-
-            <!-- Center: player -->
-            <circle cx="270" cy="210" r="38" fill="url(#dr-glow)"/>
-            <circle cx="270" cy="210" r="22" class="dr-circle-a"/>
-            <text x="270" y="208" class="dr-t" text-anchor="middle">YOU</text>
-            <text x="270" y="220" class="dr-l" text-anchor="middle">player</text>
-
-            <!-- 5 council members positioned around -->
-            <g><circle cx="270" cy="90" r="32" class="dr-circle"/><text x="270" y="88" class="dr-t" text-anchor="middle">War</text><text x="270" y="100" class="dr-l" text-anchor="middle">attack</text></g>
-            <g><circle cx="160" cy="160" r="32" class="dr-circle"/><text x="160" y="158" class="dr-t" text-anchor="middle">Faith</text><text x="160" y="170" class="dr-l" text-anchor="middle">ritual</text></g>
-            <g><circle cx="380" cy="160" r="32" class="dr-circle"/><text x="380" y="158" class="dr-t" text-anchor="middle">Trade</text><text x="380" y="170" class="dr-l" text-anchor="middle">resource</text></g>
-            <g><circle cx="190" cy="290" r="32" class="dr-circle"/><text x="190" y="288" class="dr-t" text-anchor="middle">Court</text><text x="190" y="300" class="dr-l" text-anchor="middle">decree</text></g>
-            <g><circle cx="350" cy="290" r="32" class="dr-circle"/><text x="350" y="288" class="dr-t" text-anchor="middle">People</text><text x="350" y="300" class="dr-l" text-anchor="middle">mood</text></g>
-
-            <!-- Lines from player to council -->
-            <line x1="270" y1="188" x2="270" y2="122" class="dr-link"/>
-            <line x1="252" y1="200" x2="186" y2="174" class="dr-link"/>
-            <line x1="288" y1="200" x2="354" y2="174" class="dr-link"/>
-            <line x1="256" y1="226" x2="210" y2="270" class="dr-link"/>
-            <line x1="284" y1="226" x2="330" y2="270" class="dr-link"/>
-
-            <text x="20" y="376" class="dr-l">5-way intent classifier · ≤ 8s LLM latency · 0 dead-ends across 80 sessions</text>
-          </svg>
-        </a>
-
-        <div class="featured__copy">
-          <div class="featured__tags">
-            <span class="featured__tag is-filled">FEATURED</span>
-            <span class="featured__tag">LLM in the loop</span>
-            <span class="featured__tag">Game</span>
-          </div>
-
-          <h2 class="h-display featured__title">
-            Demon Rising · <span class="sub">The Council.</span>
-          </h2>
-
-          <p class="featured__desc">
-            A browser-based narrative game where 5 council advisors react to the player's choices in natural language. The LLM classifies player intent into 5 channels, generates contextual responses, and the game state stays consistent. <strong>Latency budget ≤ 8s, 0 dead-ends, designed fallbacks for every failure mode.</strong>
-          </p>
-
-          <div class="featured__meta">
-            <span>ROLE <span class="sep">·</span> <strong>Design + LLM eng</strong></span>
-            <span>YEAR <span class="sep">·</span> <strong>2026</strong></span>
-            <span>READ <span class="sep">·</span> <strong>9 min · external</strong></span>
-          </div>
-
-          <div class="featured__ctas">
-            <a href="https://store.steampowered.com/app/4753210/Demon_Rising/" target="_blank" rel="noopener" class="featured__link" data-magnet="0.12" style="color:#66c0f4">Play on Steam ↗</a>
-            <a href="demon-rising/index.html" class="featured__link" data-magnet="0.12">Case study ↗</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ PANEL 06 — Featured 04: Director ============ -->
-    <section class="panel" id="director">
-      <div class="panel__index"><strong>[ 09 ]</strong> · FEATURED / 06</div>
-      <div class="panel__edge">2026 · 10 MIN READ</div>
-      <div class="panel__ruler"><span>F1=0.94</span><span>180,519 ROWS</span><span>4 SUB-AGENTS</span><span>3 ROUTER STRATEGIES</span></div>
-
-      <div class="featured">
-        <a href="projects/director.html" class="featured__media-main" aria-label="Open Director Supply Chain MAS">
-          <svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="width:100%; height:100%;">
-            <defs>
-              <style>
-                .b { fill: #131318; stroke: rgba(255,255,255,.14); stroke-width: 1; }
-                .b-act { fill: #131318; stroke: #D4B86A; stroke-width: 1.4; }
-                .b-done { fill: #131318; stroke: #EAEAEC; stroke-width: 1.4; }
-                .l { font-family: 'Geist Mono', monospace; font-size: 9px; letter-spacing: .12em; fill: #6E6E78; text-transform: uppercase; }
-                .t { font-family: 'Geist', sans-serif; font-size: 12px; font-weight: 500; fill: #EAEAEC; }
-                .m { font-family: 'Geist Mono', monospace; font-size: 8px; fill: #6E6E78; letter-spacing: .08em; text-transform: uppercase; }
-                .pf { fill: #EAEAEC; }
-                .po { fill: none; stroke: #EAEAEC; stroke-width: 1; }
-                .pftx { font-family: 'Geist Mono', monospace; font-size: 9px; fill: #08080A; letter-spacing: .1em; }
-                .potx { font-family: 'Geist Mono', monospace; font-size: 9px; fill: #EAEAEC; letter-spacing: .1em; }
-                .ln-a { stroke: #D4B86A; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
-                .ln-d { stroke: #EAEAEC; stroke-width: 1.2; fill: none; }
-                .ln-i { stroke: rgba(255,255,255,.18); stroke-width: 1; fill: none; }
-              </style>
-            </defs>
-
-            <text x="20" y="28" class="l">director · routing graph · multi-step</text>
-            <circle cx="520" cy="22" r="3" fill="#D4B86A"/>
-            <line x1="20" y1="42" x2="520" y2="42" stroke="rgba(255,255,255,.08)"/>
-
-            <rect class="b" x="210" y="70" width="120" height="48" rx="4"/>
-            <circle cx="222" cy="86" r="3" fill="#D4B86A"/>
-            <text x="270" y="96" class="t" text-anchor="middle">Director</text>
-            <text x="270" y="110" class="m" text-anchor="middle">GPT · 4o-mini</text>
-
-            <path class="ln-a" d="M 240 118 Q 200 150 140 180"/>
-            <path class="ln-i" d="M 260 118 Q 250 150 230 180"/>
-            <path class="ln-i" d="M 280 118 Q 290 150 320 180"/>
-            <path class="ln-d" d="M 300 118 Q 360 150 420 180"/>
-
-            <rect class="b-act" x="60" y="180" width="140" height="60" rx="4"/>
-            <circle cx="74" cy="198" r="3" fill="#D4B86A"/>
-            <text x="130" y="208" class="t" text-anchor="middle">Network</text>
-            <rect x="98" y="218" width="64" height="14" rx="2" fill="#D4B86A" fill-opacity=".18" stroke="#D4B86A" stroke-width=".8"/>
-            <text x="130" y="228" class="potx" text-anchor="middle" fill="#D4B86A">RUNNING</text>
-
-            <rect class="b" x="206" y="180" width="92" height="60" rx="4"/>
-            <circle cx="218" cy="198" r="3" fill="#6E6E78"/>
-            <text x="252" y="208" class="t" text-anchor="middle">Forecast</text>
-            <text x="252" y="228" class="m" text-anchor="middle">IDLE</text>
-
-            <rect class="b" x="304" y="180" width="92" height="60" rx="4"/>
-            <circle cx="316" cy="198" r="3" fill="#6E6E78"/>
-            <text x="350" y="208" class="t" text-anchor="middle">Demand</text>
-            <text x="350" y="228" class="m" text-anchor="middle">IDLE</text>
-
-            <rect class="b-done" x="402" y="180" width="118" height="60" rx="4"/>
-            <circle cx="416" cy="198" r="3" fill="#EAEAEC"/>
-            <text x="461" y="208" class="t" text-anchor="middle">Risk</text>
-            <text x="461" y="228" class="m" text-anchor="middle">5 FOUND</text>
-
-            <line x1="20" y1="282" x2="520" y2="282" stroke="rgba(255,255,255,.08)"/>
-            <text x="20" y="306" class="l">router strategy</text>
-
-            <rect x="100" y="324" width="92" height="26" rx="3" class="pf"/>
-            <text x="146" y="341" class="pftx" text-anchor="middle">PLAN 01</text>
-            <text x="206" y="341" font-family="Geist, sans-serif" font-size="14" fill="#EAEAEC">→</text>
-
-            <rect x="222" y="324" width="92" height="26" rx="3" class="po"/>
-            <text x="268" y="341" class="potx" text-anchor="middle">REFLECT</text>
-            <text x="328" y="341" font-family="Geist, sans-serif" font-size="14" fill="#EAEAEC">→</text>
-
-            <rect x="344" y="324" width="92" height="26" rx="3" class="pf"/>
-            <text x="390" y="341" class="pftx" text-anchor="middle">PLAN 02</text>
-
-            <text x="520" y="341" class="m" text-anchor="end">F1=0.94 · 30Q BENCH</text>
-          </svg>
-        </a>
-
-        <div class="featured__copy">
-          <div class="featured__tags">
-            <span class="featured__tag is-filled">FEATURED</span>
-            <span class="featured__tag">Multi-agent</span>
-            <span class="featured__tag">Eval-driven</span>
-          </div>
-
-          <h2 class="h-display featured__title">
-            Director · <span class="sub">Supply Chain MAS.</span>
-          </h2>
-
-          <p class="featured__desc">
-            A multi-agent system that turns 180,519 raw orders into a one-paragraph answer — by routing through four specialised sub-agents, surfacing the raw rows behind every claim, and benchmarking three router strategies against each other. <strong>Built for legibility, not for autonomy.</strong>
-          </p>
-
-          <div class="featured__meta">
-            <span>ROLE <span class="sep">·</span> <strong>Solo design + engineering</strong></span>
-            <span>YEAR <span class="sep">·</span> <strong>2026</strong></span>
-            <span>READ <span class="sep">·</span> <strong>10 min</strong></span>
-          </div>
-
-          <div class="featured__ctas">
-            <a href="projects/director.html" class="featured__link" data-magnet="0.12">Read the case study →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ PANEL 07 — Featured 05: Visual RAG Memory Map ============ -->
-    <section class="panel" id="rag">
-      <div class="panel__index"><strong>[ 10 ]</strong> · FEATURED / 07</div>
-      <div class="panel__edge">2026 · 6 MIN READ</div>
-      <div class="panel__ruler"><span>42 CARDS</span><span>6 CLUSTERS</span><span>UMAP 2D</span><span>LOCAL-FIRST</span></div>
-
-      <div class="featured">
-        <a href="projects/rag.html" class="featured__media-main" aria-label="Open Visual RAG Memory Map">
-          <svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="width:100%; height:100%;">
+          </svg></a>
+            <a class="mframe mframe--phones" href="projects/bitez.html" data-transition aria-label="Open Bitez case study">
+              <img src="site-media/home/bitez-1.jpg" alt="Bitez welcome screen" loading="lazy" />
+              <img src="site-media/home/bitez-2.jpg" alt="Bitez pick with budget honesty" loading="lazy" />
+              <img src="site-media/home/bitez-3.jpg" alt="Bitez calibration with live data" loading="lazy" />
+            </a>
+            <a class="mframe" href="demon-rising/index.html" data-transition aria-label="Open Demon Rising case study">
+              <img src="site-media/home/demon.jpg" alt="Demon Rising: The Council, in-game screenshot" loading="lazy" />
+            </a>
+            <a class="mframe" href="projects/director.html" data-transition aria-label="Open Director case study">
+              <img src="site-media/director/supply-chain-mas-graph-running.png" alt="Director multi-agent graph running" loading="lazy" />
+            </a>
+            <a class="mframe mframe--svg" href="projects/rag.html" data-transition aria-label="Open Visual RAG Memory Map case study"><svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
             <defs>
               <!-- Subtle dot-grid background for coordinate space -->
               <pattern id="rag-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -984,46 +464,8 @@
             <!-- Footer signal: live query strip -->
             <line x1="24" y1="370" x2="516" y2="370" class="axis"/>
             <text x="24" y="386" class="micro">QUERY · &quot;rewrite this passage in my voice&quot; → cluster: style · top-K=5 · ~38ms</text>
-          </svg>
-        </a>
-
-        <div class="featured__copy">
-          <div class="featured__tags">
-            <span class="featured__tag is-filled">FEATURED</span>
-            <span class="featured__tag">AI Memory</span>
-            <span class="featured__tag">Retrieval UX</span>
-          </div>
-
-          <h2 class="h-display featured__title">
-            Visual RAG · <span class="sub">Memory Map.</span>
-          </h2>
-
-          <p class="featured__desc">
-            A 2D coordinate-space view of an LLM's long-term memory — 42 chunked cards across 6 semantic clusters, projected with UMAP. The query lights up the cluster it lands in, draws rays to top-K retrieved chunks, and shows the match percentages live. <strong>Makes retrieval legible — not magic.</strong>
-          </p>
-
-          <div class="featured__meta">
-            <span>ROLE <span class="sep">·</span> <strong>Solo design + prototype</strong></span>
-            <span>YEAR <span class="sep">·</span> <strong>2026</strong></span>
-            <span>READ <span class="sep">·</span> <strong>6 min</strong></span>
-          </div>
-
-          <div class="featured__ctas">
-            <a href="projects/rag.html" class="featured__link" data-magnet="0.12">Read the case study →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-        <!-- ============ PANEL 08 — Featured 06: Translator Pattern ============ -->
-    <section class="panel" id="aipattern">
-      <div class="panel__index"><strong>[ 11 ]</strong> · FEATURED / 08</div>
-      <div class="panel__edge">2026 · 8 MIN READ</div>
-      <div class="panel__ruler"><span>4 GATES</span><span>6/6 ATTACKS BLOCKED</span><span>0 HALLUCINATED APPROVALS</span></div>
-
-      <div class="featured">
-        <a href="projects/aipattern.html" class="featured__media-main" aria-label="Open The Translator Pattern">
-          <svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="width:100%; height:100%;">
+          </svg></a>
+            <a class="mframe mframe--svg" href="projects/aipattern.html" data-transition aria-label="Open The Translator Pattern case study"><svg viewBox="0 0 540 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
             <defs>
               <style>
                 .tp-box   { fill: #131318; stroke: rgba(255,255,255,.14); stroke-width: 1; }
@@ -1092,121 +534,116 @@
             <text x="460" y="336" class="tp-lbl" text-anchor="middle">log · escalate</text>
 
             <text x="20" y="376" class="tp-lbl">6/6 attacks blocked · 0 hallucinated approvals across 3 runs</text>
-          </svg>
-        </a>
-
-        <div class="featured__copy">
-          <div class="featured__tags">
-            <span class="featured__tag is-filled">FEATURED</span>
-            <span class="featured__tag">Pattern</span>
-            <span class="featured__tag">AI + Policy</span>
+          </svg></a>
           </div>
-
-          <h2 class="h-display featured__title">
-            The <span class="sub">Translator Pattern.</span>
-          </h2>
-
-          <p class="featured__desc">
-            A design pattern for AI-policy systems: <strong>LLM translates, code decides.</strong> The model converts natural language into a typed, structured plan. Code runs a deterministic validator with 4 gates — schema, range, policy, sandbox. Tested with 6 adversarial prompts: <strong>6/6 blocked, 0 hallucinated approvals</strong>.
-          </p>
-
-          <div class="featured__meta">
-            <span>ROLE <span class="sep">·</span> <strong>Design + spec</strong></span>
-            <span>YEAR <span class="sep">·</span> <strong>2026</strong></span>
-            <span>READ <span class="sep">·</span> <strong>8 min</strong></span>
-          </div>
-
-          <div class="featured__ctas">
-            <a href="projects/aipattern.html" class="featured__link" data-magnet="0.12">Read the case study →</a>
-          </div>
+          <div class="work__wipe" aria-hidden="true"></div>
         </div>
+
+        <!-- copy blocks -->
+        <div class="work__copies">
+          <!-- 01 Linger -->
+          <article class="proj is-active" data-cat="AI Product" data-url="lingers.app">
+            <div class="proj__tags"><span class="w"><span>Founder</span></span><span class="w"><span>Consumer AI</span></span><span class="w"><span>Voice</span></span></div>
+            <h3 class="proj__title"><span class="w"><span>Linger</span></span> <span class="w sub"><span>an AI with a life of its own.</span></span></h3>
+            <p class="proj__desc"><span class="w"><span>Every character has a job, friends, a schedule and a time zone. They <strong>text first</strong>, get busy, sleep, leave you on read, send voice notes in the mood of the moment and remember what you said. Code decides <em>whether and when</em> they speak; the model only decides <em>what</em>.</span></span></p>
+            <div class="proj__meta"><span class="w"><span>Role <b>Founder · design + full-stack</b></span></span><span class="w"><span>Stack <b>Next.js · Supabase</b></span></span><span class="w"><span>Read <b>8 min</b></span></span></div>
+            <div class="proj__ctas"><span class="w"><span><a class="btn btn--solid" href="projects/linger.html" data-transition>Read the case study</a><a class="btn" href="https://www.lingers.app" target="_blank" rel="noopener">Try it live ↗</a></span></span></div>
+          </article>
+          <!-- 02 Meridian -->
+          <article class="proj" data-cat="Design System" data-url="meridian · react library">
+            <div class="proj__tags"><span class="w"><span>Design System</span></span><span class="w"><span>Tokens</span></span><span class="w"><span>Figma ↔ Code</span></span></div>
+            <h3 class="proj__title"><span class="w"><span>Meridian</span></span> <span class="w sub"><span>an enterprise design system, end to end.</span></span></h3>
+            <p class="proj__desc"><span class="w"><span>A 3-tier tokenized system — <strong>288 variables</strong> and <strong>179 governed components</strong>, authored in Figma and published as a React library that a working banking dashboard consumes. Code Connect links Figma and code, and one mode switch re-themes the entire product, Light to Dark.</span></span></p>
+            <div class="proj__meta"><span class="w"><span>Role <b>Solo · design system + code</b></span></span><span class="w"><span>Year <b>2026</b></span></span><span class="w"><span>Read <b>7 min</b></span></span></div>
+            <div class="proj__ctas"><span class="w"><span><a class="btn btn--solid" href="projects/meridian.html" data-transition>Read the case study</a><a class="btn" href="meridian-app/index.html" target="_blank" rel="noopener">Open the live demo ↗</a></span></span></div>
+          </article>
+          <!-- 03 MystNight -->
+          <article class="proj" data-cat="AI Product" data-url="mystnight.com">
+            <div class="proj__tags"><span class="w"><span>Product AI</span></span><span class="w"><span>Multiplayer</span></span><span class="w"><span>Live-generated</span></span></div>
+            <h3 class="proj__title"><span class="w"><span>MystNight</span></span> <span class="w sub"><span>the AI that hosts a murder mystery.</span></span></h3>
+            <p class="proj__desc"><span class="w"><span>Two players, one link. An AI generates a <strong>locked</strong> hidden case, plays every lying suspect, paces the clues across 5–8 acts, then adjudicates the accusation — <em>live</em>, so it never plays the same way twice. Bilingual, voiced, Stripe-monetized.</span></span></p>
+            <div class="proj__meta"><span class="w"><span>Role <b>Solo · design + full-stack</b></span></span><span class="w"><span>Year <b>2026</b></span></span><span class="w"><span>Read <b>9 min</b></span></span></div>
+            <div class="proj__ctas"><span class="w"><span><a class="btn btn--solid" href="projects/mystnight.html" data-transition>Read the case study</a><a class="btn" href="https://www.mystnight.com" target="_blank" rel="noopener">Play the live game ↗</a></span></span></div>
+          </article>
+          <!-- 04 Bitez -->
+          <article class="proj" data-cat="AI Product" data-url="app store · bitez">
+            <div class="proj__tags"><span class="w"><span>Product AI</span></span><span class="w"><span>On-device LLM</span></span><span class="w"><span>Transparent reasoning</span></span></div>
+            <h3 class="proj__title"><span class="w"><span>Bitez</span></span> <span class="w sub"><span>the on-device AI that picks one.</span></span></h3>
+            <p class="proj__desc"><span class="w"><span>It picks <em>one</em> place — not fifty — and explains why in a sentence you'd want to hear from a friend. Apple's on-device model does the language part: <strong>reading what you typed, writing the explanation</strong>. The reasoning is on screen, every fact sourced. Live on the App Store.</span></span></p>
+            <div class="proj__meta"><span class="w"><span>Role <b>Founder · Product AI designer</b></span></span><span class="w"><span>Stack <b>SwiftUI · Foundation Models</b></span></span><span class="w"><span>Read <b>11 min</b></span></span></div>
+            <div class="proj__ctas"><span class="w"><span><a class="btn btn--solid" href="projects/bitez.html" data-transition>Read the case study</a><a class="btn" href="https://apps.apple.com/us/app/bitez/id6773829209" target="_blank" rel="noopener">App Store ↗</a></span></span></div>
+          </article>
+          <!-- 05 Demon Rising -->
+          <article class="proj" data-cat="AI System · Game" data-url="steam · demon rising">
+            <div class="proj__tags"><span class="w"><span>LLM in the loop</span></span><span class="w"><span>Game</span></span><span class="w"><span>Fallback design</span></span></div>
+            <h3 class="proj__title"><span class="w"><span>Demon Rising</span></span> <span class="w sub"><span>The Council.</span></span></h3>
+            <p class="proj__desc"><span class="w"><span>A narrative game where five council advisors react to the player's choices in natural language. The LLM classifies intent into 5 channels and the game state stays consistent. <strong>Latency budget ≤ 8s, 0 dead-ends, a designed fallback for every failure mode.</strong></span></span></p>
+            <div class="proj__meta"><span class="w"><span>Role <b>Design + LLM eng</b></span></span><span class="w"><span>Year <b>2026</b></span></span><span class="w"><span>Read <b>9 min</b></span></span></div>
+            <div class="proj__ctas"><span class="w"><span><a class="btn btn--solid" href="demon-rising/index.html" data-transition>Read the case study</a><a class="btn" href="https://store.steampowered.com/app/4753210/Demon_Rising/" target="_blank" rel="noopener">Play on Steam ↗</a></span></span></div>
+          </article>
+          <!-- 06 Director -->
+          <article class="proj" data-cat="AI System" data-url="director · supply chain mas">
+            <div class="proj__tags"><span class="w"><span>Multi-agent</span></span><span class="w"><span>Eval-driven</span></span><span class="w"><span>FastAPI</span></span></div>
+            <h3 class="proj__title"><span class="w"><span>Director</span></span> <span class="w sub"><span>Supply Chain MAS.</span></span></h3>
+            <p class="proj__desc"><span class="w"><span>Turns 180,519 raw orders into a one-paragraph answer — routing through four specialised sub-agents, surfacing the raw rows behind every claim, and benchmarking three router strategies against each other. <strong>Built for legibility, not autonomy.</strong></span></span></p>
+            <div class="proj__meta"><span class="w"><span>Role <b>Solo design + engineering</b></span></span><span class="w"><span>Result <b>F1 0.94</b></span></span><span class="w"><span>Read <b>10 min</b></span></span></div>
+            <div class="proj__ctas"><span class="w"><span><a class="btn btn--solid" href="projects/director.html" data-transition>Read the case study</a></span></span></div>
+          </article>
+          <!-- 07 RAG -->
+          <article class="proj" data-cat="AI System" data-url="visual rag · memory map">
+            <div class="proj__tags"><span class="w"><span>AI Memory</span></span><span class="w"><span>Retrieval UX</span></span><span class="w"><span>Local-first</span></span></div>
+            <h3 class="proj__title"><span class="w"><span>Visual RAG</span></span> <span class="w sub"><span>Memory Map.</span></span></h3>
+            <p class="proj__desc"><span class="w"><span>A 2D view of an LLM's long-term memory — 42 cards across 6 semantic clusters, projected with UMAP. The query lights up the cluster it lands in, draws rays to the top-K chunks and shows match scores live. <strong>Makes retrieval legible — not magic.</strong></span></span></p>
+            <div class="proj__meta"><span class="w"><span>Role <b>Solo design + prototype</b></span></span><span class="w"><span>Year <b>2026</b></span></span><span class="w"><span>Read <b>6 min</b></span></span></div>
+            <div class="proj__ctas"><span class="w"><span><a class="btn btn--solid" href="projects/rag.html" data-transition>Read the case study</a></span></span></div>
+          </article>
+          <!-- 08 Translator -->
+          <article class="proj" data-cat="AI Pattern" data-url="pattern · llm translates, code decides">
+            <div class="proj__tags"><span class="w"><span>Pattern</span></span><span class="w"><span>AI + Policy</span></span><span class="w"><span>Spec</span></span></div>
+            <h3 class="proj__title"><span class="w"><span>The Translator</span></span> <span class="w sub"><span>Pattern.</span></span></h3>
+            <p class="proj__desc"><span class="w"><span><strong>LLM translates, code decides.</strong> The model converts natural language into a typed, structured plan; a deterministic validator runs 4 gates — schema, range, policy, sandbox. Tested with 6 adversarial prompts: <strong>6/6 blocked, 0 hallucinated approvals.</strong></span></span></p>
+            <div class="proj__meta"><span class="w"><span>Role <b>Design + spec</b></span></span><span class="w"><span>Year <b>2026</b></span></span><span class="w"><span>Read <b>8 min</b></span></span></div>
+            <div class="proj__ctas"><span class="w"><span><a class="btn btn--solid" href="projects/aipattern.html" data-transition>Read the case study</a></span></span></div>
+          </article>
+        </div>
+
+        <!-- timeline -->
+        <nav class="work__nav" aria-label="Case studies">
+          <span class="work__nav-fill" data-nav-fill></span>
+          <button data-go="0" class="is-active"><i>01</i>Linger</button>
+          <button data-go="1"><i>02</i>Meridian</button>
+          <button data-go="2"><i>03</i>MystNight</button>
+          <button data-go="3"><i>04</i>Bitez</button>
+          <button data-go="4"><i>05</i>Demon Rising</button>
+          <button data-go="5"><i>06</i>Director</button>
+          <button data-go="6"><i>07</i>Visual RAG</button>
+          <button data-go="7"><i>08</i>Translator</button>
+        </nav>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- (SAGE moved to Selected — see panel 07 below) -->
-    <section class="panel" aria-hidden="true" style="display:none;">
-      <div class="panel__index"><strong>[ -- ]</strong> · RETIRED</div>
-      <div class="panel__edge">(hidden)</div>
-    </section>
+  <!-- ================= SELECTED / ARCHIVE ================= -->
+  <section class="selected" id="selected" data-scene="selected" data-label="ARCHIVE">
+    <div class="sec-head sec-head--row">
+      <div>
+        <span class="eyebrow reveal"><b>03</b> — Selected &amp; client work</span>
+        <h2 class="sec-title split">The unglamorous, <em>load-bearing</em> parts of products.</h2>
+      </div>
+      <p class="sec-lede reveal">Information architecture, data-heavy dashboards, permission-gated flows and AI-augmented client work — 2019 to 2025.</p>
+    </div>
 
-    <!-- ============ PANEL 09 — Selected ============ -->
-    <section class="panel" id="selected">
-      <div class="panel__index"><strong>[ 12 ]</strong> · SELECTED</div>
-      <div class="panel__edge">2019 — 2025</div>
-      <div class="panel__ruler"><span>6 PROJECTS</span><span>DESIGN SYSTEM · AI · E-COMM · SOCIAL</span></div>
-
-      <div class="selected">
-        <div class="selected__head">
-          <span class="eyebrow">SELECTED WORK</span>
-          <h2 class="h-display">Selected &amp; client work — <em>five years</em>.</h2>
-          <p style="font-size:13.5px; line-height:1.55; color:var(--text-2); max-width:32ch;">The unglamorous, load-bearing parts of products — information architecture, data-heavy dashboards, permission-gated flows, and AI-augmented client work.</p>
+    <div class="sel__grid">
+      <a class="sel glass reveal" href="projects/mechapro.html" data-transition data-cursor="Open" style="--d:0">
+        <div class="sel__media"><img src="B2B/mechapro-cover.jpg" alt="MechaPro homepage" loading="lazy" /></div>
+        <div class="sel__body">
+          <div class="sel__meta"><span>2025</span><span>Client · E-comm · Live</span></div>
+          <h3>MechaPro <span>B2B equipment</span></h3>
+          <p>Heavy-equipment e-commerce where a single decision can be $20K. IA, configurator, trust modules and buyer flows — first 30 days: <b>$38K+ revenue, $9.7K AOV.</b></p>
         </div>
-
-        <div class="selected__grid">
-
-          <a class="selected-card" href="projects/linger.html">
-            <div class="selected-card__media">
-              <img src="site-media/linger/life-engine-poster.jpg" alt="Linger life engine — five modeled layers" style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" />
-            </div>
-            <div class="selected-card__body">
-              <div class="selected-card__meta"><span>2026</span><span class="gold">FOUNDER · AI PRODUCT · LIVE</span></div>
-              <span class="selected-card__name">Linger · AI with a life of its own</span>
-              <p class="selected-card__desc">A live AI companion platform I designed and built solo — characters with jobs, schedules and time zones who text first, get busy, sleep, send emotional voice notes and remember. Web, iOS and Android.</p>
-              <div class="selected-card__cta"><span>CASE STUDY</span><span class="arrow">→</span></div>
-            </div>
-          </a>
-
-          <a class="selected-card" href="projects/meridian.html">
-            <div class="selected-card__media">
-              <img src="site-media/meridian/insights.png" alt="Meridian — treasury design system dashboard" loading="lazy"/>
-            </div>
-            <div class="selected-card__body">
-              <div class="selected-card__meta"><span>2026</span><span class="gold">DESIGN SYSTEM · TOKENS · LIVE</span></div>
-              <span class="selected-card__name">Meridian · Treasury Design System</span>
-              <p class="selected-card__desc">A 3-tier tokenized design system — 179 Figma components published as a React library and consumed by a working banking dashboard, with Figma↔code linked via Code Connect.</p>
-              <div class="selected-card__cta"><span>CASE STUDY</span><span class="arrow">→</span></div>
-            </div>
-          </a>
-
-          <a class="selected-card" href="projects/mystnight.html">
-            <div class="selected-card__media">
-              <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
-                <rect width="400" height="300" fill="#0C1116"/>
-                <circle cx="324" cy="66" r="34" fill="#E8E0CF"/>
-                <circle cx="342" cy="54" r="30" fill="#0C1116"/>
-                <circle cx="60" cy="40" r="2.5" fill="#6F9A86"/>
-                <text x="38" y="150" font-family="Geist, sans-serif" font-weight="600" font-size="36" fill="#E8E0CF">MystNight</text>
-                <text x="40" y="172" font-family="Geist Mono, monospace" font-size="9" letter-spacing="2" fill="#6F9A86">AI GAME MASTER · LIVE CASE</text>
-                <rect x="40" y="196" width="200" height="22" rx="11" fill="#1A1A20" stroke="rgba(201,166,104,.25)"/>
-                <text x="50" y="211" font-family="Geist, sans-serif" font-size="8.5" fill="#C9A668">"It wasn't me — I was in the study."</text>
-                <rect x="160" y="226" width="200" height="22" rx="11" fill="#2A1416" stroke="rgba(201,80,80,.4)"/>
-                <text x="170" y="241" font-family="Geist, sans-serif" font-size="8.5" fill="#E8C0C0">"Then whose knife has blood on it?"</text>
-                <text x="40" y="276" font-family="Geist Mono, monospace" font-size="8" letter-spacing="1" fill="#7A736A">2 PLAYERS · LIVE-GENERATED · VOICED</text>
-              </svg>
-            </div>
-            <div class="selected-card__body">
-              <div class="selected-card__meta"><span>2026</span><span class="gold">PRODUCT · AI · LIVE</span></div>
-              <span class="selected-card__name">MystNight · AI Game Master</span>
-              <p class="selected-card__desc">A live web product where an AI hosts a murder mystery for two players — generating a locked case, playing autonomous lying suspects, and grading the accusation. Next.js · Supabase · LLM · TTS · Stripe.</p>
-              <div class="selected-card__cta"><span>CASE STUDY</span><span class="arrow">→</span></div>
-            </div>
-          </a>
-
-          <a class="selected-card" href="projects/mechapro.html">
-            <div class="selected-card__media">
-              <img src="B2B/mechapro-cover.jpg" alt="MechaPro homepage — Professional Auto Service & Bodywork Equipment" loading="lazy"/>
-            </div>
-            <div class="selected-card__body">
-              <div class="selected-card__meta"><span>2025</span><span class="gold">CLIENT · E-COMM · LIVE</span></div>
-              <span class="selected-card__name">MechaPro · B2B equipment</span>
-              <p class="selected-card__desc">A heavy-equipment e-commerce site where a single decision can be $20K. Designed the IA, configurator, trust modules and buyer flows — first 30 days: $38K+ revenue, $9.7K AOV.</p>
-              <div class="selected-card__cta"><span>CASE STUDY</span><span class="arrow">→</span></div>
-            </div>
-          </a>
-
-          <a class="selected-card" href="projects/sage.html">
-            <div class="selected-card__media">
-              <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
+      </a>
+      <a class="sel glass reveal" href="projects/sage.html" data-transition data-cursor="Open" style="--d:1">
+        <div class="sel__media sel__media--svg"><svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
                 <rect x="20" y="30" width="360" height="240" rx="6" fill="#FFFFFF" stroke="#0F0F0F" stroke-width="1"/>
                 <line x1="20" y1="58" x2="380" y2="58" stroke="#0F0F0F" stroke-opacity=".15"/>
                 <circle cx="38" cy="44" r="3" fill="#E6C7BD"/>
@@ -1233,31 +670,23 @@
                 <rect x="308" y="180" width="44" height="14" rx="7" fill="none" stroke="#C9A668" stroke-opacity=".5"/>
                 <text x="330" y="190" font-family="Geist Mono, monospace" font-size="6" fill="#C9A668" text-anchor="middle">RESEARCH</text>
                 <text x="40" y="254" font-family="Geist Mono, monospace" font-size="8" letter-spacing="1" fill="#7A736A">~12% CONVERSION · 4× INDUSTRY AVG</text>
-              </svg>
-            </div>
-            <div class="selected-card__body">
-              <div class="selected-card__meta"><span>2026</span><span class="gold">CLIENT · AI · LIVE</span></div>
-              <span class="selected-card__name">SAGE · AI receptionist</span>
-              <p class="selected-card__desc">A multi-program NYC learning center site with Shirely — an AI assistant that classifies parent intent, holds boundaries on pricing &amp; promises, and routes to branch staff. ~12% conversion (4× industry avg).</p>
-              <div class="selected-card__cta"><span>CASE STUDY</span><span class="arrow">→</span></div>
-            </div>
-          </a>
-
-          <a class="selected-card" href="projects/a11copilot.html">
-            <div class="selected-card__media">
-              <img src="site-media/works/01-A11y Copilot/004-image-e0f941_1d14b4b621804847979bbfefa903da1e~mv2.png" alt="A11y Copilot — accessibility scanner UI" loading="lazy"/>
-            </div>
-            <div class="selected-card__body">
-              <div class="selected-card__meta"><span>2025</span><span class="gold">B2B · AI · A11Y</span></div>
-              <span class="selected-card__name">A11y Copilot</span>
-              <p class="selected-card__desc">An AI accessibility scanner that explains WCAG violations in plain English and proposes design-level fixes — not just color-contrast tickets.</p>
-              <div class="selected-card__cta"><span>CASE STUDY</span><span>SOON <span class="arrow">→</span></span></div>
-            </div>
-          </a>
-
-          <a class="selected-card" href="projects/gather.html">
-            <div class="selected-card__media">
-              <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
+              </svg></div>
+        <div class="sel__body">
+          <div class="sel__meta"><span>2026</span><span>Client · AI · Live</span></div>
+          <h3>SAGE <span>AI receptionist</span></h3>
+          <p>A multi-program NYC learning center with Shirely — an assistant that classifies parent intent, holds boundaries on pricing and routes to staff. <b>~12% conversion.</b></p>
+        </div>
+      </a>
+      <a class="sel glass reveal" href="projects/a11copilot.html" data-transition data-cursor="Open" style="--d:2">
+        <div class="sel__media"><img src="site-media/works/01-A11y Copilot/004-image-e0f941_1d14b4b621804847979bbfefa903da1e~mv2.png" alt="A11y Copilot scanner UI" loading="lazy" /></div>
+        <div class="sel__body">
+          <div class="sel__meta"><span>2025</span><span>B2B · AI · A11y · Soon</span></div>
+          <h3>A11y Copilot <span>accessibility scanner</span></h3>
+          <p>Explains WCAG violations in plain English and proposes design-level fixes — not just color-contrast tickets.</p>
+        </div>
+      </a>
+      <a class="sel glass reveal" href="projects/gather.html" data-transition data-cursor="Open" style="--d:3">
+        <div class="sel__media sel__media--svg"><svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <linearGradient id="g-bg" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0%" stop-color="#0EAB56" stop-opacity=".22"/>
@@ -1289,161 +718,73 @@
                 <text x="244" y="150" font-family="Geist, sans-serif" font-weight="600" font-size="6" fill="#0F0F0F" text-anchor="end">$17.52</text>
                 <!-- Bottom signal -->
                 <text x="200" y="294" font-family="Geist Mono, monospace" font-size="8" letter-spacing="1" fill="#7A736A" text-anchor="middle">NYC · 57% LONELY · GATHER</text>
-              </svg>
-            </div>
-            <div class="selected-card__body">
-              <div class="selected-card__meta"><span>2021</span><span class="gold">SOCIAL · MOBILE</span></div>
-              <span class="selected-card__name">Gather</span>
-              <p class="selected-card__desc">A mobile app for strangers meeting IRL. Designed around the question: how does a social product create trust between people who haven't met yet?</p>
-              <div class="selected-card__cta"><span>OVERVIEW</span><span class="arrow">→</span></div>
-            </div>
-          </a>
-
+              </svg></div>
+        <div class="sel__body">
+          <div class="sel__meta"><span>2021</span><span>Social · Mobile</span></div>
+          <h3>Gather <span>meet strangers IRL</span></h3>
+          <p>Designed around one question: how does a social product create trust between people who haven't met yet?</p>
         </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="about" id="about" data-scene="about" data-label="ABOUT">
+    <div class="about__grid">
+      <div class="about__left">
+        <span class="eyebrow reveal"><b>04</b> — About</span>
+        <h2 class="sec-title split">I design the parts of AI products where the <em>decisions are actually hard.</em></h2>
       </div>
-    </section>
-
-    <!-- ============ PANEL 10 — About ============ -->
-    <section class="panel" id="about">
-      <div class="panel__index"><strong>[ 13 ]</strong> · ABOUT</div>
-      <div class="panel__edge">JESTAZ YAO · NYC</div>
-      <div class="panel__ruler"><span>NYC</span><span>EST 2019</span><span>SENIOR</span><span>OPEN · AVAILABLE NOW</span></div>
-
-      <div class="about">
-        <div class="about__head">
-          <span class="eyebrow">ABOUT</span>
-          <h2 class="h-display about__title">I design the parts of AI products where the <em>decisions are actually hard</em>.</h2>
-        </div>
-        <div class="about__body">
-          <p>Five years in product design — moving from B2B SaaS and accessibility tooling to AI-augmented client work (SAGE, MechaPro, A11y Copilot) to multi-agent systems and retrieval architecture (Director, RAG, Translator Pattern). The thread: I'm most useful where the design problem isn't "make this screen prettier" but "decide what the model gets to decide, and what stays a rule."</p>
-          <p>Born in Beijing, based in NYC. Senior product designer, comfortable in code (TS, Python, swift to wire prototypes), and the person on the team who'll argue for the fallback flow before the happy path.</p>
-
-          <div class="about__meta">
-            <div class="about__meta-cell"><span class="k">→ NOW</span><span class="v">Open to senior product / AI design roles · NYC or remote.</span></div>
-            <div class="about__meta-cell"><span class="k">→ TOOLS</span><span class="v">Figma · Linear · Cursor · Python · TS · Claude · GPT.</span></div>
-            <div class="about__meta-cell"><span class="k">→ FOCUS</span><span class="v">LLM products · multi-agent systems · retrieval UX · AI policy patterns.</span></div>
-            <div class="about__meta-cell"><span class="k">→ INDUSTRIES</span><span class="v">AI tooling · B2B SaaS · e-commerce · creator finance · social.</span></div>
-          </div>
-        </div>
-
-        <div class="howiwork">
-          <div class="howiwork__item">
-            <span class="n">/01</span>
-            <h4>Design the failure mode first.</h4>
-            <p>What happens when the model is wrong? What does the user see? Where does the system route to next? I draw the unhappy path before the happy one.</p>
-          </div>
-          <div class="howiwork__item">
-            <span class="n">/02</span>
-            <h4>LLM translates. Code decides.</h4>
-            <p>I treat the model as a translator from messy human inputs to typed structured data. The structured data goes through deterministic gates. The model isn't allowed to be the final authority on anything irreversible.</p>
-          </div>
-          <div class="howiwork__item">
-            <span class="n">/03</span>
-            <h4>Show the work, not just the answer.</h4>
-            <p>Confidence scores, citations to source rows, retrieval rays, traces. Users trust systems that let them check the work — and design has to make the checking cheap.</p>
-          </div>
-          <div class="howiwork__item">
-            <span class="n">/04</span>
-            <h4>Care more about the boring half.</h4>
-            <p>Empty states, error states, permissions, ops dashboards, trust modules. The half that doesn't ship to the demo reel is the half that actually keeps users.</p>
-          </div>
-        </div>
+      <div class="about__right">
+        <p class="reveal">Five years in product design — from B2B SaaS and accessibility tooling, to AI-augmented client work (SAGE, MechaPro, A11y Copilot), to multi-agent systems and retrieval architecture (Director, RAG, Translator Pattern). The thread: I'm most useful where the problem isn't "make this screen prettier" but <strong>"decide what the model gets to decide, and what stays a rule."</strong></p>
+        <p class="reveal">Born in Beijing, based in NYC. Senior product designer, comfortable in code (TypeScript, Python, Swift), and the person on the team who'll argue for the fallback flow before the happy path.</p>
+        <dl class="about__meta reveal">
+          <div><dt>Now</dt><dd>Open to senior product / AI design roles · NYC or remote</dd></div>
+          <div><dt>Design</dt><dd>Figma · design systems · tokens · WCAG AA · IA · AI UX</dd></div>
+          <div><dt>Engineering</dt><dd>TypeScript · Python · FastAPI · React · SwiftUI · Next.js · Supabase</dd></div>
+          <div><dt>Industries</dt><dd>AI tooling · B2B SaaS · e-commerce · creator finance · social</dd></div>
+        </dl>
       </div>
-    </section>
+    </div>
 
-    <!-- ============ PANEL 11 — Contact ============ -->
-    <section class="panel" id="contact">
-      <div class="panel__index"><strong>[ 14 ]</strong> · CONTACT</div>
-      <div class="panel__edge">OPEN · Q3 2026 · TRANSMITTING</div>
-      <div class="panel__ruler"><span>EMAIL · LINKEDIN · RESUME</span><span>RESPONSE WITHIN 48H</span></div>
+    <div class="principles">
+      <article class="pr glass reveal" style="--d:0"><span class="pr__n">/01</span><h3>Design the failure mode first.</h3><p>What happens when the model is wrong? What does the user see? Where does the system route next? I draw the unhappy path before the happy one.</p></article>
+      <article class="pr glass reveal" style="--d:1"><span class="pr__n">/02</span><h3>LLM translates. Code decides.</h3><p>The model translates messy human input into typed, structured data. That data goes through deterministic gates. The model is never the final authority on anything irreversible.</p></article>
+      <article class="pr glass reveal" style="--d:2"><span class="pr__n">/03</span><h3>Show the work, not just the answer.</h3><p>Confidence scores, citations to source rows, retrieval rays, traces. Users trust systems that let them check — and design has to make checking cheap.</p></article>
+      <article class="pr glass reveal" style="--d:3"><span class="pr__n">/04</span><h3>Care more about the boring half.</h3><p>Empty states, error states, permissions, ops dashboards, trust modules. The half that never makes the demo reel is the half that keeps users.</p></article>
+    </div>
+  </section>
 
-      <div class="contact">
-        <span class="eyebrow">GET IN TOUCH</span>
-        <h2 class="h-display contact__title" style="margin-top:14px;">
-          Building something where the <em>design decisions are actually hard?</em>
-        </h2>
-        <p style="font-size:16px; line-height:1.55; color:var(--text-2); max-width:60ch; margin-top:18px;">
-          AI products, multi-agent systems, retrieval, complex B2B flows — that's the work I want. Drop a note and tell me what you're building.
-        </p>
+  <!-- ================= CONTACT ================= -->
+  <section class="contact" id="contact" data-scene="contact" data-label="CONTACT">
+    <span class="eyebrow reveal"><b>05</b> — Get in touch · reply within 48h</span>
+    <h2 class="contact__title split">Building something where the <em>design decisions are actually hard?</em></h2>
+    <p class="sec-lede reveal">AI products, multi-agent systems, retrieval, complex B2B flows — that's the work I want. Tell me what you're building.</p>
+    <a class="contact__mail reveal" href="mailto:yxhzdm@gmail.com" data-cursor="Write">
+      <span class="contact__mail-text" data-text="yxhzdm@gmail.com">yxhzdm@gmail.com</span>
+      <span class="contact__mail-arrow">↗</span>
+    </a>
+    <div class="contact__links reveal">
+      <a class="btn" href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn" href="Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">Résumé · PDF ↗</a>
+      <a class="btn" href="demon-rising/index.html" data-transition>Play Demon Rising</a>
+    </div>
+  </section>
 
-        <div class="contact__row">
-          <a class="contact__cta" href="mailto:yxhzdm@gmail.com" data-magnet="0.15">
-            <span class="k">→ EMAIL</span>
-            <span class="v">yxhzdm@gmail.com</span>
-          </a>
-          <a class="contact__cta" href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener" data-magnet="0.15">
-            <span class="k">→ LINKEDIN</span>
-            <span class="v">linkedin.com/in/jestaz</span>
-          </a>
-          <a class="contact__cta" href="Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener" data-magnet="0.15">
-            <span class="k">→ RESUME</span>
-            <span class="v">PDF · résumé</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-  </div>
 </main>
 
-<footer class="site-foot">
-  <div class="site-foot__grid">
-      <div class="h-display">Jestaz Yao</div>
-      <div style="font-family:var(--mono);font-size:11px;color:var(--mute);">[ PRODUCT DESIGNER · NYC ]</div>
-    </div>
-    <div class="site-foot__col">
-      <span class="k">→ FEATURED</span>
-      <a href="projects/linger.html">Linger · AI with a life of its own</a>
-      <a href="projects/meridian.html">Meridian · Treasury Design System</a>
-      <a href="projects/mystnight.html">MystNight · AI Game Master</a>
-      <a href="projects/bitez.html">Bitez · iOS · Product AI</a>
-      <a href="projects/director.html">Director · Supply Chain MAS</a>
-      <a href="projects/rag.html">Visual RAG Memory Map</a>
-      <a href="projects/aipattern.html">The Translator Pattern</a>
-    </div>
-    <div class="site-foot__col">
-      <span class="k">→ SELECTED</span>
-      <a href="projects/mechapro.html">MechaPro · B2B</a>
-      <a href="projects/sage.html">SAGE · AI receptionist</a>
-      <a href="projects/gather.html">Gather</a>
-    </div>
-    <div class="site-foot__col">
-      <span class="k">→ CONTACT</span>
-      <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
-      <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn</a>
-    </div>
-  </div>
-  <div class="site-foot__legal">
-    <span>[ © 2026 JESTAZ YAO ]</span>
-    <span>NEW YORK CITY · WORKING GLOBALLY</span>
+<footer class="foot">
+  <div class="foot__big" aria-hidden="true">Jestaz Yao</div>
+  <div class="foot__row">
+    <span>© 2026 Jestaz Yao</span>
+    <span>Product designer · Design systems &amp; AI</span>
+    <span>New York City · working globally</span>
+    <a href="#top" data-scroll="#top">Back to top ↑</a>
   </div>
 </footer>
 
-<script src="js/main.js?v=4"></script>
-<script src="js/fx.js?v=4"></script>
-<script>
-/* Featured-list category tabs — filter + renumber visible rows */
-(function(){
-  var tabs = document.querySelectorAll('.ftab');
-  if(!tabs.length) return;
-  var rows = Array.prototype.slice.call(document.querySelectorAll('.featured-intro__list .featured-intro__row'));
-  function apply(cat){
-    var i = 0;
-    rows.forEach(function(r){
-      var show = (cat === 'all') || (r.getAttribute('data-cat') === cat);
-      r.hidden = !show;
-      if(show){ i++; var n = r.querySelector('.n'); if(n) n.textContent = '/' + (i < 10 ? '0' : '') + i; }
-    });
-  }
-  tabs.forEach(function(t){
-    t.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      tabs.forEach(function(x){ x.classList.remove('is-active'); });
-      t.classList.add('is-active');
-      apply(t.getAttribute('data-cat'));
-    });
-  });
-})();
-</script>
+<noscript><style>.intro,.curtain,.cursor{display:none!important}</style></noscript>
+<script src="js/vendor/lenis.min.js"></script>
+<script type="module" src="js/home.js?v=1"></script>
 </body>
 </html>
