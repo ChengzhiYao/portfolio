@@ -56,7 +56,21 @@ export function runCase({ forms, keys, cams, pals, camFor }) {
   /* ---------- stops ---------- */
   const steppers = $$('.stepper').map(el => ({ el, pin: $('.stepper__pin', el), steps: $$('.step', el), dots: $$('.stepper__nav button', el), fill: $('.stepper__fill', el), cur: -1 }));
   steppers.forEach(sp => sp.el.style.setProperty('--n', sp.steps.length));
-  const cinemas = $$('.cinema').map(el => ({ el, video: $('video', el) }));
+  const cinemas = $$('.cinema').map(el => ({ el, video: $('video', el), btn: $('.cinema__sound', el), frame: $('.cinema__frame', el) }));
+  // autoplay must start muted; one tap turns the sound on (and restarts the film once)
+  cinemas.forEach(c => {
+    if (!c.video) return;
+    const label = c.btn && $('.cinema__sound-label', c.btn);
+    const sync = () => { const on = !c.video.muted; c.el.classList.toggle('has-sound', on); if (c.btn) c.btn.setAttribute('aria-pressed', String(on)); if (label) label.textContent = on ? 'Mute' : 'Play with sound'; };
+    const toggle = () => {
+      const v = c.video;
+      if (v.muted && !v.dataset.heard) { v.currentTime = 0; v.dataset.heard = '1'; }
+      v.muted = !v.muted; v.volume = 1; v.play().catch(() => {}); sync();
+    };
+    if (c.btn) c.btn.addEventListener('click', toggle);
+    if (c.frame) c.frame.addEventListener('click', toggle);
+    c.video.addEventListener('volumechange', sync);
+  });
   const chapters = $$('[data-chapter]');
   const rail = $('.chapters');
   let vh = innerHeight, stops = [], chapterTops = [];
@@ -188,7 +202,7 @@ export function runCase({ forms, keys, cams, pals, camFor }) {
     cinemas.forEach(c => {
       const p = clamp((s - c.top) / Math.max(1, c.len), 0, 1);
       c.el.style.setProperty('--p', p.toFixed(4));
-      if (c.video) { const vis = s > c.top - vh && s < c.top + c.len + vh * .5; if (vis && c.video.paused && !c.video.dataset.user) c.video.play().catch(() => {}); if (!vis && !c.video.paused) c.video.pause(); }
+      if (c.video) { const vis = s > c.top - vh && s < c.top + c.len + vh * .5; if (vis && c.video.paused) c.video.play().catch(() => {}); if (!vis && !c.video.paused) c.video.pause(); }
     });
     // scroll-scrubbed statement
     scrubs.forEach(sc => {

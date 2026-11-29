@@ -87,10 +87,10 @@
         <h2 class="sec-title split">From a double helix to <em>“still up?”</em></h2>
         <p class="sec-lede">A person is shaped by their body, their memories and their day, so I modeled those layers in software and let them change how a character talks to you. An engineered simulation, not a claim of consciousness.</p>
       </div>
-      <div class="cinema__frame">
+      <div class="cinema__frame" data-cursor="Sound">
         <video src="../site-media/linger/linger-life-engine.mp4" poster="../site-media/linger/life-engine-poster.jpg" muted loop playsinline preload="metadata" aria-label="Linger life engine film: DNA, a neural network, five modeled layers, and a message from a companion"></video>
       </div>
-      <button class="btn cinema__sound" type="button" onclick="const v=this.parentNode.querySelector('video');v.muted=!v.muted;v.dataset.user=1;v.play();this.textContent=v.muted?'Sound on':'Sound off'">Sound on</button>
+      <button class="cinema__sound" type="button" aria-pressed="false"><span class="cinema__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="cinema__sound-label">Play with sound</span></button>
       <span class="cinema__hint">Keep scrolling</span>
     </div>
   </section>
