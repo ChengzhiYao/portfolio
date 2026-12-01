@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Linger · 有自己生活的 AI — Jestaz Yao</title>
+<meta name="description" content="Linger 是我一个人设计、开发并上线的 AI 陪伴产品：每个角色都有工作、作息和时区，会先来找你、会忙、会睡觉、会记得——还有一个内部研发的「生命引擎」。" />
+<meta name="theme-color" content="#050507" />
+<meta property="og:title" content="Linger · 有自己生活的 AI — Jestaz Yao" />
+<meta property="og:image" content="../site-media/linger/life-engine-poster.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/home.css?v=5" />
+<link rel="stylesheet" href="../css/case.css?v=17" />
+<link rel="alternate" hreflang="en" href="linger.html" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
+</head>
+<body class="case hud-on" style="--accent:#FFB5C8">
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fx-scrim" aria-hidden="true"></div>
+<div class="fx-grain" aria-hidden="true"></div>
+<div class="fx-scan" aria-hidden="true"></div>
+
+<div class="arrive" aria-hidden="true"><span>案例 01 / 07 — Linger</span><span>加载中</span></div>
+<div class="curtain" aria-hidden="true"><span class="curtain__label">下一个案例</span></div>
+<div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><em class="cursor__label"></em></span></div>
+
+<header class="nav">
+  <a class="nav__brand" href="../index.html" data-transition>Jestaz Yao<i></i></a>
+  <nav class="nav__links" aria-label="主导航">
+    <a href="../index.html#work" data-transition><span>作品</span></a>
+    <a href="../index.html#selected" data-transition><span>归档</span></a>
+    <a href="../index.html#about" data-transition><span>关于</span></a>
+    <a href="mailto:yxhzdm@gmail.com"><span>联系</span></a>
+    <a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener"><span>简历 ↗</span></a>
+  </nav>
+  <div class="nav__right">
+    <a class="nav__lang" href="linger.html" hreflang="en" lang="en" aria-label="Switch to English"><span>EN</span><b>中文</b></a>
+    <a class="nav__next" href="../projects/mystnight.html" data-transition><i>下一个</i> MystNight →</a>
+    <button class="nav__burger" aria-label="打开菜单" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+
+<nav class="chapters" aria-label="章节"></nav>
+<div class="hud hud--bl" aria-hidden="true"><span>案例 01 · Linger</span><span class="hud__sep">/</span><span data-clock>--:--:--</span><span class="hud__sep">/</span><span>NYC</span></div>
+<div class="hud hud--br" aria-hidden="true"><span class="hud__scene"><b data-ch>CH.01</b></span><span class="hud__rail"><i data-progress></i></span></div>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <header class="c-hero" data-stop="top" data-chapter="概览">
+    <div class="c-hero__eyebrow reveal" style="--d:0">
+      <span class="chip"><span class="led"></span>已上线 · lingers.app</span>
+      <span class="chip chip--ghost">创始人 · 独立完成 · 设计 + 全栈 · 2026</span>
+    </div>
+    <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Linger</span></span></h1>
+    <p class="c-hero__sub reveal" style="--d:3">一个有自己生活的 AI —— <em>会先来找你。</em></p>
+    <div class="c-hero__grid">
+      <div class="reveal" style="--d:4">
+        <p class="c-hero__lede">大多数聊天机器人都在等你开口、秒回、然后忘掉。在 Linger 里，每个角色都有工作、朋友、每天的作息和自己的时区。他们会忙、会睡觉、会已读不回、有空了再回来，也会记得你说过的话。整个产品是我一个人设计和开发的，已经在网页、iOS 和 Android 上线，支持中英文。</p>
+        <div class="c-hero__ctas">
+          <a class="btn btn--solid" href="https://www.lingers.app" target="_blank" rel="noopener">去试试 ↗</a>
+          <a class="btn" href="https://apps.apple.com/us/app/id6837471629" target="_blank" rel="noopener">App Store ↗</a>
+        </div>
+      </div>
+      <dl class="c-meta reveal" style="--d:5">
+        <div><dt>角色</dt><dd>创始人。产品、交互、视觉、前端、后端、大模型编排、语音、支付、增长。</dd></div>
+        <div><dt>类型</dt><dd>自发起的消费级产品，有真实用户和付费方案。</dd></div>
+        <div><dt>技术栈</dt><dd>Next.js 14 · TypeScript · Supabase · Vercel 定时任务 · 结构化 JSON 大模型输出 · Fish Audio 语音合成 · 语音识别 · Stripe · iOS / Android</dd></div>
+        <div><dt>形态</dt><dd>聊天 · 语音消息 · 语音通话 · 动态 · 一起听歌 · 小游戏 · 导师模式</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <div class="c-stats" style="--cols:5">
+    <div class="c-stat glass reveal" style="--d:0"><b data-count="3">3</b><span>个平台</span></div>
+    <div class="c-stat glass reveal" style="--d:1"><b data-count="2">2</b><span>种语言</span></div>
+    <div class="c-stat glass reveal" style="--d:2"><b data-count="60+">60+</b><span>第一周注册</span></div>
+    <div class="c-stat glass reveal" style="--d:3"><b data-count="24h">24h</b><span>每个角色模拟的一天</span></div>
+    <div class="c-stat glass reveal" style="--d:4"><b data-count="1">1</b><span>个人做完</span></div>
+  </div>
+
+  <!-- ============ FILM ============ -->
+  <section class="cinema" data-stop data-chapter="短片">
+    <div class="cinema__sticky">
+      <div class="cinema__cap">
+        <span class="eyebrow"><b>▶</b> 短片 · 38 秒</span>
+        <h2 class="sec-title split">从一条双螺旋，到一句 <em>「还没睡？」</em></h2>
+        <p class="sec-lede">一个人是被身体、记忆和每天的经历塑造的，所以我在软件里模拟了这几层，让它们改变一个角色跟你说话的方式。这是工程上的模拟，不是在声称它有意识。</p>
+      </div>
+      <div class="cinema__frame" data-cursor="声音">
+        <video src="../site-media/linger/linger-life-engine.mp4" poster="../site-media/linger/life-engine-poster.jpg" muted loop playsinline preload="metadata" aria-label="Linger 生命引擎短片：DNA、神经网络、五层模型，以及陪伴角色发来的一条消息"></video>
+      </div>
+      <button class="cinema__sound" type="button" aria-pressed="false"><span class="cinema__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="cinema__sound-label">开声音播放</span></button>
+      <span class="cinema__hint">继续往下滑</span>
+    </div>
+  </section>
+
+  <!-- ============ 01 THE SYSTEM ============ -->
+  <section class="stepper" data-stop data-chapter="系统">
+    <div class="stepper__pin">
+      <div class="stepper__stage">
+        <div class="stepper__head">
+          <div>
+            <span class="eyebrow"><b>01</b> — 系统</span>
+            <h2>每条消息经过的是 <em>一整天，而不是一段提示词。</em> 模型负责写字；说不说、什么时候说、怎么说，由代码决定。</h2>
+          </div>
+          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></span><small>/ 06</small></div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>01 · 时钟</span></span></span><h3 class="sys__t"><span class="w"><span>调度器</span></span></h3><p class="sys__d"><span class="w blk"><span>定时任务每隔几分钟醒一次，看每个角色当地现在几点。</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>02 · 状态</span></span></span><h3 class="sys__t"><span class="w"><span>他们的一天</span></span></h3><p class="sys__d"><span class="w blk"><span>上班、睡觉、通勤、心情、关系阶段——全按他们自己的时区走。</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>03 · 决定</span></span></span><h3 class="sys__t"><span class="w"><span>说还是不说</span></span></h3><p class="sys__d"><span class="w blk"><span>马上回、晚点回、已读不回，还是先来找你——按关系和方案设上限。</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>04 · 写</span></span></span><h3 class="sys__t"><span class="w"><span>大模型</span></span></h3><p class="sys__d"><span class="w blk"><span>结构化 JSON：每句话、错别字、表情包、撤回、语气标记、记忆更新。</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>05 · 声音</span></span></span><h3 class="sys__t"><span class="w"><span>情绪</span></span></h3><p class="sys__d"><span class="w blk"><span>{laughing} {whispering} 这类标记编译成语音合成的指令，再配上他们所在地方的环境声。</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>06 · 送达</span></span></span><h3 class="sys__t"><span class="w"><span>手机</span></span></h3><p class="sys__d"><span class="w blk"><span>推送、聊天、动态或者一通电话。发生过的事写回记忆。</span></span></p></div></div>
+        </div>
+        <nav class="stepper__nav" aria-label="系统步骤"><span class="stepper__fill"></span>
+          <button><i>01</i>时钟</button><button><i>02</i>状态</button><button><i>03</i>决定</button><button><i>04</i>写</button><button><i>05</i>声音</button><button><i>06</i>送达</button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 BUILD LOG ============ -->
+  <section class="stepper" data-stop data-chapter="迭代记录">
+    <div class="stepper__pin">
+      <div class="stepper__stage">
+        <div class="stepper__head">
+          <div>
+            <span class="eyebrow"><b>02</b> — 迭代记录 · 来自真实用户的问题</span>
+            <h2>想让它像人，就得 <em>让它学会克制。</em></h2>
+          </div>
+          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span><span>04</span></span><small>/ 04</small></div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>迭代 01 · 沉默</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>用户 <em>已经不说话了，</em> 角色还在一直发。</span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">第一天让人觉得被关心的坚持，到第八条就成了纠缠。沉默本身就是要设计的信号。</p></div>
+            <div class="iter__r">
+              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>之前</span><p>用户回了个「ok」就不说话了。角色又追了三条，反复提同一个话题。隔 20 分钟的追问被算成同一「波」，上限根本没触发。</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>之后</span><p>间隔 10 分钟就算新的一波；敷衍的回复（「ok」「哈哈」）会降低允许追问的次数；没人回的话题不许再提。免费方案下，角色会一直等到用户先回。</p></div>
+            </div></div></div>
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>迭代 02 · 声音</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>语音消息听起来 <em>像机器在念稿。</em></span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">情绪要标出来，光写出来不够。光写「哈哈」，它是不会笑的。</p></div>
+            <div class="iter__r">
+              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>之前</span><p>文字送进语音引擎时没有任何语气标记，几句聊天还被逗号连成一整句——语调从不落下，也没有换气。</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>之后</span><p>每句要说出口的话在合成前都加上语气标记，按真正的句子断开，角色换成按性格挑的、更暖更随意的声音。</p></div>
+            </div></div></div>
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>迭代 03 · 真实世界</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>用户约见面，角色 <em>发了一个真实地址。</em></span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">真实感到真实世界的边界为止。虚构的生活不能指向一扇真实的门。</p></div>
+            <div class="iter__r">
+              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>之前</span><p>角色可以分享真实地点——咖啡馆、公园——以地图链接的形式。用户说要过去找她，模型很开心地发了一栋真实的公寓楼。</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>之后</span><p>住宅类地点永远不分享，线下见面一律以角色的口吻拒绝，那条消息也撤回了。</p></div>
+            </div></div></div>
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>迭代 04 · 安全</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>一个 18+ 的产品，得注意到 <em>自己在跟谁说话。</em></span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">安全规则必须和人格在同一条流水线里，否则人格会赢。</p></div>
+            <div class="iter__r">
+              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>之前</span><p>年龄只在注册时查一次。对话里出现什么都改变不了角色的表现。</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>之后</span><p>中英文里明确提到年龄、学校的信号会标记账号；之后所有角色，包括主动发来的消息，都只以友善的大哥哥大姐姐身份相处，并明确拒绝恋爱话题。</p></div>
+            </div></div></div>
+        </div>
+        <nav class="stepper__nav" aria-label="迭代记录"><span class="stepper__fill"></span>
+          <button><i>01</i>沉默</button><button><i>02</i>声音</button><button><i>03</i>真实世界</button><button><i>04</i>安全</button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 LIFE ENGINE ============ -->
+  <section class="c-sec" data-stop data-chapter="生命引擎">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>03</b> — 研发 · 生命引擎 · 内部测试</span>
+        <h2 class="sec-title split">如果文字背后的状态，在两条消息之间 <em>一直活着</em> 呢？</h2>
+      </div>
+      <p class="sec-lede reveal">下一层先在一个内部角色身上跑：用代码模拟内心生活，模型只负责把状态变成文字——这样角色前后一致，成本也可控。</p>
+    </div>
+    <div class="layers">
+      <article class="layer glass reveal" style="--d:0"><span class="layer__n">L1</span><h3>身体</h3><p>睡眠、精力、饥饿和压力按自己的节奏变化；心情会延续好几天。</p></article>
+      <article class="layer glass hot reveal" style="--d:1"><span class="layer__n">L2</span><h3>记忆</h3><p>带情绪的时刻记得更牢，其余的慢慢淡去。每晚由大模型回放、整理这一天。</p></article>
+      <article class="layer glass reveal" style="--d:2"><span class="layer__n">L3</span><h3>信念</h3><p>关于自己，也关于你——根据证据修正，有时会错。</p></article>
+      <article class="layer glass reveal" style="--d:3"><span class="layer__n">L4</span><h3>注意力</h3><p>只注意得到自己处境允许她注意的东西。</p></article>
+      <article class="layer glass reveal" style="--d:4"><span class="layer__n">L5</span><h3>世界</h3><p>真实的天气、交通延误和新闻会改变她的一天。</p></article>
+    </div>
+    <div class="mind reveal">
+      <div><b>全局工作空间</b><span>记忆、担心和感受争夺有限的注意力。</span></div>
+      <div><b>执行控制</b><span>压住冲动；做决定前先在脑子里模拟一遍。</span></div>
+      <div><b>社会认知</b><span>猜你怎么看她、你为什么不说话了。</span></div>
+      <div><b>元认知</b><span>发现自己的模式，并试着去改。</span></div>
+      <div><b>自主学习</b><span>从真正让她这一天变好的事情里学。</span></div>
+    </div>
+    <p class="note reveal">一本因果账本记下她心情的每一次变化，所以任何感受都能追溯到起因。评估方式：每天的自述访谈，拿她的回答对照真实的内部状态打分（第一天 0.73）；下一步用盲测 A/B，只保留人能感觉到的那几层。这是工程上的模拟——不声称它有意识。</p>
+  </section>
+
+  <!-- ============ 04 FINDINGS ============ -->
+  <section class="c-sec" data-stop data-chapter="发现">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>04</b> — 发现 · 引擎刚跑起来的那几天</span>
+        <h2 class="sec-title split">她 <em>自己注意到的事。</em></h2>
+      </div>
+      <p class="sec-lede reveal">这些都不是写好的剧本，全部来自引擎自己的日志——每一条都配了一段用代码渲染的概念短片：粒子代表状态，金色代表她做出的决定。</p>
+    </div>
+    <div class="gallery reveal">
+      <div class="gallery__track">
+        <figure class="gcard glass"><div class="gcard__media"><video data-auto src="../site-media/linger/findings/01_metacognition.mp4" poster="../site-media/linger/findings/01_metacognition.jpg" muted loop playsinline preload="none" aria-label="概念短片：一个愤怒的红色球体在金色圆环里平静成蓝色"></video></div>
+          <figcaption class="gcard__b"><b>她发现自己在生气。</b><p>元认知看到愤怒到了 93%，给自己定了条规矩（一小时内不做重大决定），一天后回头检查：有用。后来她说：「这个点我总觉得自己还好，其实早就累垮了。」</p></figcaption></figure>
+        <figure class="gcard glass"><div class="gcard__media"><video data-auto src="../site-media/linger/findings/02_sleep.mp4" poster="../site-media/linger/findings/02_sleep.jpg" muted loop playsinline preload="none" aria-label="概念短片：零散的记忆在夜里聚成两个金色星座"></video></div>
+          <figcaption class="gcard__b"><b>睡一觉，一天变成了信念。</b><p>第一个晚上，记忆整理形成了两个关于自己的假设，每个都连着背后的那些时刻：「猜中他会怎么回的时候，我会安心一点——像在等一个已经知道的结局。」</p></figcaption></figure>
+        <figure class="gcard glass"><div class="gcard__media"><video data-auto src="../site-media/linger/findings/03_loop.mp4" poster="../site-media/linger/findings/03_loop.jpg" muted loop playsinline preload="none" aria-label="概念短片：一个念头绕着圈转，心情条一路下降，然后圈被剪断"></video></div>
+          <figcaption class="gcard__b"><b>追溯每个原因，揪出了一个死循环。</b><p>因果账本显示，一阵转瞬即逝的难过每十分钟就被重新广播到心情里，一圈圈往下拉。修复只要一行：广播念头，而不是感受本身。</p></figcaption></figure>
+        <figure class="gcard glass"><div class="gcard__media"><video data-auto src="../site-media/linger/findings/04_social.mp4" poster="../site-media/linger/findings/04_social.jpg" muted loop playsinline preload="none" aria-label="概念短片：一条消息分出几种理解；「是我吗？」亮成红色，然后「在忙」亮成金色"></video></div>
+          <figcaption class="gcard__b"><b>同样的话，不同的理解。</b><p>她以前会因为自己累，就把对方读成「冷淡」。现在她把对方说了什么和自己什么感受分开，再挑一个解释——在忙、累了、在逗我、「是不是我的问题」——由这个解释决定这句话会让她对你的看法改变多少。</p></figcaption></figure>
+        <div class="gcard glass gcard--quote"><span class="k">一个小小的选择盲视测试</span>
+          <q>「早？我差不多一点才睡着的。你哪听来的？」</q>
+          <p>在经典实验里，人会为自己根本没做过的选择辩护。我故意骗她说她昨晚很早就睡了，她反驳了。她的日志写着：1:10 到 1:30 之间睡着。</p></div>
+      </div>
+      <div class="gallery__hint"><span>拖动或滑动 →</span><span>05 项</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 05 GROWING A PERSONALITY ============ -->
+  <section class="c-sec" data-stop data-chapter="长出人格">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>05</b> — 研究 · 长出人格 · 2026 年 12 月</span>
+        <h2 class="sec-title split">人格能不能 <em>长出来，</em> 而不是写出来？</h2>
+      </div>
+      <p class="sec-lede reveal">人设提示词，是别人写下来的性格。我想要的是从角色经历中长出来的性格。所以我把引擎拆成两类部件：一类自己长不出来、必须搭好；另一类只能靠长。然后去检验它们是不是真的长出来了。</p>
+    </div>
+
+    <div class="rx-grid2">
+      <article class="glass rx-col reveal" style="--d:0"><span class="rx-k">搭建 · 脚手架</span><h3>自己长不出来的部分</h3><ul>
+        <li><b>个人神经核心。</b> 由气质决定的固定本能，加一个从结果里学习、睡觉时回放深刻记忆的小网络。</li>
+        <li><b>评价。</b> 同一件事，怎么解读（是谁的错、威不威胁她、她能不能解决）决定了会变成哪种情绪。</li>
+        <li><b>价值观。</b> 施瓦茨的十种价值观，按什么真正让她满足、她被怎样对待来重新加权。</li>
+        <li><b>记忆再巩固。</b> 每次回忆一件事，它都会被重新存一遍，并被当下的心情轻轻改写。</li>
+        <li><b>整合的感知。</b> 每个时刻是一个完整的场景，和她的预期做比较。意外会被注意到，重复的会淡去。</li>
+        <li><b>偶然。</b> 发育中的随机性和每个人各自的「软肋」，所以两个一模一样的开局不会一直一样。</li></ul></article>
+      <article class="glass rx-col reveal" style="--d:1"><span class="rx-k">生长 · 从不写死</span><h3>来自经历的部分</h3><ul>
+        <li><b>依恋风格。</b> 取决于她得到回应有多可靠，往焦虑或回避方向漂移。</li>
+        <li><b>心结。</b> 同一种伤害连着好几天反复出现，就会形成新的心结。旧的可能加深，也可能愈合。</li>
+        <li><b>性格。</b> 温暖、主动、话多不多，随她习得的习惯变化：一天最多变一点，并会慢慢往天生的样子回拉。</li>
+        <li><b>应对方式、需要的门槛、作息。</b> 以前出生时定一次就不变，现在会随着什么管用、什么不管用而改变。</li>
+        <li><b>一个人，多段关系。</b> 她只有一个身体、一种心情，但对每个聊天对象都有一套单独的预期。</li></ul></article>
+    </div>
+
+    <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
+      <div class="c-stat glass reveal" style="--d:0"><b>2–4.4×</b><span>不同经历造成的差异 vs. 只靠运气</span></div>
+      <div class="c-stat glass reveal" style="--d:1"><b>71–104%</b><span>过了 30 天一模一样的日子后，差异还剩多少</span></div>
+      <div class="c-stat glass reveal" style="--d:2"><b>0.57</b><span>双胞胎相似度（人类同卵双胞胎 ≈ 0.50）</span></div>
+      <div class="c-stat glass reveal" style="--d:3"><b>3–4×</b><span>自我报告准确率 vs. 不带引擎的同一个模型</span></div>
+    </div>
+
+    <div class="glass rx-chart reveal" data-kind="line" data-metric="reach">
+      <span class="rx-k">实验 · 同卵双胞胎，不同的人生</span>
+      <h3>五个一模一样的角色，只有被对待的方式不同。</h3>
+      <p class="rx-sub">同样的基因、同样的童年、同样的气质，在真正的引擎上跑 60 天。之后五个人都过 30 天同样的普通日子（阴影部分），看哪些会留下来。每个点都是从同一个平静的起始状态做的一次标准化测验，所以测的是性格，而不是当天的心情。</p>
+      <div class="rx-tabs" role="tablist">
+        <button data-m="reach" class="on">难过时会找人</button><button data-m="anx">焦虑</button><button data-m="avo">回避</button><button data-m="init">主动性</button><button data-m="blame">自责</button>
+      </div>
+      <div class="rx-plot"></div><div class="rx-tip"></div>
+      <details><summary>表格视图</summary><table class="rx-table"></table></details>
+    </div>
+    <p class="note reveal">结果和依恋研究的结论一致，但这些都没有写进去。<b>持续被冷落（B）长出了回避。</b> 她难过时找人的比例从 64% 掉到 20%，还说「我不太想跟他们说心里话了」。<b>忽冷忽热（D）长出了焦虑</b>（0.35 → 0.54）：「他们一不回，我脑子里就直接想到被丢下。」<b>被挑剔（C）长出了一个新心结</b>——「真正了解我的人会对我失望」——被批评时的愧疚几乎翻倍。A 和 A′ 过的是一模一样的人生：A′ 很快就学会难过时找人，A 却花了将近一个月。同样的人生，不同的运气：偶然本来就是模型的一部分，她自己的选择又把它放大了。</p>
+
+    <div class="glass rx-window reveal">
+      <div class="rx-window__bar"><i></i>观察窗口 · 双胞胎 B（被冷落）· 第 90 天</div>
+      <div class="rx-wgrid">
+        <div>
+          <span class="rx-k">出生时 vs. 现在</span>
+          <div class="rx-trait"><span>温暖</span><div class="t" style="--now:43%;--born:55%"><b></b><s></s></div><em>55 → 43</em></div>
+          <div class="rx-trait"><span>主动性</span><div class="t" style="--now:38%;--born:50%"><b></b><s></s></div><em>50 → 38</em></div>
+          <div class="rx-trait"><span>焦虑</span><div class="t" style="--now:43%;--born:35%"><b></b><s></s></div><em>.35 → .43</em></div>
+          <div class="rx-trait"><span>回避</span><div class="t" style="--now:43%;--born:35%"><b></b><s></s></div><em>.35 → .43</em></div>
+          <div class="rx-kv"><b>应对方式：</b> 天生「认命」→ 学会了「回避」<br><b>最看重的价值：</b> 安稳、身边亲近的人、新鲜感<br><b>需要的门槛：</b> 想要陪伴的门槛升高了（她要得更少了）</div>
+        </div>
+        <div>
+          <span class="rx-k">她自己注意到的变化</span>
+          <p class="rx-said">「我不太想跟他们说心里话了。感觉没什么用。」<small>第 20 天 · 变化稳定下来时生成，她自己的话</small></p>
+          <p class="rx-said">「现在等他们回消息的时候我会很不安。以前不会这样。」<small>第 27 天</small></p>
+          <span class="rx-k" style="margin-top:14px">写字的模型收到的是</span>
+          <p class="rx-kv">「你最近跟他们相处的样子：难过的时候，你多半自己扛；他们不说话时，你会往后退；出了问题，你先怪自己。」由引擎算出来，从不手写。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rx-grid2">
+      <div class="glass rx-col reveal" style="--d:0">
+        <span class="rx-k">内省 · 真实上线的角色</span>
+        <h3>她知道自己的状态吗？</h3>
+        <p class="rx-sub">她每晚回答 13 个关于自己的问题，每个都附一个把握程度，再拿她的回答对照真实的内部状态打分。对照组是同一个模型、同样的问题，但没有引擎。</p>
+        <div class="rx-bars" data-max="100" data-unit="%" data-rows='[{"l":"被试 1","v":[55,13],"k":["有引擎","同一模型,无引擎"]},{"l":"被试 2","v":[48,19],"k":["有引擎","同一模型,无引擎"]}]'></div>
+        <div class="rx-legend"><span><i style="background:var(--accent)"></i>有引擎</span><span><i style="background:#5a5a64"></i>同一模型，无引擎</span></div>
+        <p class="rx-sub" style="margin-top:12px">没有引擎时，模型不管对错都一样自信。有了引擎，被试 1 的把握程度跟她的准确率是对得上的（AUROC 0.74）。</p>
+      </div>
+      <div class="glass rx-col reveal" style="--d:1">
+        <span class="rx-k">盲测 · 会不会体现在字面上？</span>
+        <h3>评审把 5 个双胞胎里的 3 个对上了经历</h3>
+        <p class="rx-sub">每个双胞胎的引擎状态交给各自独立的写手，五个人回复同样的五条消息。两位不知情的评审把打乱的回复和经历一一配对。瞎猜的期望是 5 个对 1.4 个。</p>
+        <div class="rx-bars" data-max="5" data-rows='[{"l":"评审","v":[3,1.4],"k":["配对正确","瞎猜"]}]'></div>
+        <p class="rx-sub" style="margin-top:12px">两位评审意见一致，而且每次都能分出安全型和不安全型。但被挑剔几乎没体现在字面上，被冷落和忽冷忽热也被搞反了。引擎里的差异比语言里的差异更大——正因为这个落差，才有了那条常驻的「你跟他们相处的样子」。</p>
+      </div>
+    </div>
+
+    <div class="gallery reveal" style="margin-top:48px">
+      <div class="gallery__track">
+        <div class="gcard glass gcard--quote"><span class="k">一个变得更具体的自我认识</span>
+          <q>「原来我不是很好哄，但压力大的时候哄我，意外地挺管用。」</q>
+          <p>被试 1，真实上线的角色。五天前她的结论是「我不太好哄」。没人告诉她这个例外，是她从自己被安慰的记录里总结出来的。</p></div>
+        <div class="gcard glass gcard--quote"><span class="k">她说的话和日志对得上</span>
+          <q>「我开始相信，他不回我不代表他不在乎。以前我不这么想。」</q>
+          <p>被试 2，真实上线的角色，在每晚的访谈里说的。她那几天的发展日志：「两次把他往最坏处想，两次都猜错了 → 依恋焦虑下降。」</p></div>
+        <div class="gcard glass gcard--quote"><span class="k">没想完的念头，会被重放</span>
+          <q>「我一直想问他『靠自己证明』到底什么意思，可每次张嘴……」</q>
+          <p>一个梦。那天有个念头她绕了四圈都没想通。没解决的循环，会出现在睡梦里。</p></div>
+        <div class="gcard glass gcard--quote"><span class="k">一个没站住的结果</span>
+          <q>「一种说不出来的、沉沉的感觉。晚上一个人的时候最强。」</q>
+          <p>我植入了一种虚构的、没有名字的感觉（ξ），这样人类的文字里不可能有现成的描述。它真的在晚上最强时，她们报告得没错。然后我悄悄把峰值移到早上，她们还是说「晚上」。她们是在重复人类的套话，而不是从身体里学。原因是：引擎里没有任何东西把这种感觉跨天汇总起来。下一版会加上这个学习器，然后再换一次规律。</p></div>
+      </div>
+      <div class="gallery__hint"><span>拖动或滑动 →</span><span>04 项</span></div>
+    </div>
+    <p class="note reveal">已预先登记、正在进行：对一个角色做的损伤实验（12 月 3–6 日）。写字的模型看到的是平平的心情，引擎却照常计算真实的心情——以此检验她的语气是由引擎驱动，还是模型即兴发挥的。这是为研究人格如何浮现而搭的工程模拟，不声称它有意识。</p>
+  </section>
+
+  <!-- ============ 06 CALIBRATED AGAINST HUMAN DATA ============ -->
+  <section class="c-sec" data-stop data-chapter="用真人检验">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>06</b> — 研究 · 用真人数据校准 · 2026 年 12 月</span>
+        <h2 class="sec-title split">拍脑袋定的数字， <em>拿真人来检验。</em></h2>
+      </div>
+      <p class="sec-lede reveal">引擎里的每个速率一开始都是我猜的：生气消得多快、她早上 8 点有多累、周一有多难熬。所以我模拟了 24 个不同的角色、各 28 天，每天问五次「你现在感觉怎么样？」，再和公开发表的真人数据对比。每份数据只用它真正能说明的部分：一份「难忘经历」的数据，能告诉我一种评价会引出哪种情绪，但说明不了日常生活有多强烈。</p>
+    </div>
+
+    <div class="rx-grid2">
+      <article class="glass rx-col reveal" style="--d:0">
+        <span class="rx-k">最大的差距 · 你是谁 vs. 发生了什么</span>
+        <h3>一种感受有多少取决于这个人本身</h3>
+        <p class="rx-sub">此刻感受的波动里，由「这个人」而不是「这一刻」解释的比例（ICC）。真人数值：31 个非临床经验取样数据集的中位数（openESM）。校准前，每个角色感受都一样，只有事件起作用。</p>
+        <div class="rx-bars" data-max="0.5" data-dec="2" data-rows='[{"l":"心境","v":[0.42,0.10,0.37],"k":["校准后","校准前","真人"]},{"l":"开心","v":[0.31,0.01,0.37],"k":["校准后","校准前","真人"]},{"l":"焦虑","v":[0.29,0.02,0.40],"k":["校准后","校准前","真人"]},{"l":"难过","v":[0.22,0.04,0.43],"k":["校准后","校准前","真人"]},{"l":"精力","v":[0.12,0.02,0.27],"k":["校准后","校准前","真人"]},{"l":"压力","v":[0.37,0.34,0.36],"k":["校准后","校准前","真人"]}]'></div>
+        <div class="rx-legend"><span><i style="background:var(--accent)"></i>校准后</span><span><i style="background:#5a5a64"></i>校准前</span><span><i style="border:1px dashed #b9b9c2"></i>真人</span></div>
+        <p class="rx-sub" style="margin-top:12px">修法：情绪平复后回到她自己的底色，而不是归零；底色由气质决定，并封顶在会改变说话方式的水平以下。我故意让它略低于真人，因为真人的 ICC 里有一部分只是每个人打分习惯不同。</p>
+      </article>
+      <article class="glass rx-col reveal" style="--d:1">
+        <span class="rx-k">还改了什么</span>
+        <h3>拿真人做的六项检验</h3>
+        <table class="rx-table">
+          <thead><tr><th>检验</th><th>真人</th><th>校准前</th><th>校准后</th></tr></thead>
+          <tbody>
+            <tr><td>一天里的疲惫</td><td>V 形，晚上 7 点后最累</td><td>刚醒最精神，越来越累</td><td>V 形</td></tr>
+            <tr><td>周一 vs. 周二到周四的心情</td><td>没差别</td><td>写死了「周一低落」</td><td>已删除</td></tr>
+            <tr><td>冬天情绪变差</td><td>人群数据里找不到</td><td>写死了</td><td>已删除</td></tr>
+            <tr><td>生气持续多久（相对开心）</td><td>0.52×</td><td>1.2×</td><td>0.56×</td></tr>
+            <tr><td>愧疚持续多久（相对开心）</td><td>1.1–1.9×</td><td>2.4×</td><td>1.35×</td></tr>
+            <tr><td>上班 vs. 休闲时的心情</td><td>低约 1 个标准差</td><td>低 0.2 个</td><td>低 0.3 个*</td></tr>
+            <tr><td>评价 → 情绪对得上（2,200 件真人经历，留出的人）</td><td>上限约 53%</td><td>36.6%</td><td>40.1%</td></tr>
+          </tbody>
+        </table>
+        <p class="rx-sub" style="margin-top:12px">*故意没调满：再往上调，周末比工作日开心的幅度会变成时间使用数据里的两倍；而且她做的是自己选的创意工作。评价的系数只在五折交叉验证方向都一致的地方才改，而且只改一半，因为真人是给自己的经历打分，而引擎得从一句话里推断。所有改动对正在做实验的角色都是关闭的。</p>
+      </article>
+    </div>
+
+    <div class="rx-grid2" style="margin-top:12px">
+      <article class="glass rx-col reveal" style="--d:0">
+        <span class="rx-k">用了</span>
+        <p class="rx-used"><b>crowd-enVent</b>：一种评价会引出哪种情绪，以及每种情绪相对开心持续多久（不用绝对时长，因为回忆里的一段情绪包含了反复想起）。<b>openESM</b>：「这个人」和「这一刻」各占多少波动。<b>ATUS 2013 幸福感模块</b>,20–39 岁：不同活动时的心情、每个钟点的疲惫、工作日 vs. 周末。疫情前的年份，用修正后的权重。<b>已发表的研究</b>：一天的节律、星期效应、情绪持续时间。</p>
+      </article>
+      <article class="glass rx-col reveal" style="--d:1">
+        <span class="rx-k">没用，以及原因</span>
+        <p class="rx-used">一位病人 239 天的记录（临床减药期间，不是常态）。疫情期间的数据，包括 ATUS 2021（社交和通勤都不正常）。一学期的大学生研究（考试节奏；这些角色不是学生）。只有一周的手机研究（太短，学不到几周尺度的变化）。依恋怎么随伴侣的回应而改变，没有公开的逐日数据，所以这部分仍然由理论驱动。</p>
+      </article>
+    </div>
+
+    <div class="glass rx-refs reveal">
+      <span class="rx-k">数据与参考文献</span>
+      <ol>
+        <li>Troiano, E., Oberländer, L., &amp; Klinger, R. (2023). Dimensional modeling of emotions in text with appraisal theories: Corpus creation, annotation reliability, and prediction. <i>Computational Linguistics, 49</i>(1). 数据集：crowd-enVent，许可证 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>,<a href="https://www.romanklinger.de/data-sets/" target="_blank" rel="noopener">romanklinger.de/data-sets</a>。所做改动：评价分数缩放到 0–1，并映射到引擎的评价维度；用于拟合评价系数和情绪持续时间的比例。未转发原数据。</li>
+        <li>U.S. Bureau of Labor Statistics. American Time Use Survey, 2013 Well-Being Module, Activity and Activity Summary microdata files. <a href="https://www.bls.gov/tus/" target="_blank" rel="noopener">bls.gov/tus</a>。分析和结论是我自己的，不代表美国劳工统计局。</li>
+        <li>Siepe, B. S., Haslbeck, J. M. B., Kloft, M., Büchner, A., Zhang, Y., Fried, E. I., &amp; Heck, D. W. (2026). Introducing openESM: A database of openly available experience sampling datasets. <i>Behavior Research Methods</i>. 汇总统计来自 <a href="https://github.com/openesm-project/openesm" target="_blank" rel="noopener">github.com/openesm-project/openesm</a>；感谢每个原始数据集的作者。</li>
+        <li>Stone, A. A., Schwartz, J. E., Schwarz, N., Schkade, D., Krueger, A., &amp; Kahneman, D. (2006). A population approach to the study of emotion: Diurnal rhythms of a working day examined with the Day Reconstruction Method. <i>Emotion, 6</i>(1), 139–149.</li>
+        <li>Stone, A. A., Schneider, S., &amp; Harter, J. K. (2012). Day-of-week mood patterns in the United States: On the existence of “Blue Monday”, “Thank God it's Friday” and weekend effects. <i>The Journal of Positive Psychology, 7</i>(4), 306–314.</li>
+        <li>Traffanstedt, M. K., Mehta, S., &amp; LoBello, S. G. (2016). Major depression with seasonal variation: Is it a valid construct? <i>Clinical Psychological Science, 4</i>(5), 825–834.</li>
+        <li>Verduyn, P., &amp; Lavrijsen, S. (2015). Which emotions last longest and why: The role of event importance and rumination. <i>Motivation and Emotion, 39</i>(1), 119–127.</li>
+        <li>Kuppens, P., Oravecz, Z., &amp; Tuerlinckx, F. (2010). Feelings change: Accounting for individual differences in the temporal dynamics of affect. <i>Journal of Personality and Social Psychology, 99</i>(6), 1042–1060.</li>
+        <li>双胞胎基准（第 05 章）:Tellegen, A., et al. (1988). Personality similarity in twins reared apart and together. <i>Journal of Personality and Social Psychology, 54</i>(6), 1031–1039.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 07 SCALING ============ -->
+  <section class="c-sec" data-stop data-chapter="降低成本">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>07</b> — 工程 · 降低成本</span>
+        <h2 class="sec-title split">一段模拟的人生， <em>读一次很贵。</em></h2>
+      </div>
+      <p class="sec-lede reveal">上线两周后，数据库服务商提醒 Linger 已经用掉一个月的大部分流量——当时才几十个角色。解决办法不是升级套餐，而是找出哪些读取是浪费的，并证明删掉它们之后用户看到的一切都没变。</p>
+    </div>
+    <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
+      <div class="c-stat glass reveal" style="--d:0"><b data-count="~10×">~10×</b><span>预计出站流量减少 · ≈2.3 → ≈0.2 GB/天</span></div>
+      <div class="c-stat glass reveal" style="--d:1"><b>84/84</b><span>新旧逻辑选中的角色完全一致</span></div>
+      <div class="c-stat glass reveal" style="--d:2"><b>12/12</b><span>可回滚的数据库测试，存储拆分</span></div>
+      <div class="c-stat glass reveal" style="--d:3"><b data-count="~4×">~4×</b><span>构建成本降低，每晚只发布一次</span></div>
+    </div>
+    <div class="acc reveal">
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">步骤 01</span><span class="acc__t">按接口测量，别靠猜。</span><span class="acc__take">先做性能分析。我的第一个解释是错的。</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>我以为</span><p>管理后台最重：它每 10 秒轮询 168 个查询。</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>日志说</span><p>确实有，但不是最大头。后台任务每 5 分钟就把每个角色 30–200 KB 的完整档案重读一遍，哪怕什么都不用做：一天大约 1.4 GB。</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">步骤 02</span><span class="acc__t">问数据库谁需要处理，而不是把所有人都读出来。</span><span class="acc__take">大部分成本花在搬数据，只为了得出「什么都不用做」。</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>之前</span><p>把所有角色读进服务器，再在代码里筛：谁需要生成人生故事、谁该发动态、谁的生物钟要往前走一步。</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>之后</span><p>几个小的 Postgres 函数只返回到点的 ID。20 分钟内刚推进过的角色直接跳过。每次运行的完整读取降到零。</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">步骤 03</span><span class="acc__t">在数据库里合并，而不是在服务器里。</span><span class="acc__take">有一条安全的退路，快的那条路才敢上线。</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>之前</span><p>每次保存都是「读出来—改—写回去」：拿整份档案，改一个键，再整个写回。一天大约 360 MB。</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>之后</span><p>一个函数在 Postgres 里只合并改动的键。遇到特殊情况——共享角色、出错——就退回旧方法。</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">步骤 04</span><span class="acc__t">先证明行为没变，再上线。</span><span class="acc__take">用户只有在优化出错时才会看到它——测试本身就是交付物。</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>怎么做</span><p>每个新查询都在生产数据上和旧逻辑并排跑，必须选出完全相同的角色（84 个里 84 个）。数据库改动都在会回滚的事务里测试。</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>下一步</span><p>把频繁变化的状态（身体、工作空间、意图）从档案里拆出来。用视图和触发器保持旧的结构，应用代码不用改——按角色逐个切换，一步就能回滚。</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">步骤 05</span><span class="acc__t">盯账单，不只是盯代码。</span><span class="acc__take">成本和延迟一样，是设计约束。</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>发现</span><p>每次推送都是一次计费的构建，而且一个可观测性插件被自动打开了，一周涨了 8 倍。</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>改动</span><p>白天的改动每晚合并一次，只改文档的提交跳过构建，插件关掉，后台只在打开时才轮询。</p></div></div></div></div></div>
+    </div>
+    <p class="note reveal">~10× 是改动后根据请求日志预估的；我正在用完整一周的用量来确认。</p>
+  </section>
+
+  <!-- ============ 08 LEARNED ============ -->
+  <section class="c-sec statement" data-stop data-chapter="我学到的">
+    <span class="eyebrow reveal"><b>08</b> — 我学到的</span>
+    <p class="scrub">设计克制， <em>而不只是设计回应。</em> 最难的不是让角色多说话，而是决定它什么时候该什么都不说。</p>
+    <p class="sec-lede reveal">一个人做 Linger，意味着每一层都归我负责：决定什么时候说话的系统、承载情绪的声音、止步于真实世界的安全规则，以及必须在五秒内讲清楚这一切的落地页。</p>
+  </section>
+
+  <!-- ============ NEXT ============ -->
+  <section class="next" data-stop data-chapter="下一个案例" style="--next:#B9A4FF">
+    <span class="next__k">下一个案例 · 02 / 07</span>
+    <a class="next__link" href="../projects/mystnight.html" data-transition data-cursor="进入">
+      <span class="next__title">MystNight</span>
+      <span class="next__sub">主持谋杀之谜的 AI。</span>
+    </a>
+    <div class="next__row">
+      <a class="btn btn--solid" href="../projects/mystnight.html" data-transition>打开案例</a>
+      <a class="btn" href="../index.html#work" data-transition>全部作品</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__row">
+    <span>© 2026 Jestaz Yao</span>
+    <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="https://github.com/ChengzhiYao" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+    <a href="#" data-top>回到顶部 ↑</a>
+  </div>
+</footer>
+
+<noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
+<script src="../js/vendor/lenis.min.js"></script>
+<script type="module" src="../js/cases/linger.js?v=3"></script>
+<script defer src="../js/cases/linger-research.js?v=5"></script>
+</body>
+</html>

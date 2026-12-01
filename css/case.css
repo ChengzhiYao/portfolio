@@ -18,6 +18,15 @@ html.no-js .arrive{display:none}
 .nav__next:hover{border-color:var(--accent)}
 .nav__next i{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
 
+/* language toggle (Linger case study) */
+.nav__right{display:flex;align-items:center;gap:10px}
+.nav__lang{display:flex;align-items:center;gap:2px;padding:4px;border:1px solid var(--line-2);border-radius:999px;background:rgba(14,14,20,.45);backdrop-filter:blur(14px);font:500 11px var(--mono);letter-spacing:.08em}
+.nav__lang b,.nav__lang span{padding:6px 10px;border-radius:999px;font-weight:500;color:var(--mute);transition:background .3s,color .3s}
+.nav__lang b{background:var(--accent);color:#0b0b0b}
+.nav__lang:hover span{color:var(--text)}
+html[lang^="zh"] body{font-family:'Geist','PingFang SC','Hiragino Sans GB','Noto Sans SC','Microsoft YaHei',sans-serif}
+html[lang^="zh"] h1,html[lang^="zh"] h2,html[lang^="zh"] h3,html[lang^="zh"] .sec-title,html[lang^="zh"] .scrub,html[lang^="zh"] .c-hero__sub,html[lang^="zh"] .iter__h{letter-spacing:0}
+
 /* chapter rail */
 .chapters{position:fixed;right:calc(var(--pad) - 6px);top:50%;transform:translateY(-50%);z-index:41;display:flex;flex-direction:column;gap:2px}
 .chapters button{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:5px 6px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--mute-2);text-transform:uppercase;transition:color .3s}
