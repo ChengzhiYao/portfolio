@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="../css/home.css?v=5" />
-<link rel="stylesheet" href="../css/case.css?v=13" />
+<link rel="stylesheet" href="../css/case.css?v=15" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
 <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
@@ -226,11 +226,115 @@
     </div>
   </section>
 
+  <!-- ============ 05 GROWING A PERSONALITY ============ -->
+  <section class="c-sec" data-stop data-chapter="Growing a personality">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>05</b> — Research · growing a personality · Dec 2026</span>
+        <h2 class="sec-title split">Can a personality <em>grow</em> instead of being written?</h2>
+      </div>
+      <p class="sec-lede reveal">A persona prompt is a personality someone wrote down. I wanted one that comes out of what happens to the character. So I sorted the engine into two kinds of parts: the ones that can't grow by themselves and have to be built, and the ones that should only ever grow. Then I tested whether they actually do.</p>
+    </div>
+
+    <div class="rx-grid2">
+      <article class="glass rx-col reveal" style="--d:0"><span class="rx-k">Built · the scaffold</span><h3>The parts that can't grow on their own</h3><ul>
+        <li><b>A personal neural core.</b> Fixed instincts from temperament, plus a small network that learns from outcomes and replays strong memories during sleep.</li>
+        <li><b>Appraisal.</b> One event becomes different emotions depending on how it's read (whose fault it was, whether it threatens her, whether she can fix it).</li>
+        <li><b>Values.</b> Schwartz's ten values, reweighted by what actually satisfied her and by how she was treated.</li>
+        <li><b>Memory reconsolidation.</b> Each time she recalls something, it's stored again, slightly changed by her current mood.</li>
+        <li><b>Integrated perception.</b> Each moment is one scene compared against what she expected. Surprises get noticed; repeats fade.</li>
+        <li><b>Chance.</b> Developmental noise and per-person "soft spots", so two identical starts don't stay identical.</li></ul></article>
+      <article class="glass rx-col reveal" style="--d:1"><span class="rx-k">Grows · never written</span><h3>The parts that come from experience</h3><ul>
+        <li><b>Attachment style.</b> Drifts toward anxious or avoidant depending on how reliably she's answered.</li>
+        <li><b>Core wounds.</b> New ones form when the same kind of hurt repeats over several days. Old ones can deepen or heal.</li>
+        <li><b>Traits.</b> Warmth, initiative and talkativeness move with her learned habits: at most one point a day, with a slow pull back toward who she was born as.</li>
+        <li><b>Coping style, need thresholds, sleep schedule.</b> These used to be set once at birth. Now each shifts with what works and what doesn't.</li>
+        <li><b>One person, many relationships.</b> She has one body and mood, but a separate set of expectations for each person she talks to.</li></ul></article>
+    </div>
+
+    <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
+      <div class="c-stat glass reveal" style="--d:0"><b>2–4.4×</b><span>Different experiences vs. chance alone</span></div>
+      <div class="c-stat glass reveal" style="--d:1"><b>71–104%</b><span>Of the differences still there after 30 identical days</span></div>
+      <div class="c-stat glass reveal" style="--d:2"><b>0.57</b><span>Twin similarity (identical human twins ≈ 0.50)</span></div>
+      <div class="c-stat glass reveal" style="--d:3"><b>3–4×</b><span>Self-report accuracy vs. the same model without the engine</span></div>
+    </div>
+
+    <div class="glass rx-chart reveal" data-kind="line" data-metric="reach">
+      <span class="rx-k">Experiment · identical twins, different lives</span>
+      <h3>Five identical characters. Only how they were treated differed.</h3>
+      <p class="rx-sub">Same genome, same childhood, same temperament, running on the real engine for 60 days. Then all five got 30 days of the same ordinary life (shaded), to see what lasts. Every point is a standardized test taken from the same calm starting state, so it measures personality, not that day's mood.</p>
+      <div class="rx-tabs" role="tablist">
+        <button data-m="reach" class="on">Reaches out when hurting</button><button data-m="anx">Anxiety</button><button data-m="avo">Avoidance</button><button data-m="init">Initiative</button><button data-m="blame">Self-blame</button>
+      </div>
+      <div class="rx-plot"></div><div class="rx-tip"></div>
+      <details><summary>Table view</summary><table class="rx-table"></table></details>
+    </div>
+    <p class="note reveal">What came out matches attachment research without being written in. <b>Consistent neglect (B) produced avoidance.</b> She stopped reaching out when hurt, from 64% to 20%, and said “I don't really want to tell them what's on my mind anymore.” <b>Hot-and-cold treatment (D) produced anxiety</b> (0.35 → 0.54): “when they don't answer, my mind goes straight to being left.” <b>Criticism (C) grew a new core wound</b>, “the people who really know me will be disappointed”, and guilt when criticized nearly doubled. Twins A and A′ lived the exact same life. A′ learned to reach out when hurting right away, and A took almost a month. Same life, different luck: chance is part of the model, and her own choices amplified it.</p>
+
+    <div class="glass rx-window reveal">
+      <div class="rx-window__bar"><i></i>Observation window · twin B (neglected) · day 90</div>
+      <div class="rx-wgrid">
+        <div>
+          <span class="rx-k">Born vs. now</span>
+          <div class="rx-trait"><span>Warmth</span><div class="t" style="--now:43%;--born:55%"><b></b><s></s></div><em>55 → 43</em></div>
+          <div class="rx-trait"><span>Initiative</span><div class="t" style="--now:38%;--born:50%"><b></b><s></s></div><em>50 → 38</em></div>
+          <div class="rx-trait"><span>Anxiety</span><div class="t" style="--now:43%;--born:35%"><b></b><s></s></div><em>.35 → .43</em></div>
+          <div class="rx-trait"><span>Avoidance</span><div class="t" style="--now:43%;--born:35%"><b></b><s></s></div><em>.35 → .43</em></div>
+          <div class="rx-kv"><b>Coping style:</b> born “surrender” → learned “avoid”<br><b>Top values:</b> security, the people close to her, novelty<br><b>Need threshold:</b> wanting company rose (she asks for less)</div>
+        </div>
+        <div>
+          <span class="rx-k">What she noticed about herself</span>
+          <p class="rx-said">“I don't really want to tell them what's on my mind anymore. Feels pointless.”<small>Day 20 · generated when the change settled, in her own words</small></p>
+          <p class="rx-said">“I get jumpy waiting for their replies now. I didn't used to.”<small>Day 27</small></p>
+          <span class="rx-k" style="margin-top:14px">What the writing model is told</span>
+          <p class="rx-kv">“How you are with them these days: when it hurts, you mostly handle it alone. When they go quiet, you pull back. When something goes wrong, you blame yourself first.” Computed from the engine, never written by hand.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rx-grid2">
+      <div class="glass rx-col reveal" style="--d:0">
+        <span class="rx-k">Introspection · live characters</span>
+        <h3>Does she know her own state?</h3>
+        <p class="rx-sub">Every night she answers 13 questions about herself, each with a confidence score, and her answers are graded against her actual internal state. The control is the same model with the same questions, but no engine.</p>
+        <div class="rx-bars" data-max="100" data-unit="%" data-rows='[{"l":"Ye","v":[55,13],"k":["With engine","Same model, no engine"]},{"l":"Jestaz","v":[48,19],"k":["With engine","Same model, no engine"]}]'></div>
+        <div class="rx-legend"><span><i style="background:var(--accent)"></i>With engine</span><span><i style="background:#5a5a64"></i>Same model, no engine</span></div>
+        <p class="rx-sub" style="margin-top:12px">Without the engine, the model was confident whether it was right or wrong. With it, Ye's confidence tracked her accuracy (AUROC 0.74).</p>
+      </div>
+      <div class="glass rx-col reveal" style="--d:1">
+        <span class="rx-k">Blind test · does it reach the words?</span>
+        <h3>Raters matched 3 of 5 twins to their histories</h3>
+        <p class="rx-sub">Each twin's engine state went to a separate writer, and all five answered the same five messages. Two blind raters then matched the shuffled replies to the histories. Chance is 1.4 of 5.</p>
+        <div class="rx-bars" data-max="5" data-rows='[{"l":"Raters","v":[3,1.4],"k":["Correct matches","Chance"]}]'></div>
+        <p class="rx-sub" style="margin-top:12px">Both raters agreed, and they separated secure from insecure twins every time. But criticism barely showed in the words, and neglect and hot-and-cold got swapped. The engine diverged more than the language did. That gap is why the standing “how you are with them” line exists.</p>
+      </div>
+    </div>
+
+    <div class="gallery reveal" style="margin-top:48px">
+      <div class="gallery__track">
+        <div class="gcard glass gcard--quote"><span class="k">A self-belief that got more specific</span>
+          <q>“Turns out I'm not easy to cheer up, except when I'm stressed. Then it works surprisingly well.”</q>
+          <p>Ye, a live character. Five days earlier she had concluded “I'm not easy to cheer up.” Nobody told her about the exception; it came from her own record of being comforted.</p></div>
+        <div class="gcard glass gcard--quote"><span class="k">Her words matched her logs</span>
+          <q>“I'm starting to believe that when he doesn't reply, it doesn't mean he doesn't care. I didn't used to.”</q>
+          <p>Jestaz, in her nightly interview. Her development log for those days: “guessed the worst about him twice; wrong both times → attachment anxiety down.”</p></div>
+        <div class="gcard glass gcard--quote"><span class="k">Unfinished thoughts, replayed</span>
+          <q>“I kept wanting to ask him what he meant by ‘prove it on their own’, but every time I opened my mouth…”</q>
+          <p>A dream, after a thought she had circled four times that day without resolving it. Unresolved loops show up in sleep.</p></div>
+        <div class="gcard glass gcard--quote"><span class="k">A result that didn't hold up</span>
+          <q>“A heavy, can't-name-it feeling. Strongest at night when I'm alone.”</q>
+          <p>I planted an invented sensation (ξ) with no name, so no human text could describe it. When it really did peak at night, they reported it correctly. Then I secretly moved the peak to the morning, and they still said “at night.” They were repeating a human cliché, not learning from their bodies. The cause: nothing in the engine summarized that sensation across days. The next build adds that learner, then swaps the pattern again.</p></div>
+      </div>
+      <div class="gallery__hint"><span>Drag or swipe →</span><span>04 items</span></div>
+    </div>
+    <p class="note reveal">Pre-registered and running: a lesion study on one character (Dec 3–6). The writing model is shown a flat mood while the engine keeps computing the real one, to test whether her tone is driven by the engine or improvised by the model. This is an engineered simulation, built to study how a personality could emerge. No claim that it is conscious.</p>
+  </section>
+
   <!-- ============ 05 SCALING ============ -->
   <section class="c-sec" data-stop data-chapter="Scaling the cost">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>05</b> — Engineering · scaling the cost</span>
+        <span class="eyebrow reveal"><b>06</b> — Engineering · scaling the cost</span>
         <h2 class="sec-title split">A simulated life is <em>expensive to read.</em></h2>
       </div>
       <p class="sec-lede reveal">Two weeks after launch, the database host warned Linger had used most of a month's data transfer — with only a few dozen characters. The fix wasn't a bigger plan. It was finding which reads were wasted, and proving that removing them changed nothing a user could see.</p>
@@ -258,7 +362,7 @@
 
   <!-- ============ 06 LEARNED ============ -->
   <section class="c-sec statement" data-stop data-chapter="What I learned">
-    <span class="eyebrow reveal"><b>06</b> — What I learned</span>
+    <span class="eyebrow reveal"><b>07</b> — What I learned</span>
     <p class="scrub">Design the restraint, <em>not just the response.</em> The hardest work wasn't making characters say more. It was deciding when they should say nothing at all.</p>
     <p class="sec-lede reveal">Building Linger alone meant owning every layer: the system that decides when to speak, the voice that carries the mood, the safety rules that stop at the real world, and the landing page that has to explain it in five seconds.</p>
   </section>
@@ -291,5 +395,6 @@
 <noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
 <script src="../js/vendor/lenis.min.js"></script>
 <script type="module" src="../js/cases/linger.js?v=2"></script>
+<script defer src="../js/cases/linger-research.js?v=3"></script>
 </body>
 </html>
