@@ -701,6 +701,14 @@ code{font-family:var(--mono);font-size:.88em;padding:1px 6px;border-radius:5px;b
 .rx-bar.is-b{background:#5a5a64}
 .rx-bar span{font:500 11px var(--mono);color:#0b0b0b}
 .rx-bar.is-b span{color:#efefef}
+.rx-bar.is-c{background:transparent;border:1px dashed #b9b9c2}
+.rx-bar.is-c span{color:#efefef}
+.rx-refs{margin-top:40px;padding:22px 24px}
+.rx-refs ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+.rx-refs li{font-size:12.5px;line-height:1.5;color:var(--text-2)}
+.rx-refs a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
+.rx-used{font-size:13px;line-height:1.55;color:var(--text-2)}
+.rx-used b{color:var(--text);font-weight:500}
 .rx-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:12px;color:var(--text-2)}
 .rx-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .rx-window{margin-top:48px;padding:22px}

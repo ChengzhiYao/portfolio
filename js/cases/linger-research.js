@@ -57,7 +57,8 @@
   }
   function bars(host) {
     const rows = JSON.parse(host.dataset.rows); const max = Number(host.dataset.max || 100);
-    host.innerHTML = rows.map((r) => `<div class="rx-brow"><span class="rx-blbl">${r.l}</span><div class="rx-btrack">${r.v.map((v, i) => `<div class="rx-bar ${i ? 'is-b' : ''}" style="--w:${v / max * 100}%" title="${r.k[i]}: ${v}${host.dataset.unit || ''}"><span>${v}${host.dataset.unit || ''}</span></div>`).join('')}</div></div>`).join('');
+    const fmt = (v) => (host.dataset.dec ? Number(v).toFixed(Number(host.dataset.dec)) : v);
+    host.innerHTML = rows.map((r) => `<div class="rx-brow"><span class="rx-blbl">${r.l}</span><div class="rx-btrack">${r.v.map((v, i) => `<div class="rx-bar ${['', 'is-b', 'is-c'][i] ?? 'is-b'}" style="--w:${v / max * 100}%" title="${r.k[i]}: ${fmt(v)}${host.dataset.unit || ''}"><span>${fmt(v)}${host.dataset.unit || ''}</span></div>`).join('')}</div></div>`).join('');
   }
   const go = () => { document.querySelectorAll('.rx-chart[data-kind="line"]').forEach(line); document.querySelectorAll('.rx-bars').forEach(bars); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();

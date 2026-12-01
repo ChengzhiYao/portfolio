@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="../css/home.css?v=5" />
-<link rel="stylesheet" href="../css/case.css?v=15" />
+<link rel="stylesheet" href="../css/case.css?v=16" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
 <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
@@ -330,11 +330,76 @@
     <p class="note reveal">Pre-registered and running: a lesion study on one character (Dec 3–6). The writing model is shown a flat mood while the engine keeps computing the real one, to test whether her tone is driven by the engine or improvised by the model. This is an engineered simulation, built to study how a personality could emerge. No claim that it is conscious.</p>
   </section>
 
-  <!-- ============ 05 SCALING ============ -->
+  <!-- ============ 06 CALIBRATED AGAINST HUMAN DATA ============ -->
+  <section class="c-sec" data-stop data-chapter="Checked against people">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>06</b> — Research · calibrated against human data · Dec 2026</span>
+        <h2 class="sec-title split">Hand-picked numbers, <em>checked against real people.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Every rate in the engine started as my guess: how fast anger fades, how tired she is at 8am, how much Monday hurts. So I simulated 24 different characters for 28 days, asked each one “how do you feel right now?” five times a day, and compared the answers with published data from real people. I only used what each dataset can actually support. A dataset of memorable events can tell me which emotion an appraisal leads to, but not how intense everyday life is.</p>
+    </div>
+
+    <div class="rx-grid2">
+      <article class="glass rx-col reveal" style="--d:0">
+        <span class="rx-k">Biggest gap · who you are vs. what happened</span>
+        <h3>How much of a feeling comes from the person</h3>
+        <p class="rx-sub">The share of moment-to-moment variation explained by the person rather than the moment (ICC). Real values: median of 31 non-clinical experience-sampling datasets (openESM). Before calibration, every character felt the same and only events mattered.</p>
+        <div class="rx-bars" data-max="0.5" data-dec="2" data-rows='[{"l":"Mood","v":[0.42,0.10,0.37],"k":["Calibrated","Before","Real people"]},{"l":"Happiness","v":[0.31,0.01,0.37],"k":["Calibrated","Before","Real people"]},{"l":"Anxiety","v":[0.29,0.02,0.40],"k":["Calibrated","Before","Real people"]},{"l":"Sadness","v":[0.22,0.04,0.43],"k":["Calibrated","Before","Real people"]},{"l":"Energy","v":[0.12,0.02,0.27],"k":["Calibrated","Before","Real people"]},{"l":"Stress","v":[0.37,0.34,0.36],"k":["Calibrated","Before","Real people"]}]'></div>
+        <div class="rx-legend"><span><i style="background:var(--accent)"></i>Calibrated</span><span><i style="background:#5a5a64"></i>Before</span><span><i style="border:1px dashed #b9b9c2"></i>Real people</span></div>
+        <p class="rx-sub" style="margin-top:12px">The fix: emotions settle back to a personal baseline instead of zero, set by temperament and capped below the level that changes how she talks. I left it slightly under the human values on purpose, because part of the human ICC is just people using rating scales differently.</p>
+      </article>
+      <article class="glass rx-col reveal" style="--d:1">
+        <span class="rx-k">What else moved</span>
+        <h3>Six checks against people</h3>
+        <table class="rx-table">
+          <thead><tr><th>Check</th><th>Real people</th><th>Before</th><th>Calibrated</th></tr></thead>
+          <tbody>
+            <tr><td>Tiredness across a day</td><td>V shape, worst after 7pm</td><td>Freshest at wake-up, worse all day</td><td>V shape</td></tr>
+            <tr><td>Monday vs. Tue–Thu mood</td><td>No difference</td><td>Hard-coded Monday dip</td><td>Removed</td></tr>
+            <tr><td>Winter mood drop</td><td>Not found in population data</td><td>Hard-coded</td><td>Removed</td></tr>
+            <tr><td>Anger lasts (vs. joy)</td><td>0.52×</td><td>1.2×</td><td>0.56×</td></tr>
+            <tr><td>Guilt lasts (vs. joy)</td><td>1.1–1.9×</td><td>2.4×</td><td>1.35×</td></tr>
+            <tr><td>Mood at work vs. leisure</td><td>About 1 SD lower</td><td>0.2 SD lower</td><td>0.3 SD lower*</td></tr>
+            <tr><td>Appraisal → emotion match (2,200 real events, held-out people)</td><td>~53% ceiling</td><td>36.6%</td><td>40.1%</td></tr>
+          </tbody>
+        </table>
+        <p class="rx-sub" style="margin-top:12px">*Stopped short on purpose: pushing it further made the weekend lift twice as large as in the time-use data, and her job is creative work she chose. Appraisal weights were moved only where all five cross-validation folds agreed, and only halfway, because people rated their own events while the engine has to infer them from a sentence. Every change is switched off for characters inside a running experiment.</p>
+      </article>
+    </div>
+
+    <div class="rx-grid2" style="margin-top:12px">
+      <article class="glass rx-col reveal" style="--d:0">
+        <span class="rx-k">Used</span>
+        <p class="rx-used"><b>crowd-enVent</b>: which emotion an appraisal leads to, and how long each emotion lasts relative to joy (not absolute durations, since recalled episodes include rumination). <b>openESM</b>: person-level vs. moment-level variance. <b>ATUS 2013 Well-Being Module</b>, ages 20–39: mood by activity, tiredness by hour, weekdays vs. weekends. Pre-pandemic year, with the corrected weights. <b>Published findings</b> on daily rhythms, weekday effects and emotion duration.</p>
+      </article>
+      <article class="glass rx-col reveal" style="--d:1">
+        <span class="rx-k">Not used, and why</span>
+        <p class="rx-used">A 239-day single-patient record (clinical tapering, not a baseline). Pandemic-era datasets, including ATUS 2021 (social life and commutes were abnormal). A one-term student study (exam rhythm; these characters aren't students). One-week phone studies (too short for multi-week dynamics). How attachment changes in response to a partner has no public day-by-day data, so that part stays theory-driven.</p>
+      </article>
+    </div>
+
+    <div class="glass rx-refs reveal">
+      <span class="rx-k">Data &amp; references</span>
+      <ol>
+        <li>Troiano, E., Oberländer, L., &amp; Klinger, R. (2023). Dimensional modeling of emotions in text with appraisal theories: Corpus creation, annotation reliability, and prediction. <i>Computational Linguistics, 49</i>(1). Dataset: crowd-enVent, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <a href="https://www.romanklinger.de/data-sets/" target="_blank" rel="noopener">romanklinger.de/data-sets</a>. Changes made: appraisal ratings rescaled to 0–1 and mapped onto the engine's appraisal dimensions; used to fit appraisal weights and emotion-duration ratios. The data is not redistributed.</li>
+        <li>U.S. Bureau of Labor Statistics. American Time Use Survey, 2013 Well-Being Module, Activity and Activity Summary microdata files. <a href="https://www.bls.gov/tus/" target="_blank" rel="noopener">bls.gov/tus</a>. Analysis and conclusions are my own, not BLS's.</li>
+        <li>Siepe, B. S., Haslbeck, J. M. B., Kloft, M., Büchner, A., Zhang, Y., Fried, E. I., &amp; Heck, D. W. (2026). Introducing openESM: A database of openly available experience sampling datasets. <i>Behavior Research Methods</i>. Summary statistics from <a href="https://github.com/openesm-project/openesm" target="_blank" rel="noopener">github.com/openesm-project/openesm</a>; credit to the authors of each underlying dataset.</li>
+        <li>Stone, A. A., Schwartz, J. E., Schwarz, N., Schkade, D., Krueger, A., &amp; Kahneman, D. (2006). A population approach to the study of emotion: Diurnal rhythms of a working day examined with the Day Reconstruction Method. <i>Emotion, 6</i>(1), 139–149.</li>
+        <li>Stone, A. A., Schneider, S., &amp; Harter, J. K. (2012). Day-of-week mood patterns in the United States: On the existence of “Blue Monday”, “Thank God it's Friday” and weekend effects. <i>The Journal of Positive Psychology, 7</i>(4), 306–314.</li>
+        <li>Traffanstedt, M. K., Mehta, S., &amp; LoBello, S. G. (2016). Major depression with seasonal variation: Is it a valid construct? <i>Clinical Psychological Science, 4</i>(5), 825–834.</li>
+        <li>Verduyn, P., &amp; Lavrijsen, S. (2015). Which emotions last longest and why: The role of event importance and rumination. <i>Motivation and Emotion, 39</i>(1), 119–127.</li>
+        <li>Kuppens, P., Oravecz, Z., &amp; Tuerlinckx, F. (2010). Feelings change: Accounting for individual differences in the temporal dynamics of affect. <i>Journal of Personality and Social Psychology, 99</i>(6), 1042–1060.</li>
+        <li>Twin benchmark (chapter 05): Tellegen, A., et al. (1988). Personality similarity in twins reared apart and together. <i>Journal of Personality and Social Psychology, 54</i>(6), 1031–1039.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 07 SCALING ============ -->
   <section class="c-sec" data-stop data-chapter="Scaling the cost">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>06</b> — Engineering · scaling the cost</span>
+        <span class="eyebrow reveal"><b>07</b> — Engineering · scaling the cost</span>
         <h2 class="sec-title split">A simulated life is <em>expensive to read.</em></h2>
       </div>
       <p class="sec-lede reveal">Two weeks after launch, the database host warned Linger had used most of a month's data transfer — with only a few dozen characters. The fix wasn't a bigger plan. It was finding which reads were wasted, and proving that removing them changed nothing a user could see.</p>
@@ -360,9 +425,9 @@
     <p class="note reveal">The ~10× is projected from request logs right after the change; I'm confirming it against a full week of usage.</p>
   </section>
 
-  <!-- ============ 06 LEARNED ============ -->
+  <!-- ============ 08 LEARNED ============ -->
   <section class="c-sec statement" data-stop data-chapter="What I learned">
-    <span class="eyebrow reveal"><b>07</b> — What I learned</span>
+    <span class="eyebrow reveal"><b>08</b> — What I learned</span>
     <p class="scrub">Design the restraint, <em>not just the response.</em> The hardest work wasn't making characters say more. It was deciding when they should say nothing at all.</p>
     <p class="sec-lede reveal">Building Linger alone meant owning every layer: the system that decides when to speak, the voice that carries the mood, the safety rules that stop at the real world, and the landing page that has to explain it in five seconds.</p>
   </section>
@@ -395,6 +460,6 @@
 <noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
 <script src="../js/vendor/lenis.min.js"></script>
 <script type="module" src="../js/cases/linger.js?v=2"></script>
-<script defer src="../js/cases/linger-research.js?v=3"></script>
+<script defer src="../js/cases/linger-research.js?v=4"></script>
 </body>
 </html>
