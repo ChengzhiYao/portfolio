@@ -81,6 +81,30 @@ const findings = (() => {
   return compose([[.14, star(A)], [.14, star(B)], [.16, edge(A)], [.16, edge(B)], [.4, () => [(rnd() - .5) * 6, (rnd() - .5) * 3.6, (rnd() - .5) * 2, 3]]]);
 })();
 
+/* ---- growing a personality: five identical twins, one root, five lives ---- */
+const twins = (() => {
+  const ends = [[.95, .35], [.2, -.55], [-.85, .2], [-.35, .9], [.55, -.95]]; // where each life took them (y, z)
+  const at = (e, t) => { const k = Math.pow(t, 1.7), w = Math.sin(t * 9 + e[0] * 3) * .05 * t; return [-2.5 + 5 * t, e[0] * 1.5 * k + w, e[1] * 1.2 * k]; };
+  return compose([
+    [.18, P.ball([-2.5, 0, 0], .16, 4)],                                                        // shared genome
+    [.52, () => { const e = ends[(rnd() * 5) | 0], t = rnd(); return [...jit(at(e, t), .012 + .01 * t), 0]; }], // five strands
+    [.12, () => { const e = ends[(rnd() * 5) | 0]; return [...add(inBall(.09), at(e, 1)), 4]; }],                // who they became
+    [.18, () => [lerp(.85, 2.6, rnd()), (rnd() - .5) * 3.4, (rnd() - .5) * 2.6, 3]],          // the shared "ordinary life" stretch
+  ]);
+})();
+
+/* ---- checked against people: a population curve, with her inside it ---- */
+const population = (() => {
+  const SD = .9, curve = x => -1.05 + 2.3 * Math.exp(-(x * x) / (2 * SD * SD));
+  return compose([
+    [.36, () => { const x = Math.max(-2.6, Math.min(2.6, gauss() * SD)), b = Math.round(x / .22) * .22, h = curve(b) + 1.05; return [b + (rnd() - .5) * .1, -1.05 + rnd() * h, (rnd() - .5) * .5, 3]; }], // real people
+    [.3, () => { const x = lerp(-2.7, 2.7, rnd()); return [...jit([x, curve(x), 0], .01), 0]; }],                // the distribution
+    [.14, () => [.42 + gauss() * .012, lerp(-1.05, curve(.42) + .25, rnd()), gauss() * .012, 4]],                 // where the engine lands
+    [.08, () => [lerp(-2.8, 2.8, rnd()), -1.08 + gauss() * .006, gauss() * .006, 2]],                             // axis
+    [.12, () => [...onSphere(2.6 + rnd() * .6), 1]],
+  ]);
+})();
+
 /* ---- scaling: a database, egress shrinking ---- */
 const database = compose([
   [.42, () => { const k = (rnd() * 3) | 0, y = .75 - k * .62; return P.ring([-.6, y, 0], .85, .012, 0, 'y')(); }],
@@ -95,15 +119,15 @@ const restraint = compose([
   [.4, glyph(g => { const S = 384; [.32, .5, .68].forEach(x => { g.beginPath(); g.arc(S * x, S * .48, S * .05, 0, TAU); g.fill(); }); }, { scale: 3.4, depth: .1, edge: .4, mode: 4 })],
 ]);
 
-/* ---- stops: 1 hero · 1 film · 6 system · 4 build log · engine · findings · scaling · learned · next ---- */
+/* ---- stops: 1 hero · 1 film · 6 system · 4 build log · engine · findings · growing · checked · scaling · learned · next ---- */
 const forms = [
   home[FORM_INDEX.linger], helix,
   pipeline, pipeline, pipeline, pipeline, pipeline, pipeline,
   quiet, voice, noAddress, shield,
-  engine, findings, database, restraint,
+  engine, findings, twins, population, database, restraint,
   home[FORM_INDEX.mystnight],
 ];
-const keys = [null, null, 'pipe', 'pipe', 'pipe', 'pipe', 'pipe', 'pipe', null, null, null, null, null, null, null, null, null];
+const keys = [null, null, 'pipe', 'pipe', 'pipe', 'pipe', 'pipe', 'pipe', null, null, null, null, null, null, null, null, null, null, null];
 const sysCam = k => [-.32 + k * .07, .1, 4.6, 1.35 - NODE_X(k), .05];
 const cams = [
   [1.30, .10, 6.4, 1.85, .25],   // hero — same angle the homepage used for Linger
@@ -112,8 +136,10 @@ const cams = [
   [0.30, .10, 7.0, 1.95, .35], [0.85, .06, 6.8, 1.95, .35], [1.40, .10, 7.0, 1.95, .35], [1.95, .08, 7.0, 1.95, .35],
   [2.55, .3, 7.0, 1.6, .7],      // engine
   [3.10, .08, 7.2, 0, .9],       // findings
-  [3.60, .12, 7.2, 1.7, .45],    // scaling
-  [4.10, .06, 6.8, 1.8, .2],     // learned
+  [3.38, .16, 7.0, 1.7, .35],    // growing — twins
+  [3.62, .05, 7.0, 1.75, .3],    // checked against people
+  [3.90, .12, 7.2, 1.7, .45],    // scaling
+  [4.30, .06, 6.8, 1.8, .2],     // learned
   [1.90 + TAU, .20, 7.3, 1.9, .25], // next → Meridian, from the homepage angle
 ];
 const ROSE = ['#FFB5C8', '#FFE3C4'];
@@ -121,7 +147,7 @@ const pals = [
   ROSE, ['#FFB5C8', '#B9A4FF'],
   ...Array(6).fill(['#FFD6E0', '#D4B86A']),
   ['#FFB5C8', '#FFFFFF'], ['#FFC9D6', '#D4B86A'], ['#FF8FA3', '#FFE3C4'], ['#FFB5C8', '#FFFFFF'],
-  ['#D4B86A', '#FFB5C8'], ['#F1DEA4', '#FFB5C8'], ['#FFB5C8', '#8FB0FF'], ROSE,
+  ['#D4B86A', '#FFB5C8'], ['#F1DEA4', '#FFB5C8'], ['#FFB5C8', '#8FB0FF'], ['#E6ECFF', '#FFB5C8'], ['#FFB5C8', '#8FB0FF'], ROSE,
   ['#8FB0FF', '#E6ECFF'],
 ];
 const camFor = (i, c, small) => {
