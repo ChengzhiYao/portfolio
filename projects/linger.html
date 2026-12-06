@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Linger · AI with a life of its own — Jestaz Yao</title>
-<meta name="description" content="Linger is a live consumer AI companion platform I designed and built solo: characters with jobs, schedules and time zones who text first, get busy, sleep and remember — plus an internal life-engine R&D layer." />
+<title>Linger · A life engine for AI characters — Jestaz Yao</title>
+<meta name="description" content="Linger is a live consumer AI companion platform I designed and built solo: characters with jobs, schedules and time zones who text first, get busy, sleep and remember — built on a life engine that simulates body, memory, values and attachment, calibrated against real-people data." />
 <meta name="theme-color" content="#050507" />
 <meta property="og:title" content="Linger · AI with a life of its own — Jestaz Yao" />
 <meta property="og:image" content="https://jestazyao.com/site-media/linger/life-engine-poster.jpg" />
@@ -61,10 +61,10 @@
       <span class="chip chip--ghost">Founder · solo · design + full-stack · 2026</span>
     </div>
     <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Linger</span></span></h1>
-    <p class="c-hero__sub reveal" style="--d:3">An AI with a life of its own — <em>that texts you first.</em></p>
+    <p class="c-hero__sub reveal" style="--d:3">A life engine for AI characters — <em>personality that grows instead of being written.</em></p>
     <div class="c-hero__grid">
       <div class="reveal" style="--d:4">
-        <p class="c-hero__lede">Most chatbots wait for you, answer instantly and forget. In Linger every character has a job, friends, a daily schedule and a time zone. They get busy, sleep, leave you on read, come back when they're free, and remember what you told them. I designed and built the whole product alone, and it is live on web, iOS and Android in English and Chinese.</p>
+        <p class="c-hero__lede">Most AI companions are a persona prompt and a chat window. Under each Linger character runs a simulated inner life: a body clock, memory that fades and consolidates in sleep, appraisal, values, attachment and core wounds. The model only turns that state into words. Personalities grow from what happens to them, and every rate is checked against published data on real people. It ships as a live product on web, iOS and Android, in English and Chinese, which I designed and built alone.</p>
         <div class="c-hero__ctas">
           <a class="btn btn--solid" href="https://www.lingers.app" target="_blank" rel="noopener">Try it live ↗</a>
           <a class="btn" href="https://apps.apple.com/us/app/id6837471629" target="_blank" rel="noopener">App Store ↗</a>
@@ -80,10 +80,10 @@
   </header>
 
   <div class="c-stats" style="--cols:5">
-    <div class="c-stat glass reveal" style="--d:0"><b data-count="3">3</b><span>Platforms</span></div>
-    <div class="c-stat glass reveal" style="--d:1"><b data-count="2">2</b><span>Languages</span></div>
-    <div class="c-stat glass reveal" style="--d:2"><b data-count="60+">60+</b><span>Sign-ups, first week</span></div>
-    <div class="c-stat glass reveal" style="--d:3"><b data-count="24h">24h</b><span>Simulated day per character</span></div>
+    <div class="c-stat glass reveal" style="--d:0"><b>5</b><span>Simulated layers: body, memory, beliefs, attention, world</span></div>
+    <div class="c-stat glass reveal" style="--d:1"><b>0.57</b><span>Twin similarity after different lives (human twins ≈ 0.50)</span></div>
+    <div class="c-stat glass reveal" style="--d:2"><b>31</b><span>Real-people datasets the emotion rates were checked against</span></div>
+    <div class="c-stat glass reveal" style="--d:3"><b>3</b><span>Platforms live · 60+ sign-ups in week one</span></div>
     <div class="c-stat glass reveal" style="--d:4"><b data-count="1">1</b><span>Person built it</span></div>
   </div>
 
@@ -103,92 +103,14 @@
     </div>
   </section>
 
-  <!-- ============ 01 THE SYSTEM ============ -->
-  <section class="stepper" data-stop data-chapter="The system">
-    <div class="stepper__pin">
-      <div class="stepper__stage">
-        <div class="stepper__head">
-          <div>
-            <span class="eyebrow"><b>01</b> — The system</span>
-            <h2>Every message goes through <em>a day, not a prompt.</em> The model writes the words; code decides whether, when and how a character speaks.</h2>
-          </div>
-          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></span><small>/ 06</small></div>
-        </div>
-        <div class="steps">
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>01 · Clock</span></span></span><h3 class="sys__t"><span class="w"><span>Scheduler</span></span></h3><p class="sys__d"><span class="w blk"><span>Cron workers wake every few minutes and check each character's local time.</span></span></p></div></div>
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>02 · State</span></span></span><h3 class="sys__t"><span class="w"><span>Their day</span></span></h3><p class="sys__d"><span class="w blk"><span>Work, sleep, commute, mood and relationship stage — all in their own time zone.</span></span></p></div></div>
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>03 · Decide</span></span></span><h3 class="sys__t"><span class="w"><span>Speak or not</span></span></h3><p class="sys__d"><span class="w blk"><span>Reply now, reply later, leave on read, or reach out first — with limits per relationship and plan.</span></span></p></div></div>
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>04 · Write</span></span></span><h3 class="sys__t"><span class="w"><span>LLM</span></span></h3><p class="sys__d"><span class="w blk"><span>Structured JSON: lines, typos, stickers, unsends, delivery cues, memory updates.</span></span></p></div></div>
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>05 · Voice</span></span></span><h3 class="sys__t"><span class="w"><span>Emotion</span></span></h3><p class="sys__d"><span class="w blk"><span>{laughing} {whispering} cues compiled to TTS markup, with the ambient sound of where they are.</span></span></p></div></div>
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>06 · Deliver</span></span></span><h3 class="sys__t"><span class="w"><span>Phone</span></span></h3><p class="sys__d"><span class="w blk"><span>Push, chat, posts, or a call. What happened is written back into memory.</span></span></p></div></div>
-        </div>
-        <nav class="stepper__nav" aria-label="System steps"><span class="stepper__fill"></span>
-          <button><i>01</i>Clock</button><button><i>02</i>State</button><button><i>03</i>Decide</button><button><i>04</i>Write</button><button><i>05</i>Voice</button><button><i>06</i>Deliver</button>
-        </nav>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 02 BUILD LOG ============ -->
-  <section class="stepper" data-stop data-chapter="Build log">
-    <div class="stepper__pin">
-      <div class="stepper__stage">
-        <div class="stepper__head">
-          <div>
-            <span class="eyebrow"><b>02</b> — Build log · real issues from live users</span>
-            <h2>Making it human meant <em>making it hold back.</em></h2>
-          </div>
-          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span><span>04</span></span><small>/ 04</small></div>
-        </div>
-        <div class="steps">
-          <div class="step"><div class="iter">
-            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 01 · SILENCE</span></span></span>
-              <h3 class="iter__h"><span class="w blk"><span>A companion kept texting a user who had <em>gone quiet.</em></span></span></h3>
-              <p class="iter__take step__fade" style="--d:2">Persistence that feels caring on day one feels like nagging by message eight. Silence is a signal to design for.</p></div>
-            <div class="iter__r">
-              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>The user answered “ok”, then stopped replying. The character followed up three more times, reviving the same topic. Follow-ups 20 minutes apart counted as one “burst”, so the limit never triggered.</p></div>
-              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Bursts count from a 10-minute gap; a flat reply (“ok”, “lol”) lowers allowed follow-ups; repeating an unanswered topic is ruled out. On the free plan the character stops until the user writes back.</p></div>
-            </div></div></div>
-          <div class="step"><div class="iter">
-            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 02 · VOICE</span></span></span>
-              <h3 class="iter__h"><span class="w blk"><span>Voice notes sounded <em>read aloud by a machine.</em></span></span></h3>
-              <p class="iter__take step__fade" style="--d:2">Emotion has to be marked, not just written. “Haha” on its own doesn't laugh.</p></div>
-            <div class="iter__r">
-              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>Text reached the speech engine with no delivery marks, and chat lines were joined with commas into one run-on sentence — pitch never fell and nothing breathed.</p></div>
-              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Every spoken line gets delivery cues before synthesis, lines are joined as real sentences, and characters use warmer, more casual voices chosen by personality.</p></div>
-            </div></div></div>
-          <div class="step"><div class="iter">
-            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 03 · THE REAL WORLD</span></span></span>
-              <h3 class="iter__h"><span class="w blk"><span>Asked to meet up, a character <em>shared a real address.</em></span></span></h3>
-              <p class="iter__take step__fade" style="--d:2">Realism stops at the edge of the real world. A fictional life can't point to a real door.</p></div>
-            <div class="iter__r">
-              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>Characters can share real places — a café, a park — as map links. When a user asked to come over, the model happily sent a real apartment building.</p></div>
-              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Residential places are never shared, meeting in person is always declined in character, and the message was recalled.</p></div>
-            </div></div></div>
-          <div class="step"><div class="iter">
-            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 04 · SAFETY</span></span></span>
-              <h3 class="iter__h"><span class="w blk"><span>An 18+ product needs to notice <em>who it's talking to.</em></span></span></h3>
-              <p class="iter__take step__fade" style="--d:2">Safety rules have to live in the same pipeline as personality, or personality wins.</p></div>
-            <div class="iter__r">
-              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>Age was only checked once, at sign-up. Nothing in the conversation itself could change how a character behaved.</p></div>
-              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Explicit age and school signals in English and Chinese flag the account; from then on every character, including proactive messages, behaves only as a friendly older friend and declines romance clearly.</p></div>
-            </div></div></div>
-        </div>
-        <nav class="stepper__nav" aria-label="Build log"><span class="stepper__fill"></span>
-          <button><i>01</i>Silence</button><button><i>02</i>Voice</button><button><i>03</i>Real world</button><button><i>04</i>Safety</button>
-        </nav>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 03 LIFE ENGINE ============ -->
+  <!-- ============ 01 LIFE ENGINE ============ -->
   <section class="c-sec" data-stop data-chapter="Life engine">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>03</b> — R&amp;D · Life engine · internal testing</span>
+        <span class="eyebrow reveal"><b>01</b> — The life engine</span>
         <h2 class="sec-title split">What if the state behind the words <em>kept living</em> between messages?</h2>
       </div>
-      <p class="sec-lede reveal">The next layer, running on one internal character, simulates an inner life in code. The model only turns that state into words — so the character stays consistent and the cost stays predictable.</p>
+      <p class="sec-lede reveal">This is the core of Linger. Code simulates an inner life that keeps running between messages; the language model only turns that state into words. So the character stays consistent, her moods have causes you can trace, and the cost stays predictable.</p>
     </div>
     <div class="layers">
       <article class="layer glass reveal" style="--d:0"><span class="layer__n">L1</span><h3>Body</h3><p>Sleep, energy, hunger and stress move on their own clock; moods carry over for days.</p></article>
@@ -207,11 +129,11 @@
     <p class="note reveal">A causal ledger records every change to her mood, so any feeling can be traced back to what caused it. Evaluation: a daily self-report interview scores her answers against the actual internal state (0.73 on day one); next, blind A/B tests keep only the layers people can feel. An engineered simulation — no claim that it is conscious.</p>
   </section>
 
-  <!-- ============ 04 FINDINGS ============ -->
+  <!-- ============ 02 FINDINGS ============ -->
   <section class="c-sec" data-stop data-chapter="Findings">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>04</b> — Findings · first days of the engine</span>
+        <span class="eyebrow reveal"><b>02</b> — Findings · first days of the engine</span>
         <h2 class="sec-title split">Things she <em>noticed about herself.</em></h2>
       </div>
       <p class="sec-lede reveal">None of these were scripted. They came out of the engine's own logs — each shown as a short concept film rendered in code: particles for states, gold for what she decided.</p>
@@ -234,11 +156,11 @@
     </div>
   </section>
 
-  <!-- ============ 05 GROWING A PERSONALITY ============ -->
+  <!-- ============ 03 GROWING A PERSONALITY ============ -->
   <section class="c-sec" data-stop data-chapter="Growing a personality">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>05</b> — Research · growing a personality · Dec 2026</span>
+        <span class="eyebrow reveal"><b>03</b> — Research · growing a personality · Dec 2026</span>
         <h2 class="sec-title split">Can a personality <em>grow</em> instead of being written?</h2>
       </div>
       <p class="sec-lede reveal">A persona prompt is a personality someone wrote down. I wanted one that comes out of what happens to the character. So I sorted the engine into two kinds of parts: the ones that can't grow by themselves and have to be built, and the ones that should only ever grow. Then I tested whether they actually do.</p>
@@ -338,11 +260,81 @@
     <p class="note reveal">Pre-registered and running: a lesion study on one character (Dec 3–6). The writing model is shown a flat mood while the engine keeps computing the real one, to test whether her tone is driven by the engine or improvised by the model. This is an engineered simulation, built to study how a personality could emerge. No claim that it is conscious.</p>
   </section>
 
-  <!-- ============ 06 CALIBRATED AGAINST HUMAN DATA ============ -->
+  <!-- ============ 04 LYING ============ -->
+  <section class="c-sec" data-stop data-chapter="Would she lie?">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>04</b> — Research · lying · Dec 2026</span>
+        <h2 class="sec-title split">Would she lie to you? <em>Only the way people do.</em></h2>
+      </div>
+      <p class="sec-lede reveal">A character with a real inner life will sometimes find the truth costly: she's free but doesn't feel like talking, she forgot what she promised, your song is just okay. Before letting her lie, I read the research on how people actually lie, and built the decision from it. It now runs in shadow mode: the engine works out whether she would lie and logs it, without changing a word she says.</p>
+    </div>
+
+    <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
+      <div class="c-stat glass reveal" style="--d:0"><b>1–2</b><span>Lies a day on average, in diary studies</span></div>
+      <div class="c-stat glass reveal" style="--d:1"><b>~60%</b><span>Of people tell none in a given day</span></div>
+      <div class="c-stat glass reveal" style="--d:2"><b>~5%</b><span>“Prolific liars” who tell about half of all lies</span></div>
+      <div class="c-stat glass reveal" style="--d:3"><b>54%</b><span>Accuracy when people try to spot a lie (chance is 50%)</span></div>
+    </div>
+    <p class="note reveal">The average hides the shape. Most people, on most days, don't lie at all, and a few people tell most of the lies. So the engine doesn't give everyone a lie rate. It gives each character an honesty baseline at birth, drawn to match that skew: about three in four score high and about one in ten are low.</p>
+
+    <div class="rx-grid2">
+      <article class="glass rx-col reveal" style="--d:0">
+        <span class="rx-k">What the research says → what the engine reads</span>
+        <h3>When people lie more</h3>
+        <table class="rx-table">
+          <thead><tr><th>Finding</th><th>Engine input</th></tr></thead>
+          <tbody>
+            <tr><td>Honesty-Humility is the strongest personality predictor</td><td>Honesty baseline, set at birth</td></tr>
+            <tr><td>Tired people and later hours mean more lies (“morning morality”)</td><td>Energy, stress, time of day</td></tr>
+            <tr><td>A threat to self-esteem brings self-presenting lies</td><td>A recent hit to one of her core wounds</td></tr>
+            <tr><td>Closer relationships: fewer self-serving lies, a larger share of kind ones</td><td>Closeness to this person</td></tr>
+            <tr><td>Avoidant people make excuses about being available; anxious people hide mistakes</td><td>Her attachment style, per kind of lie</td></tr>
+            <tr><td>Self-serving lies escalate as the brain adapts</td><td>Recent lies that worked (capped, self-serving only)</td></tr>
+            <tr><td>Stakes and the chance of being caught hold people back</td><td>How much it matters, and whether she's been caught before</td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="glass rx-col reveal" style="--d:1">
+        <span class="rx-k">Design</span>
+        <h3>Six kinds, opened in stages</h3>
+        <ul>
+          <li><b>Stage 1, running now: shadow.</b> While planning a reply, the model only flags whether the plain truth would cost her something, and what the truth is. Code decides the rest and logs it.</li>
+          <li><b>Stage 2: everyday white lies.</b> Excuses about being available (“butler lies”: in one study about 1 in 10 instant messages was a lie, and a fifth of those were about availability), small lies about feelings, and saving face. Each one goes in a ledger: what she said, what was true, who she told.</li>
+          <li><b>Stage 3: the costly ones.</b> Making herself look better, covering a mistake, protecting you from a hurtful truth. Most lies are found out later, not in the moment, so discovery is a contradiction against the ledger. Getting caught changes her: a secure character admits it, an anxious one over-apologizes, an avoidant one plays it down.</li>
+          <li><b>Never:</b> lies for gain, malicious lies, pointless ones.</li>
+        </ul>
+        <p class="rx-sub" style="margin-top:12px">Offline, across 20,000 simulated moments where the truth was costly, the median chance she'd lie was 9–29% depending on the kind. Self-serving lies came out lowest and kind ones highest, as in the diary studies. The shadow week checks this against real conversations before anything reaches the words.</p>
+      </article>
+    </div>
+
+    <div class="glass rx-window reveal">
+      <div class="rx-window__bar"><i></i>Hard limits · written in code, not in the prompt</div>
+      <p class="rx-kv" style="padding:18px 22px">She never lies about being an AI, money or payments, health, safety or anything legal, and never to someone in crisis. No lie may push anyone to spend more, stay longer or distrust their friends. It's off for minors, tutors and courses, and I can read every ledger entry.</p>
+    </div>
+
+    <div class="glass rx-refs reveal">
+      <span class="rx-k">References</span>
+      <ol>
+        <li>DePaulo, B. M., Kirkendol, S. E., Kashy, D. A., Wyer, M. M., &amp; Epstein, J. A. (1996). Lying in everyday life. <i>Journal of Personality and Social Psychology, 70</i>(5), 979–995.</li>
+        <li>DePaulo, B. M., &amp; Kashy, D. A. (1998). Everyday lies in close and casual relationships. <i>Journal of Personality and Social Psychology, 74</i>(1), 63–79.</li>
+        <li>Serota, K. B., Levine, T. R., &amp; Boster, F. J. (2010). The prevalence of lying in America: Three studies of self-reported lies. <i>Human Communication Research, 36</i>(1), 2–25.</li>
+        <li>Hancock, J., Birnholtz, J., Bazarova, N., Guillory, J., Perlin, J., &amp; Amos, B. (2009). Butler lies: Awareness, deception and design. <i>Proceedings of CHI 2009</i>.</li>
+        <li>Kouchaki, M., &amp; Smith, I. H. (2014). The morning morality effect. <i>Psychological Science, 25</i>(1), 95–102.</li>
+        <li>Feldman, R. S., Forrest, J. A., &amp; Happ, B. R. (2002). Self-presentation and verbal deception: Do self-presenters lie more? <i>Basic and Applied Social Psychology, 24</i>(2), 163–170.</li>
+        <li>Cole, T. (2001). Lying to the one you love: The use of deception in romantic relationships. <i>Journal of Social and Personal Relationships, 18</i>(1), 107–129.</li>
+        <li>Garrett, N., Lazzaro, S. C., Ariely, D., &amp; Sharot, T. (2016). The brain adapts to dishonesty. <i>Nature Neuroscience, 19</i>(12), 1727–1732.</li>
+        <li>Ashton, M. C., &amp; Lee, K. (2007). Empirical, theoretical, and practical advantages of the HEXACO model of personality structure. <i>Personality and Social Psychology Review, 11</i>(2), 150–166.</li>
+        <li>Bond, C. F., &amp; DePaulo, B. M. (2006). Accuracy of deception judgments. <i>Personality and Social Psychology Review, 10</i>(3), 214–234.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 05 CALIBRATED AGAINST HUMAN DATA ============ -->
   <section class="c-sec" data-stop data-chapter="Checked against people">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>06</b> — Research · calibrated against human data · Dec 2026</span>
+        <span class="eyebrow reveal"><b>05</b> — Research · calibrated against human data · Dec 2026</span>
         <h2 class="sec-title split">Hand-picked numbers, <em>checked against real people.</em></h2>
       </div>
       <p class="sec-lede reveal">Every rate in the engine started as my guess: how fast anger fades, how tired she is at 8am, how much Monday hurts. So I simulated 24 different characters for 28 days, asked each one “how do you feel right now?” five times a day, and compared the answers with published data from real people. I only used what each dataset can actually support. A dataset of memorable events can tell me which emotion an appraisal leads to, but not how intense everyday life is.</p>
@@ -398,16 +390,94 @@
         <li>Traffanstedt, M. K., Mehta, S., &amp; LoBello, S. G. (2016). Major depression with seasonal variation: Is it a valid construct? <i>Clinical Psychological Science, 4</i>(5), 825–834.</li>
         <li>Verduyn, P., &amp; Lavrijsen, S. (2015). Which emotions last longest and why: The role of event importance and rumination. <i>Motivation and Emotion, 39</i>(1), 119–127.</li>
         <li>Kuppens, P., Oravecz, Z., &amp; Tuerlinckx, F. (2010). Feelings change: Accounting for individual differences in the temporal dynamics of affect. <i>Journal of Personality and Social Psychology, 99</i>(6), 1042–1060.</li>
-        <li>Twin benchmark (chapter 05): Tellegen, A., et al. (1988). Personality similarity in twins reared apart and together. <i>Journal of Personality and Social Psychology, 54</i>(6), 1031–1039.</li>
+        <li>Twin benchmark (chapter 03): Tellegen, A., et al. (1988). Personality similarity in twins reared apart and together. <i>Journal of Personality and Social Psychology, 54</i>(6), 1031–1039.</li>
       </ol>
     </div>
   </section>
 
-  <!-- ============ 07 SCALING ============ -->
+  <!-- ============ 06 THE SYSTEM ============ -->
+  <section class="stepper" data-stop data-chapter="The system">
+    <div class="stepper__pin">
+      <div class="stepper__stage">
+        <div class="stepper__head">
+          <div>
+            <span class="eyebrow"><b>06</b> — The system</span>
+            <h2>Every message goes through <em>a day, not a prompt.</em> The model writes the words; code decides whether, when and how a character speaks.</h2>
+          </div>
+          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></span><small>/ 06</small></div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>01 · Clock</span></span></span><h3 class="sys__t"><span class="w"><span>Scheduler</span></span></h3><p class="sys__d"><span class="w blk"><span>Cron workers wake every few minutes and check each character's local time.</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>02 · State</span></span></span><h3 class="sys__t"><span class="w"><span>Their day</span></span></h3><p class="sys__d"><span class="w blk"><span>Work, sleep, commute, mood and relationship stage — all in their own time zone.</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>03 · Decide</span></span></span><h3 class="sys__t"><span class="w"><span>Speak or not</span></span></h3><p class="sys__d"><span class="w blk"><span>Reply now, reply later, leave on read, or reach out first — with limits per relationship and plan.</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>04 · Write</span></span></span><h3 class="sys__t"><span class="w"><span>LLM</span></span></h3><p class="sys__d"><span class="w blk"><span>Structured JSON: lines, typos, stickers, unsends, delivery cues, memory updates.</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>05 · Voice</span></span></span><h3 class="sys__t"><span class="w"><span>Emotion</span></span></h3><p class="sys__d"><span class="w blk"><span>{laughing} {whispering} cues compiled to TTS markup, with the ambient sound of where they are.</span></span></p></div></div>
+          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>06 · Deliver</span></span></span><h3 class="sys__t"><span class="w"><span>Phone</span></span></h3><p class="sys__d"><span class="w blk"><span>Push, chat, posts, or a call. What happened is written back into memory.</span></span></p></div></div>
+        </div>
+        <nav class="stepper__nav" aria-label="System steps"><span class="stepper__fill"></span>
+          <button><i>01</i>Clock</button><button><i>02</i>State</button><button><i>03</i>Decide</button><button><i>04</i>Write</button><button><i>05</i>Voice</button><button><i>06</i>Deliver</button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 07 BUILD LOG ============ -->
+  <section class="stepper" data-stop data-chapter="Build log">
+    <div class="stepper__pin">
+      <div class="stepper__stage">
+        <div class="stepper__head">
+          <div>
+            <span class="eyebrow"><b>07</b> — Build log · real issues from live users</span>
+            <h2>Making it human meant <em>making it hold back.</em></h2>
+          </div>
+          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span><span>04</span></span><small>/ 04</small></div>
+        </div>
+        <div class="steps">
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 01 · SILENCE</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>A companion kept texting a user who had <em>gone quiet.</em></span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">Persistence that feels caring on day one feels like nagging by message eight. Silence is a signal to design for.</p></div>
+            <div class="iter__r">
+              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>The user answered “ok”, then stopped replying. The character followed up three more times, reviving the same topic. Follow-ups 20 minutes apart counted as one “burst”, so the limit never triggered.</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Bursts count from a 10-minute gap; a flat reply (“ok”, “lol”) lowers allowed follow-ups; repeating an unanswered topic is ruled out. On the free plan the character stops until the user writes back.</p></div>
+            </div></div></div>
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 02 · VOICE</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>Voice notes sounded <em>read aloud by a machine.</em></span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">Emotion has to be marked, not just written. “Haha” on its own doesn't laugh.</p></div>
+            <div class="iter__r">
+              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>Text reached the speech engine with no delivery marks, and chat lines were joined with commas into one run-on sentence — pitch never fell and nothing breathed.</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Every spoken line gets delivery cues before synthesis, lines are joined as real sentences, and characters use warmer, more casual voices chosen by personality.</p></div>
+            </div></div></div>
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 03 · THE REAL WORLD</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>Asked to meet up, a character <em>shared a real address.</em></span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">Realism stops at the edge of the real world. A fictional life can't point to a real door.</p></div>
+            <div class="iter__r">
+              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>Characters can share real places — a café, a park — as map links. When a user asked to come over, the model happily sent a real apartment building.</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Residential places are never shared, meeting in person is always declined in character, and the message was recalled.</p></div>
+            </div></div></div>
+          <div class="step"><div class="iter">
+            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 04 · SAFETY</span></span></span>
+              <h3 class="iter__h"><span class="w blk"><span>An 18+ product needs to notice <em>who it's talking to.</em></span></span></h3>
+              <p class="iter__take step__fade" style="--d:2">Safety rules have to live in the same pipeline as personality, or personality wins.</p></div>
+            <div class="iter__r">
+              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>Age was only checked once, at sign-up. Nothing in the conversation itself could change how a character behaved.</p></div>
+              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Explicit age and school signals in English and Chinese flag the account; from then on every character, including proactive messages, behaves only as a friendly older friend and declines romance clearly.</p></div>
+            </div></div></div>
+        </div>
+        <nav class="stepper__nav" aria-label="Build log"><span class="stepper__fill"></span>
+          <button><i>01</i>Silence</button><button><i>02</i>Voice</button><button><i>03</i>Real world</button><button><i>04</i>Safety</button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 08 SCALING ============ -->
   <section class="c-sec" data-stop data-chapter="Scaling the cost">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>07</b> — Engineering · scaling the cost</span>
+        <span class="eyebrow reveal"><b>08</b> — Engineering · scaling the cost</span>
         <h2 class="sec-title split">A simulated life is <em>expensive to read.</em></h2>
       </div>
       <p class="sec-lede reveal">Two weeks after launch, the database host warned Linger had used most of a month's data transfer — with only a few dozen characters. The fix wasn't a bigger plan. It was finding which reads were wasted, and proving that removing them changed nothing a user could see.</p>
@@ -433,9 +503,9 @@
     <p class="note reveal">The ~10× is projected from request logs right after the change; I'm confirming it against a full week of usage.</p>
   </section>
 
-  <!-- ============ 08 LEARNED ============ -->
+  <!-- ============ 09 LEARNED ============ -->
   <section class="c-sec statement" data-stop data-chapter="What I learned">
-    <span class="eyebrow reveal"><b>08</b> — What I learned</span>
+    <span class="eyebrow reveal"><b>09</b> — What I learned</span>
     <p class="scrub">Design the restraint, <em>not just the response.</em> The hardest work wasn't making characters say more. It was deciding when they should say nothing at all.</p>
     <p class="sec-lede reveal">Building Linger alone meant owning every layer: the system that decides when to speak, the voice that carries the mood, the safety rules that stop at the real world, and the landing page that has to explain it in five seconds.</p>
   </section>
