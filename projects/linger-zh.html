@@ -267,7 +267,7 @@
         <span class="eyebrow reveal"><b>04</b> — 研究 · 说谎 · 2026 年 12 月</span>
         <h2 class="sec-title split">她会骗你吗？<em>只会像真人那样。</em></h2>
       </div>
-      <p class="sec-lede reveal">一个有内心生活的角色，总会遇到说实话有代价的时候：明明有空却不想聊、忘了答应过的事、你的歌其实一般。在让她说谎之前，我先读了真人怎么说谎的研究，再按这些数据设计决策。现在它以影子模式运行：引擎算出她会不会说谎并记下来，但不改她说的任何一个字。</p>
+      <p class="sec-lede reveal">一个有内心生活的角色，总会遇到说实话有代价的时候：明明有空却不想聊、忘了答应过的事、你的歌其实一般。在让她说谎之前，我先读了真人怎么说谎的研究，再按这些数据设计决策。规划回复时，模型只标出实话有没有代价；说不说、怎么说由引擎决定，每个谎都记进账本，之后的话必须对得上。</p>
     </div>
 
     <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
@@ -297,14 +297,15 @@
       </article>
       <article class="glass rx-col reveal" style="--d:1">
         <span class="rx-k">设计</span>
-        <h3>六种谎言，分阶段开放</h3>
+        <h3>六种谎言，一本账</h3>
         <ul>
-          <li><b>第 1 阶段（正在运行）：影子模式。</b>规划回复时，模型只标出实话实说会不会让她为难、真实情况是什么，剩下的由代码决定并记录。</li>
-          <li><b>第 2 阶段：日常小谎。</b>「在不在」的借口（「管家式谎言」：一项研究里约十分之一的即时消息是谎话，其中五分之一跟在不在有关）、感受上的小谎、保面子。每个谎都记进账本：说了什么、真相是什么、对谁说的。</li>
-          <li><b>第 3 阶段：有代价的谎。</b>美化自己、掩盖过错、为了不伤到你而隐瞒。大多数谎是事后才被发现的，所以「被拆穿」是用账本对出前后矛盾。被拆穿会改变她：安全型会承认，焦虑型会过度道歉，回避型会轻描淡写。</li>
+          <li><b>什么时候。</b>规划回复时，模型只标出实话实说会不会让她为难、真实情况是什么。说不说由代码按她当下的状态决定，不额外调用模型。</li>
+          <li><b>怎么说。</b>和真人一样，她多半是隐瞒或含糊，偶尔才编造。六种：「在不在」的借口（「管家式谎言」：一项研究里约十分之一的即时消息是谎话，其中五分之一跟在不在有关）、感受上的小谎、保面子、美化自己、掩盖过错、为了不伤到对方而隐瞒。</li>
+          <li><b>记得。</b>每个谎都按对谁说的记进账本：说了什么、真相是什么。之后每次回复都能看到，所以前后对得上，她也可能自己坦白。小谎几天就淡了，要紧的记得更久。</li>
+          <li><b>被拆穿。</b>大多数谎是事后靠前后矛盾发现的，所以「被拆穿」是拿账本对。被拆穿会改变她：安全型会承认，焦虑型会过度道歉，回避型会轻描淡写。越诚实的人心情掉得越多，诚实底线往上走，之后也更不敢对这个人说谎。</li>
           <li><b>永远不做：</b>为了利益的谎、恶意的谎、没理由的谎。</li>
         </ul>
-        <p class="rx-sub" style="margin-top:12px">离线模拟了 20,000 个「说实话有代价」的时刻，按谎言种类不同，她说谎概率的中位数在 9%–29% 之间。自私的谎最低，善意的谎最高，和日记研究一致。影子模式先用一周真实对话检验，再让它影响她说的话。</p>
+        <p class="rx-sub" style="margin-top:12px">离线模拟了 20,000 个「说实话有代价」的时刻，按谎言种类不同，她说谎概率的中位数在 9%–29% 之间。自私的谎最低，善意的谎最高，和日记研究一致。12 月 5 日起对所有角色上线（正在做实验的那一个除外），头几周的数据会对照上面这些真人数字检验。</p>
       </article>
     </div>
 
@@ -316,16 +317,27 @@
     <div class="glass rx-refs reveal">
       <span class="rx-k">参考文献</span>
       <ol>
-        <li>DePaulo, B. M., Kirkendol, S. E., Kashy, D. A., Wyer, M. M., &amp; Epstein, J. A. (1996). Lying in everyday life. <i>Journal of Personality and Social Psychology, 70</i>(5), 979–995.</li>
-        <li>DePaulo, B. M., &amp; Kashy, D. A. (1998). Everyday lies in close and casual relationships. <i>Journal of Personality and Social Psychology, 74</i>(1), 63–79.</li>
-        <li>Serota, K. B., Levine, T. R., &amp; Boster, F. J. (2010). The prevalence of lying in America: Three studies of self-reported lies. <i>Human Communication Research, 36</i>(1), 2–25.</li>
-        <li>Hancock, J., Birnholtz, J., Bazarova, N., Guillory, J., Perlin, J., &amp; Amos, B. (2009). Butler lies: Awareness, deception and design. <i>Proceedings of CHI 2009</i>.</li>
-        <li>Kouchaki, M., &amp; Smith, I. H. (2014). The morning morality effect. <i>Psychological Science, 25</i>(1), 95–102.</li>
-        <li>Feldman, R. S., Forrest, J. A., &amp; Happ, B. R. (2002). Self-presentation and verbal deception: Do self-presenters lie more? <i>Basic and Applied Social Psychology, 24</i>(2), 163–170.</li>
-        <li>Cole, T. (2001). Lying to the one you love: The use of deception in romantic relationships. <i>Journal of Social and Personal Relationships, 18</i>(1), 107–129.</li>
-        <li>Garrett, N., Lazzaro, S. C., Ariely, D., &amp; Sharot, T. (2016). The brain adapts to dishonesty. <i>Nature Neuroscience, 19</i>(12), 1727–1732.</li>
-        <li>Ashton, M. C., &amp; Lee, K. (2007). Empirical, theoretical, and practical advantages of the HEXACO model of personality structure. <i>Personality and Social Psychology Review, 11</i>(2), 150–166.</li>
-        <li>Bond, C. F., &amp; DePaulo, B. M. (2006). Accuracy of deception judgments. <i>Personality and Social Psychology Review, 10</i>(3), 214–234.</li>
+        <li>DePaulo, B. M., Kirkendol, S. E., Kashy, D. A., Wyer, M. M., &amp; Epstein, J. A. (1996). Lying in everyday life. <i>Journal of Personality and Social Psychology, 70</i>(5), 979–995. <a href="https://smg.media.mit.edu/library/DePauloEtAl.LyingEverydayLife.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>DePaulo, B. M., &amp; Kashy, D. A. (1998). Everyday lies in close and casual relationships. <i>Journal of Personality and Social Psychology, 74</i>(1), 63–79. <a href="https://smg.media.mit.edu/library/DePaulo.Kashy.EverydayLies.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Kashy, D. A., &amp; DePaulo, B. M. (1996). Who lies? <i>Journal of Personality and Social Psychology, 70</i>(5), 1037–1051. <a href="https://smg.media.mit.edu/library/Kashy.DePaulo.WhoLies.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>DePaulo, B. M., et al. (2004). Serious lies. <i>Basic and Applied Social Psychology, 26</i>(2–3), 147–167. <a href="https://www.ffri.hr/~ibrdar/komunikacija/seminari/DePaulo,%202004%20-%20Serious%20lies.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Serota, K. B., Levine, T. R., &amp; Boster, F. J. (2010). The prevalence of lying in America: Three studies of self-reported lies. <i>Human Communication Research, 36</i>(1), 2–25. <a href="https://oakland.edu/Assets/upload/docs/News/2014/Serota-et-al-Prevalence-of-Lying-2010.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Serota, K. B., et al. (2021). Unpacking variation in lie prevalence: Prolific liars, bad lie days, or both? <i>Communication Monographs</i>. <a href="https://Www.Gwern.net/doc/psychology/2021-serota.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Daiku, Y., Serota, K. B., &amp; Levine, T. R. (2021). A few prolific liars in Japan: Replication and the effects of Dark Triad personality traits. <i>PLOS ONE</i>. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8049473/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Levine, T. R. (2014). Truth-default theory (TDT): A theory of human deception and deception detection. <i>Journal of Language and Social Psychology, 33</i>(4), 378–392. <a href="https://Www.Gwern.net/doc/psychology/2014-levine.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Levine, T. R., et al. (2016). Toward a pan-cultural typology of deception motives. <a href="https://digitalcommons.usf.edu/spe_facpub/874" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Hancock, J., Birnholtz, J., Bazarova, N., Guillory, J., Perlin, J., &amp; Amos, B. (2009). Butler lies: Awareness, deception and design. <i>Proceedings of CHI 2009</i>. See also the <a href="https://news.cornell.edu/node/272410" target="_blank" rel="noopener">Cornell news release</a> and <a href="https://sml.stanford.edu/publications/2013/butler-lies-both-sides-actions-and-perceptions-unavailability-messaging-texting" target="_blank" rel="noopener">Reynolds et al. (2013)</a>. <a href="https://sml.stanford.edu/publications/2009/butler-lies-awareness-deception-and-design" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Feldman, R. S., Forrest, J. A., &amp; Happ, B. R. (2002). Self-presentation and verbal deception: Do self-presenters lie more? <i>Basic and Applied Social Psychology, 24</i>(2), 163–170. <a href="https://www.ffri.hr/~ibrdar/komunikacija/seminari/Feldman,%202002%20-%20Self-presentation%20&amp;%20verbal%20deception.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Heck, D. W., Thielmann, I., Moshagen, M., &amp; Hilbig, B. E. (2018). Who lies? A large-scale reanalysis linking basic personality traits to unethical decision making. <i>Judgment and Decision Making, 13</i>(4). <a href="https://dlab.sauder.ubc.ca/sjdm/journal/18/18322/jdm18322.html" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Kouchaki, M., &amp; Smith, I. H. (2014). The morning morality effect. <i>Psychological Science, 25</i>(1), 95–102. <a href="https://pubmed.ncbi.nlm.nih.gov/24166855/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Garrett, N., Lazzaro, S. C., Ariely, D., &amp; Sharot, T. (2016). The brain adapts to dishonesty. <i>Nature Neuroscience, 19</i>(12), 1727–1732. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5238933" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Bond, C. F., &amp; DePaulo, B. M. (2006). Accuracy of deception judgments. <i>Personality and Social Psychology Review, 10</i>(3), 214–234. <a href="https://pubmed.ncbi.nlm.nih.gov/16859438/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Jang, S. A., Smith, S. W., &amp; Levine, T. R. To stay or to leave? The role of attachment styles in communication patterns and potential termination of romantic relationships following discovery of deception. <a href="https://profiles.umsl.edu/en/publications/to-stay-or-to-leave-the-role-of-attachment-styles-in-communicatio/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Cole, T., &amp; Stonebrook, on three types of liars in romantic relationships (PsyPost summary). <a href="https://www.psypost.org/new-psychology-research-reveals-three-distinct-types-of-liars-in-romantic-relationships/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Jonason, P. K., Lyons, M., Baughman, H. M., &amp; Vernon, P. A. (2014). What a tangled web we weave: The Dark Triad traits and deception. <i>Personality and Individual Differences</i>. <a href="https://researchers.westernsydney.edu.au/en/publications/what-a-tangled-web-we-weave-the-dark-triad-traits-and-deception/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Fu, G., Heyman, G. D., &amp; Lee, K. (2011). Reasoning about modesty among adolescents and adults in China and the U.S. <i>Journal of Adolescence</i>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3174142" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Buller, D. B., et al. (1994). On falsification, equivocation and concealment as forms of deception. <a href="https://vivo.colorado.edu/display/pubid_85486" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>McCornack, S. <i>Interpersonal Communication and You</i>, ch. 10: what happens to relationships after deception is discovered. <a href="https://digfir-published.macmillanusa.com/ipcandyou/ipcandyou_ch10_57.html" target="_blank" rel="noopener">Link ↗</a></li>
       </ol>
     </div>
   </section>

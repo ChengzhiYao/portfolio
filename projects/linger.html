@@ -267,7 +267,7 @@
         <span class="eyebrow reveal"><b>04</b> — Research · lying · Dec 2026</span>
         <h2 class="sec-title split">Would she lie to you? <em>Only the way people do.</em></h2>
       </div>
-      <p class="sec-lede reveal">A character with a real inner life will sometimes find the truth costly: she's free but doesn't feel like talking, she forgot what she promised, your song is just okay. Before letting her lie, I read the research on how people actually lie, and built the decision from it. It now runs in shadow mode: the engine works out whether she would lie and logs it, without changing a word she says.</p>
+      <p class="sec-lede reveal">A character with a real inner life will sometimes find the truth costly: she's free but doesn't feel like talking, she forgot what she promised, your song is just okay. Before letting her lie, I read the research on how people actually lie, and built the decision from it. The planner only flags when the truth would cost her something; the engine decides whether she lies and how, and every lie goes into a ledger she has to stay consistent with.</p>
     </div>
 
     <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
@@ -297,14 +297,15 @@
       </article>
       <article class="glass rx-col reveal" style="--d:1">
         <span class="rx-k">Design</span>
-        <h3>Six kinds, opened in stages</h3>
+        <h3>Six kinds, one ledger</h3>
         <ul>
-          <li><b>Stage 1, running now: shadow.</b> While planning a reply, the model only flags whether the plain truth would cost her something, and what the truth is. Code decides the rest and logs it.</li>
-          <li><b>Stage 2: everyday white lies.</b> Excuses about being available (“butler lies”: in one study about 1 in 10 instant messages was a lie, and a fifth of those were about availability), small lies about feelings, and saving face. Each one goes in a ledger: what she said, what was true, who she told.</li>
-          <li><b>Stage 3: the costly ones.</b> Making herself look better, covering a mistake, protecting you from a hurtful truth. Most lies are found out later, not in the moment, so discovery is a contradiction against the ledger. Getting caught changes her: a secure character admits it, an anxious one over-apologizes, an avoidant one plays it down.</li>
+          <li><b>When.</b> While planning a reply, the model only flags whether the plain truth would cost her something, and what the truth is. Code decides from her state whether she lies. No extra model calls.</li>
+          <li><b>How.</b> Like people, she mostly conceals or stays vague, and only sometimes makes something up. Six kinds: excuses about being available ("butler lies": in one study about 1 in 10 instant messages was a lie, and a fifth of those were about availability), small lies about feelings, saving face, making herself look better, covering a mistake, and sparing someone a hurtful truth.</li>
+          <li><b>Remembering.</b> Every lie goes into a ledger per person: what she said, what was true. Every later reply sees it, so she stays consistent, or comes clean on her own. Small lies fade after days; serious ones stay longer.</li>
+          <li><b>Getting caught.</b> Most lies are found out later through contradictions, so catching one is checked against the ledger. It changes her: a secure character admits it, an anxious one over-apologizes, an avoidant one plays it down. Her mood drops more the more honest she is, her honesty drifts up, and she's warier of lying to that person again.</li>
           <li><b>Never:</b> lies for gain, malicious lies, pointless ones.</li>
         </ul>
-        <p class="rx-sub" style="margin-top:12px">Offline, across 20,000 simulated moments where the truth was costly, the median chance she'd lie was 9–29% depending on the kind. Self-serving lies came out lowest and kind ones highest, as in the diary studies. The shadow week checks this against real conversations before anything reaches the words.</p>
+        <p class="rx-sub" style="margin-top:12px">Offline, across 20,000 simulated moments where the truth was costly, the median chance she'd lie was 9–29% depending on the kind. Self-serving lies came out lowest and kind ones highest, as in the diary studies. It went live for every character on Dec 5 (except one inside a running experiment), and the first weeks are checked against the human numbers above.</p>
       </article>
     </div>
 
@@ -316,16 +317,27 @@
     <div class="glass rx-refs reveal">
       <span class="rx-k">References</span>
       <ol>
-        <li>DePaulo, B. M., Kirkendol, S. E., Kashy, D. A., Wyer, M. M., &amp; Epstein, J. A. (1996). Lying in everyday life. <i>Journal of Personality and Social Psychology, 70</i>(5), 979–995.</li>
-        <li>DePaulo, B. M., &amp; Kashy, D. A. (1998). Everyday lies in close and casual relationships. <i>Journal of Personality and Social Psychology, 74</i>(1), 63–79.</li>
-        <li>Serota, K. B., Levine, T. R., &amp; Boster, F. J. (2010). The prevalence of lying in America: Three studies of self-reported lies. <i>Human Communication Research, 36</i>(1), 2–25.</li>
-        <li>Hancock, J., Birnholtz, J., Bazarova, N., Guillory, J., Perlin, J., &amp; Amos, B. (2009). Butler lies: Awareness, deception and design. <i>Proceedings of CHI 2009</i>.</li>
-        <li>Kouchaki, M., &amp; Smith, I. H. (2014). The morning morality effect. <i>Psychological Science, 25</i>(1), 95–102.</li>
-        <li>Feldman, R. S., Forrest, J. A., &amp; Happ, B. R. (2002). Self-presentation and verbal deception: Do self-presenters lie more? <i>Basic and Applied Social Psychology, 24</i>(2), 163–170.</li>
-        <li>Cole, T. (2001). Lying to the one you love: The use of deception in romantic relationships. <i>Journal of Social and Personal Relationships, 18</i>(1), 107–129.</li>
-        <li>Garrett, N., Lazzaro, S. C., Ariely, D., &amp; Sharot, T. (2016). The brain adapts to dishonesty. <i>Nature Neuroscience, 19</i>(12), 1727–1732.</li>
-        <li>Ashton, M. C., &amp; Lee, K. (2007). Empirical, theoretical, and practical advantages of the HEXACO model of personality structure. <i>Personality and Social Psychology Review, 11</i>(2), 150–166.</li>
-        <li>Bond, C. F., &amp; DePaulo, B. M. (2006). Accuracy of deception judgments. <i>Personality and Social Psychology Review, 10</i>(3), 214–234.</li>
+        <li>DePaulo, B. M., Kirkendol, S. E., Kashy, D. A., Wyer, M. M., &amp; Epstein, J. A. (1996). Lying in everyday life. <i>Journal of Personality and Social Psychology, 70</i>(5), 979–995. <a href="https://smg.media.mit.edu/library/DePauloEtAl.LyingEverydayLife.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>DePaulo, B. M., &amp; Kashy, D. A. (1998). Everyday lies in close and casual relationships. <i>Journal of Personality and Social Psychology, 74</i>(1), 63–79. <a href="https://smg.media.mit.edu/library/DePaulo.Kashy.EverydayLies.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Kashy, D. A., &amp; DePaulo, B. M. (1996). Who lies? <i>Journal of Personality and Social Psychology, 70</i>(5), 1037–1051. <a href="https://smg.media.mit.edu/library/Kashy.DePaulo.WhoLies.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>DePaulo, B. M., et al. (2004). Serious lies. <i>Basic and Applied Social Psychology, 26</i>(2–3), 147–167. <a href="https://www.ffri.hr/~ibrdar/komunikacija/seminari/DePaulo,%202004%20-%20Serious%20lies.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Serota, K. B., Levine, T. R., &amp; Boster, F. J. (2010). The prevalence of lying in America: Three studies of self-reported lies. <i>Human Communication Research, 36</i>(1), 2–25. <a href="https://oakland.edu/Assets/upload/docs/News/2014/Serota-et-al-Prevalence-of-Lying-2010.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Serota, K. B., et al. (2021). Unpacking variation in lie prevalence: Prolific liars, bad lie days, or both? <i>Communication Monographs</i>. <a href="https://Www.Gwern.net/doc/psychology/2021-serota.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Daiku, Y., Serota, K. B., &amp; Levine, T. R. (2021). A few prolific liars in Japan: Replication and the effects of Dark Triad personality traits. <i>PLOS ONE</i>. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8049473/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Levine, T. R. (2014). Truth-default theory (TDT): A theory of human deception and deception detection. <i>Journal of Language and Social Psychology, 33</i>(4), 378–392. <a href="https://Www.Gwern.net/doc/psychology/2014-levine.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Levine, T. R., et al. (2016). Toward a pan-cultural typology of deception motives. <a href="https://digitalcommons.usf.edu/spe_facpub/874" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Hancock, J., Birnholtz, J., Bazarova, N., Guillory, J., Perlin, J., &amp; Amos, B. (2009). Butler lies: Awareness, deception and design. <i>Proceedings of CHI 2009</i>. See also the <a href="https://news.cornell.edu/node/272410" target="_blank" rel="noopener">Cornell news release</a> and <a href="https://sml.stanford.edu/publications/2013/butler-lies-both-sides-actions-and-perceptions-unavailability-messaging-texting" target="_blank" rel="noopener">Reynolds et al. (2013)</a>. <a href="https://sml.stanford.edu/publications/2009/butler-lies-awareness-deception-and-design" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Feldman, R. S., Forrest, J. A., &amp; Happ, B. R. (2002). Self-presentation and verbal deception: Do self-presenters lie more? <i>Basic and Applied Social Psychology, 24</i>(2), 163–170. <a href="https://www.ffri.hr/~ibrdar/komunikacija/seminari/Feldman,%202002%20-%20Self-presentation%20&amp;%20verbal%20deception.pdf" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Heck, D. W., Thielmann, I., Moshagen, M., &amp; Hilbig, B. E. (2018). Who lies? A large-scale reanalysis linking basic personality traits to unethical decision making. <i>Judgment and Decision Making, 13</i>(4). <a href="https://dlab.sauder.ubc.ca/sjdm/journal/18/18322/jdm18322.html" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Kouchaki, M., &amp; Smith, I. H. (2014). The morning morality effect. <i>Psychological Science, 25</i>(1), 95–102. <a href="https://pubmed.ncbi.nlm.nih.gov/24166855/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Garrett, N., Lazzaro, S. C., Ariely, D., &amp; Sharot, T. (2016). The brain adapts to dishonesty. <i>Nature Neuroscience, 19</i>(12), 1727–1732. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5238933" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Bond, C. F., &amp; DePaulo, B. M. (2006). Accuracy of deception judgments. <i>Personality and Social Psychology Review, 10</i>(3), 214–234. <a href="https://pubmed.ncbi.nlm.nih.gov/16859438/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Jang, S. A., Smith, S. W., &amp; Levine, T. R. To stay or to leave? The role of attachment styles in communication patterns and potential termination of romantic relationships following discovery of deception. <a href="https://profiles.umsl.edu/en/publications/to-stay-or-to-leave-the-role-of-attachment-styles-in-communicatio/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Cole, T., &amp; Stonebrook, on three types of liars in romantic relationships (PsyPost summary). <a href="https://www.psypost.org/new-psychology-research-reveals-three-distinct-types-of-liars-in-romantic-relationships/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Jonason, P. K., Lyons, M., Baughman, H. M., &amp; Vernon, P. A. (2014). What a tangled web we weave: The Dark Triad traits and deception. <i>Personality and Individual Differences</i>. <a href="https://researchers.westernsydney.edu.au/en/publications/what-a-tangled-web-we-weave-the-dark-triad-traits-and-deception/" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Fu, G., Heyman, G. D., &amp; Lee, K. (2011). Reasoning about modesty among adolescents and adults in China and the U.S. <i>Journal of Adolescence</i>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3174142" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>Buller, D. B., et al. (1994). On falsification, equivocation and concealment as forms of deception. <a href="https://vivo.colorado.edu/display/pubid_85486" target="_blank" rel="noopener">Link ↗</a></li>
+        <li>McCornack, S. <i>Interpersonal Communication and You</i>, ch. 10: what happens to relationships after deception is discovered. <a href="https://digfir-published.macmillanusa.com/ipcandyou/ipcandyou_ch10_57.html" target="_blank" rel="noopener">Link ↗</a></li>
       </ol>
     </div>
   </section>
