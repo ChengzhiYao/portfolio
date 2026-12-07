@@ -336,7 +336,7 @@ async function ask(q) {
   $('#askLine').classList.add('is-busy');
   let res = null, by = 'ai';
   try {
-    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 9000);
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 13000);
     const r = await fetch('/api/curate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, signals: att.signals() }), signal: ctrl.signal });
     clearTimeout(t);
     if (r.ok) res = await r.json();
