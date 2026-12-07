@@ -437,11 +437,12 @@ const voice = createVoice({
     voiceDebounce = setTimeout(() => { whisper(`heard: “${esc(t)}”`, 2600); ask(t); }, 250);
   },
   onLevel: v => scene && scene.voice(v),
+  onThinking: b => $('#askLine').classList.toggle('is-busy', b),
   onState: s => {
     document.documentElement.classList.toggle('is-listening', s === 'on');
     voiceBtns.forEach(b => b.setAttribute('aria-pressed', String(s === 'on')));
     $$('.voice-label').forEach(l => l.textContent = s === 'on' ? 'listening — just talk' : s === 'denied' ? 'microphone blocked' : 'speak to it');
-    if (s === 'on') whisper('listening. try: “show me voice work” or “I’m hiring a design engineer”', 5000);
+    if (s === 'on') whisper('listening — say what you’re looking for, in English or 中文. e.g. “show me voice work”', 5000);
   },
 });
 voiceBtns.forEach(b => b.addEventListener('click', () => voice.toggle()));

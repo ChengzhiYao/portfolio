@@ -1,68 +1,110 @@
-// Talk to the site. Uses the browser's own speech recognition (Chrome, Edge,
-// Safari) — no audio leaves the device except through the browser's service.
-// The mic level also drives the particles, so the field "listens" visibly.
+// Talk to the site.
+// 1) The mic level drives the particles, so the field visibly listens.
+// 2) Each spoken sentence is cut out by voice-activity detection and sent to a
+//    dedicated speech model (via /api/transcribe) — works in every browser.
+// 3) Where the browser has built-in recognition, it shows words live while you
+//    speak; the dedicated model's text is the one the site acts on.
 
 export function voiceSupported() {
-  return !!(window.SpeechRecognition || window.webkitSpeechRecognition) && !!navigator.mediaDevices?.getUserMedia;
+  return !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 }
 
-export function createVoice({ onInterim, onFinal, onLevel, onState }) {
+function pickType() {
+  const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  return types.find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+}
+const toB64 = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob); });
+
+export function createVoice({ onInterim, onFinal, onLevel, onState, onThinking }) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null, on = false, stream = null, ctx = null, raf = 0;
+  let on = false, stream = null, ctx = null, raf = 0, rec = null, sr = null;
+  let speaking = false, silence = 0, segStart = 0, chunks = [], srFinal = '', last = 0;
+  const START = .09, STOP_MS = 850, MIN_MS = 450, MAX_MS = 14000;
 
-  async function startLevel() {
+  function startSegment() {
+    chunks = []; srFinal = '';
+    const type = pickType();
+    try { rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined); } catch { rec = new MediaRecorder(stream); }
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => finishSegment(rec.mimeType || type || 'audio/webm');
+    rec.start();
+    segStart = performance.now();
+  }
+  async function finishSegment(type) {
+    const dur = performance.now() - segStart;
+    const blob = new Blob(chunks, { type });
+    const fallback = srFinal.trim();
+    if (dur < MIN_MS || blob.size < 2500) return;
+    onThinking && onThinking(true);
+    let text = '';
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const an = ctx.createAnalyser(); an.fftSize = 512;
-      ctx.createMediaStreamSource(stream).connect(an);
-      const buf = new Uint8Array(an.fftSize);
-      const loop = () => {
-        raf = requestAnimationFrame(loop);
-        an.getByteTimeDomainData(buf);
-        let s = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; }
-        onLevel(Math.min(1, Math.sqrt(s / buf.length) * 6));
-      };
-      loop();
-      return true;
-    } catch { return false; }
-  }
-  function stopLevel() {
-    cancelAnimationFrame(raf); onLevel(0);
-    stream?.getTracks().forEach(t => t.stop()); stream = null;
-    ctx?.close().catch(() => {}); ctx = null;
+      const audio = await toB64(blob);
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 16000);
+      const r = await fetch('/api/transcribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ audio, mediaType: type }), signal: ctrl.signal });
+      clearTimeout(t);
+      if (r.ok) text = ((await r.json()).text || '').trim();
+    } catch {}
+    onThinking && onThinking(false);
+    text = text || fallback;
+    if (text && text.length > 1) onFinal(text);
   }
 
-  function makeRec() {
-    const r = new SR();
-    r.continuous = true; r.interimResults = true;
-    r.lang = navigator.language?.startsWith('zh') ? 'zh-CN' : (navigator.language || 'en-US');
-    r.onresult = e => {
-      let interim = '', fin = '';
+  function loop(an, buf) {
+    raf = requestAnimationFrame(() => loop(an, buf));
+    an.getByteTimeDomainData(buf);
+    let s = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; }
+    const level = Math.min(1, Math.sqrt(s / buf.length) * 6);
+    onLevel(level);
+    const now = performance.now(), dt = now - (last || now); last = now;
+    if (level > START) {
+      silence = 0;
+      if (!speaking) { speaking = true; startSegment(); }
+    } else if (speaking) {
+      silence += dt;
+      if (silence > STOP_MS) { speaking = false; try { rec.stop(); } catch {} }
+    }
+    if (speaking && now - segStart > MAX_MS) { speaking = false; try { rec.stop(); } catch {} }
+  }
+
+  function startLive() {
+    if (!SR) return;
+    sr = new SR();
+    sr.continuous = true; sr.interimResults = true;
+    sr.lang = navigator.language || 'en-US';
+    sr.onresult = e => {
+      let interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) fin += t; else interim += t;
+        if (e.results[i].isFinal) srFinal += ' ' + t; else interim += t;
       }
-      if (interim) onInterim(interim.trim());
-      if (fin.trim()) onFinal(fin.trim());
+      const shown = (srFinal + ' ' + interim).trim();
+      if (shown) onInterim(shown);
     };
-    r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') stop('denied'); };
-    r.onend = () => { if (on) { try { r.start(); } catch {} } };
-    return r;
+    sr.onend = () => { if (on && sr) { try { sr.start(); } catch {} } };
+    sr.onerror = () => {};
+    try { sr.start(); } catch {}
   }
 
   async function start() {
     if (on) return;
-    const ok = await startLevel();
-    if (!ok) { onState('denied'); return; }
-    rec = makeRec();
-    try { rec.start(); } catch {}
-    on = true; onState('on');
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch { onState('denied'); return; }
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const an = ctx.createAnalyser(); an.fftSize = 1024;
+    ctx.createMediaStreamSource(stream).connect(an);
+    on = true; last = 0;
+    loop(an, new Uint8Array(an.fftSize));
+    startLive();
+    onState('on');
   }
   function stop(reason) {
-    on = false;
-    try { rec?.stop(); } catch {}
-    rec = null; stopLevel();
+    on = false; speaking = false;
+    cancelAnimationFrame(raf); onLevel(0);
+    try { if (rec && rec.state !== 'inactive') rec.stop(); } catch {}
+    try { sr && sr.stop(); } catch {} sr = null;
+    stream?.getTracks().forEach(t => t.stop()); stream = null;
+    ctx?.close().catch(() => {}); ctx = null;
     onState(reason || 'off');
   }
   return { start, stop, get on() { return on; }, toggle() { on ? stop() : start(); } };

@@ -30,7 +30,9 @@ function limited(ip) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  // GET ?q=… is allowed so the endpoint can be checked from a browser
+  if (req.method === 'GET' && req.query && req.query.q) req.body = { q: String(req.query.q) };
+  else if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const oidc = req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
   const ds = process.env.DEEPSEEK_API_KEY;
   if (!oidc && !ds) return res.status(503).json({ error: 'not configured' });
