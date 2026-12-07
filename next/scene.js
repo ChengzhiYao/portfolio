@@ -4,7 +4,7 @@ import * as THREE from '../js/vendor/three.module.min.js';
 
 const VS = /* glsl */`
 attribute vec3 aA; attribute vec3 aB; attribute vec3 aCA; attribute vec3 aCB; attribute vec4 aR;
-uniform float uMix, uTime, uSize, uPR, uScatter, uDrift;
+uniform float uMix, uTime, uSize, uPR, uScatter, uDrift, uVoice;
 uniform vec3 uMouse; uniform float uMouseOn;
 varying vec3 vC; varying float vA;
 float ease(float t){ return t<.5 ? 4.*t*t*t : 1.-pow(-2.*t+2.,3.)/2.; }
@@ -16,7 +16,8 @@ void main(){
   vec3 dir = normalize(aR.xyz - .5 + 1e-4);
   p += dir * burst * uScatter * (0.6 + aR.w);              // fly out, come back
   float t = uTime*.6 + aR.w*40.;
-  p += vec3(sin(t+aR.x*6.), cos(t*.8+aR.y*6.), sin(t*.7+aR.z*6.)) * uDrift * (.4+aR.x);
+  p += vec3(sin(t+aR.x*6.), cos(t*.8+aR.y*6.), sin(t*.7+aR.z*6.)) * (uDrift + uVoice*.22) * (.4+aR.x);
+  p += dir * uVoice * .35 * aR.y;
   vec2 d = p.xy - uMouse.xy; float dl = length(d);
   p.xy += normalize(d+1e-4) * smoothstep(1.1, 0., dl) * .42 * uMouseOn;
   p.z  += smoothstep(1.1, 0., dl) * .5 * uMouseOn;
@@ -50,10 +51,10 @@ const GOLD = new THREE.Color('#D9BE72'), WHITE = new THREE.Color('#EDEDEF'), DIM
 
 export function createScene(canvas, { mobile, reduce }) {
   const N = mobile ? 9000 : 22000;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, premultipliedAlpha: false, powerPreference: 'high-performance' });
   const PR = Math.min(devicePixelRatio || 1, mobile ? 1.75 : 1.6);
   renderer.setPixelRatio(PR);
-  renderer.setClearColor(0x060607, 1);
+  renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 100);
   camera.position.set(0, 0, 10);
@@ -71,7 +72,7 @@ export function createScene(canvas, { mobile, reduce }) {
   geo.setAttribute('aR', new THREE.BufferAttribute(R, 4));
   const U = {
     uMix: { value: 1 }, uTime: { value: 0 }, uSize: { value: mobile ? 2.3 : 2.0 }, uPR: { value: PR },
-    uScatter: { value: 0 }, uDrift: { value: .02 }, uMouse: { value: new THREE.Vector3(99, 99, 0) }, uMouseOn: { value: 0 }, uFade: { value: 1 },
+    uScatter: { value: 0 }, uDrift: { value: .02 }, uMouse: { value: new THREE.Vector3(99, 99, 0) }, uMouseOn: { value: 0 }, uFade: { value: 1 }, uVoice: { value: 0 },
   };
   const pts = new THREE.Points(geo, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   pts.frustumCulled = false;
@@ -101,10 +102,23 @@ export function createScene(canvas, { mobile, reduce }) {
   resize();
 
   /* where formations live: right half on desktop, upper half on phones */
+  let comp = 'right';
   function stage(aspect = 1.6) {
     if (mobile || W < 760) {
       const w = Math.min(vw * .86, vh * .46 * aspect);
       return { cx: 0, cy: vh * .2, w, h: w / aspect };
+    }
+    if (comp === 'center') {
+      let w = vw * .46, h = w / aspect; if (h > vh * .44) { h = vh * .44; w = h * aspect; }
+      return { cx: 0, cy: vh * .5 - vh * .1 - h / 2, w, h };
+    }
+    if (comp === 'left') {
+      let w = vw * .34, h = w / aspect; if (h > vh * .6) { h = vh * .6; w = h * aspect; }
+      return { cx: -vw * .2, cy: 0, w, h };
+    }
+    if (comp === 'high') {
+      let w = vw * .36, h = w / aspect; if (h > vh * .5) { h = vh * .5; w = h * aspect; }
+      return { cx: vw * .16, cy: vh * .14, w, h };
     }
     const maxW = vw * .4, maxH = vh * .64;
     let w = maxW, h = w / aspect; if (h > maxH) { h = maxH; w = h * aspect; }
@@ -239,6 +253,7 @@ export function createScene(canvas, { mobile, reduce }) {
   let kind = null;
   async function show(spec, cb) {
     current = spec;
+    comp = spec.comp || 'right';
     kind = spec.kind;
     let t;
     if (spec.kind === 'core') t = core();
@@ -314,5 +329,5 @@ export function createScene(canvas, { mobile, reduce }) {
   for (let i = 0; i < N; i++) { A[i * 3] = (R[i * 4] - .5) * vw * 1.6; A[i * 3 + 1] = (R[i * 4 + 1] - .5) * vh * 1.6; A[i * 3 + 2] = (R[i * 4 + 2] - .5) * 8; CA[i * 3] = CA[i * 3 + 1] = CA[i * 3 + 2] = .2; }
   B.set(A); CB.set(CA); mixT = 1;
 
-  return { show, screenRect, nodeScreens, setFade, get kind() { return kind; }, root, camera };
+  return { show, screenRect, nodeScreens, setFade, voice(v) { U.uVoice.value += (v - U.uVoice.value) * .35; }, get kind() { return kind; }, root, camera };
 }

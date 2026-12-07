@@ -1,5 +1,7 @@
 import { DIMS, WORKS, LENSES, WHY, COMPANIES } from './catalog.js';
 import { createScene } from './scene.js';
+import { createAttention, TOPICS, tagText } from './attention.js';
+import { createVoice, voiceSupported } from './voice.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -87,6 +89,8 @@ const stopsEl = $('#stops');
 const rulesEl = $('#s-rules');
 WORKS.forEach(w => stopsEl.insertBefore(projectStop(w), rulesEl));
 $$('[data-split]').forEach(split);
+$$('.pj .line, .pj .metric').forEach(el => { el.setAttribute('data-split', ''); split(el); });
+$$('.pj .line .w, .pj .metric .w').forEach(w => { const t = tagText(w.textContent)[0]; if (t) w.dataset.t = t; });
 
 /* the six sides, as words floating on the particle ring */
 const sidesEl = $('#sides');
@@ -102,16 +106,80 @@ const canvas = $('#gl');
 let scene = null;
 try { scene = createScene(canvas, { mobile, reduce }); } catch (e) { console.warn(e); canvas.remove(); document.documentElement.classList.add('no-gl'); }
 const real = $('#real');
+const ghostTitle = $('#ghost');
+const whisperEl = $('#whisper');
+let whisperTimer = 0;
+function whisper(html, ms = 5200) {
+  clearTimeout(whisperTimer);
+  whisperEl.innerHTML = html; whisperEl.classList.add('is-on');
+  whisperTimer = setTimeout(() => whisperEl.classList.remove('is-on'), ms);
+}
+const att = createAttention(WORKS, { onShift: ({ top }) => {
+  if (!state.why && top.length) $('#arr').innerHTML = `following what you linger on — <b>${top.map(([k]) => esc(TOPICS[k].label)).join(' · ')}</b>`;
+  bend('shift'); think();
+} });
+
+/* the path bends: everything you haven't seen yet is reordered by what you're drawn to */
+function bend(why) {
+  if (!active || active.dataset.kind !== 'project') return;
+  if (att.strength < 1.2) return;
+  const after = [];
+  let n = active.nextElementSibling;
+  while (n && n.dataset.kind === 'project') { after.push(n); n = n.nextElementSibling; }
+  const unseen = after.filter(s => !att.seen.has(s.dataset.id));
+  if (unseen.length < 2) return;
+  const before = unseen[0].dataset.id;
+  const ranked = [...unseen].sort((x, y) => att.score(y.dataset.id) - att.score(x.dataset.id) + (after.indexOf(x) - after.indexOf(y)) * .01);
+  let ref = active;
+  ranked.forEach(s => { ref.after(s); ref = s; });
+  const next = ranked[0];
+  const reason = att.reasonFor(next.dataset.id);
+  next.dataset.because = reason || '';
+  renumber();
+  if (next.dataset.id !== before && reason) whisper(`you keep coming back to <b>${esc(reason)}</b> — the path ahead just changed · next: <b>${esc(byId[next.dataset.id].title)}</b> ↓`);
+}
+function renumber() {
+  const ids = $$('#stops .pj').map(s => s.dataset.id);
+  ids.forEach((id, i) => { const s = $('#s-' + id); s.querySelector('.n').textContent = String(i + 1).padStart(2, '0'); s.dataset.comp = 'abcd'[i % 4]; });
+  $('#toc').innerHTML = [['s-intro', '00', 'start'], ['s-sides', '—', 'six sides'], ...ids.map((id, i) => ['s-' + id, String(i + 1).padStart(2, '0'), byId[id].title]), ['s-rules', '—', 'how I work'], ['s-contact', '→', 'contact']]
+    .map(([id, n, t]) => `<a href="#${id}"><b>${esc(t)}</b><span>${n}</span></a>`).join('');
+  if (active) $$('#toc a').forEach(a => a.classList.toggle('is-on', a.hash === '#' + active.id));
+}
+
+/* AI reads the trail (not the words on screen) and re-orders what's ahead */
+let lastThink = 0, thinking = false;
+async function think(force) {
+  const now = performance.now();
+  if (thinking || (!force && now - lastThink < 15000) || att.strength < 1.5) return;
+  thinking = true; lastThink = now;
+  try {
+    const r = await fetch('/api/curate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signals: att.signals() }) });
+    if (r.ok) {
+      const res = await r.json();
+      const picks = (res.picks || []).filter(id => byId[id] && !att.seen.has(id));
+      if (picks.length && active && active.dataset.kind === 'project') {
+        let ref = active;
+        picks.forEach(id => { const s = $('#s-' + id); if (s && s !== active) { ref.after(s); ref = s; } });
+        renumber();
+        $('#s-' + picks[0]).dataset.because = 'AI';
+        whisper(`AI read how you’ve been browsing — <b>${esc(att.top(2).map(([k]) => TOPICS[k].label).join(' + '))}</b> — and re-ordered what’s ahead`);
+      }
+    }
+  } catch {}
+  thinking = false;
+}
 
 function weights() {
   const shown = state.order.slice(0, 5).map(id => byId[id]).filter(Boolean);
+  const live = att.dims(), lmax = Math.max(1, ...Object.values(live));
   return DIMS.map(d => {
     const s = shown.reduce((t, w) => t + (w.dims[d.id] || 0), 0) / 15;
-    return Math.min(1, (state.dims.includes(d.id) ? .55 : 0) + s * .6);
+    return Math.min(1, (state.dims.includes(d.id) ? .55 : 0) + s * .6 + (live[d.id] || 0) / lmax * .35);
   });
 }
 
 let active = null, revealTimer = 0;
+const COMP = { a: 'right', b: 'left', c: 'center', d: 'high' };
 function showStop(sec) {
   if (!sec || active === sec) return;
   active = sec;
@@ -119,14 +187,24 @@ function showStop(sec) {
   $$('#toc a').forEach(a => a.classList.toggle('is-on', a.hash === '#' + sec.id));
   hideReal();
   sidesEl.classList.toggle('is-off', sec.dataset.kind !== 'sides');
+  const isPj = sec.dataset.kind === 'project';
+  att.enter(isPj ? sec.dataset.id : null);
+  ghostTitle.textContent = isPj ? byId[sec.dataset.id].title : '';
+  ghostTitle.dataset.comp = isPj ? sec.dataset.comp : '';
+  if (isPj && sec.dataset.because) {
+    const b = sec.dataset.because;
+    whisper(b === 'AI' ? 'picked for you from how you’ve been browsing' : `here because you spent time on <b>${esc(b)}</b>`, 4200);
+    sec.dataset.because = '';
+  }
+  if (isPj) setTimeout(() => { if (active === sec) bend('dwell'); }, 7000);
   if (!scene) return;
   const k = sec.dataset.kind;
   if (k === 'intro') scene.show({ kind: 'core' });
   else if (k === 'sides') { paintSides(); scene.show({ kind: 'ring', weights: weights() }); }
   else if (k === 'project') {
-    const w = byId[sec.dataset.id], src = STILL(w.id);
-    if (src) scene.show({ kind: 'image', src, title: w.title }, fit => { if (active === sec && fit) revealReal(w, fit); });
-    else scene.show({ kind: 'text', text: w.media.gates ? w.media.gates.join('\n') : w.media.text, gold: !!w.media.gates });
+    const w = byId[sec.dataset.id], src = STILL(w.id), comp = COMP[sec.dataset.comp];
+    if (src) scene.show({ kind: 'image', src, title: w.title, comp }, fit => { if (active === sec && fit) revealReal(w, fit); });
+    else scene.show({ kind: 'text', text: w.media.gates ? w.media.gates.join('\n') : w.media.text, gold: !!w.media.gates, comp });
   }
   else if (k === 'rules') scene.show({ kind: 'text', text: 'Code\ndecides.', gold: true });
   else if (k === 'contact') scene.show({ kind: 'text', text: state.company ? `Hi,\n${state.company}.` : 'Let’s\ntalk.', gold: true });
@@ -139,11 +217,13 @@ function revealReal(w, fit) {
     Object.assign(real.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     if (w.media.video) real.innerHTML = `<video src="${w.media.video}" poster="${STILL(w.id)}" muted loop playsinline autoplay></video>`;
     else real.innerHTML = `<img src="${STILL(w.id)}" alt="">`;
-    const v = real.querySelector('video'); if (v) v.play().catch(() => {});
+    const v = real.querySelector('video');
+    if (v) { v.play().catch(() => {}); let told = false; v.addEventListener('timeupdate', () => { if (!told && v.currentTime > 6) { told = true; att.watched(w.id); } }); }
     requestAnimationFrame(() => real.classList.add('is-on'));
+    scene.setFade(.28);
   }, 250);
 }
-function hideReal() { clearTimeout(revealTimer); real.classList.remove('is-on'); const v = real.querySelector('video'); if (v) setTimeout(() => v.pause(), 800); }
+function hideReal() { scene && scene.setFade(1); clearTimeout(revealTimer); real.classList.remove('is-on'); const v = real.querySelector('video'); if (v) setTimeout(() => v.pause(), 800); }
 
 /* side words follow their particle clusters */
 function paintSides() {
@@ -175,16 +255,13 @@ function apply(next, { go = false } = {}) {
   store.set('state', state);
   const rest = WORKS.map(w => w.id).filter(id => !state.order.includes(id));
   const seq = [...state.order, ...rest];
-  seq.forEach((id, i) => {
+  seq.forEach(id => {
     const sec = $('#s-' + id);
     stopsEl.insertBefore(sec, rulesEl);
-    sec.querySelector('.n').textContent = String(i + 1).padStart(2, '0');
     const why = (state.reasons || {})[id];
     const p = sec.querySelector('.why'); p.hidden = !why; p.textContent = why || '';
   });
-  $('#toc').innerHTML = [['s-intro', '00', 'start'], ['s-sides', '—', 'six sides'], ...seq.map((id, i) => ['s-' + id, String(i + 1).padStart(2, '0'), byId[id].title]), ['s-rules', '—', 'how I work'], ['s-contact', '→', 'contact']]
-    .map(([id, n, t]) => `<a href="#${id}"><b>${esc(t)}</b><span>${n}</span></a>`).join('');
-  if (active) $$('#toc a').forEach(a => a.classList.toggle('is-on', a.hash === '#' + active.id));
+  renumber();
   if (document.activeElement !== want) setWant(state.want || '');
   $$('#opts span').forEach(s => s.classList.toggle('is-on', s.dataset.lens === state.lens && !state.free && !!state.why));
   $('#arr').innerHTML = state.why ? `arranged <b>${esc(state.why.tag)}</b> — ${esc(state.why.text)} <button type="button" id="arrReset">see it neutral</button>`
@@ -255,11 +332,12 @@ function localCurate(q) {
 async function ask(q) {
   q = q.replace(/\s+/g, ' ').trim().slice(0, 280);
   if (!q) return;
+  att.asked(q);
   $('#askLine').classList.add('is-busy');
   let res = null, by = 'ai';
   try {
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 9000);
-    const r = await fetch('/api/curate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q }), signal: ctrl.signal });
+    const r = await fetch('/api/curate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, signals: att.signals() }), signal: ctrl.signal });
     clearTimeout(t);
     if (r.ok) res = await r.json();
   } catch {}
@@ -291,6 +369,7 @@ sidesEl.addEventListener('click', e => {
   apply({ ...lensState(lens, { tag: dimById[d].label.toLowerCase(), text: 'the work that proves it best, strongest first' }), order, dims: [d], want: dimById[d].label.replace('Ships in code', 'design engineering').replace('AI behavior design','AI product design'), free: true }, { go: true });
 });
 function moreLike(id) {
+  att.moreLike(id);
   const base = byId[id];
   const score = w => w.tags.filter(t => base.tags.includes(t)).length * 2 + Object.keys(w.dims).filter(d => (base.dims[d] || 0) >= 2 && w.dims[d] >= 2).length;
   const order = [id, ...WORKS.filter(w => w.id !== id).map(w => [w.id, score(w)]).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]).map(x => x[0])];
@@ -304,6 +383,68 @@ const io = new IntersectionObserver(es => {
 }, { threshold: [.35, .6] });
 $$('.stop').forEach(s => io.observe(s));
 addEventListener('resize', () => { fitWant(); paintSides(); });
+
+
+/* ------------------------------------------------------------------
+   Reading light: words wake up near the cursor; resting on a topic
+   word tells the site what you care about
+   ------------------------------------------------------------------ */
+let px = -999, py = -999, lightRaf = 0;
+function light() {
+  lightRaf = 0;
+  if (!active || active.dataset.kind !== 'project') return;
+  $$('.line .w, .metric .w', active).forEach(w => {
+    const r = w.getBoundingClientRect();
+    const d = Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py);
+    w.style.setProperty('--lit', Math.max(0, 1 - d / 230).toFixed(2));
+  });
+}
+if (!mobile) {
+  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!lightRaf) lightRaf = requestAnimationFrame(light); }, { passive: true });
+  let hoverT = 0, hoverEl = null;
+  document.addEventListener('pointerover', e => {
+    const w = e.target.closest('.w[data-t]');
+    if (w === hoverEl) return;
+    clearTimeout(hoverT); hoverEl = w;
+    if (!w) return;
+    hoverT = setTimeout(() => {
+      $$(`.w[data-t="${w.dataset.t}"]`, active || document).forEach(x => x.classList.add('is-caught'));
+      att.hoverTopic(w.dataset.t, w.textContent);
+    }, 650);
+  });
+} else {
+  document.documentElement.classList.add('touch');
+  // on phones, tapping a highlighted idea is the signal
+  document.addEventListener('click', e => {
+    const w = e.target.closest('.w[data-t]'); if (!w) return;
+    $$(`.w[data-t="${w.dataset.t}"]`, active || document).forEach(x => x.classList.add('is-caught'));
+    att.hoverTopic(w.dataset.t, w.textContent);
+  });
+}
+
+/* ------------------------------------------------------------------
+   Voice: talk to the site
+   ------------------------------------------------------------------ */
+const voiceBtns = $$('[data-voice]');
+if (!voiceSupported()) voiceBtns.forEach(b => b.hidden = true);
+let voiceDebounce = 0;
+const voice = createVoice({
+  onInterim: t => { setWant(t); $('#askLine').classList.add('is-hearing'); },
+  onFinal: t => {
+    $('#askLine').classList.remove('is-hearing');
+    setWant(t);
+    clearTimeout(voiceDebounce);
+    voiceDebounce = setTimeout(() => { whisper(`heard: “${esc(t)}”`, 2600); ask(t); }, 250);
+  },
+  onLevel: v => scene && scene.voice(v),
+  onState: s => {
+    document.documentElement.classList.toggle('is-listening', s === 'on');
+    voiceBtns.forEach(b => b.setAttribute('aria-pressed', String(s === 'on')));
+    $$('.voice-label').forEach(l => l.textContent = s === 'on' ? 'listening — just talk' : s === 'denied' ? 'microphone blocked' : 'speak to it');
+    if (s === 'on') whisper('listening. try: “show me voice work” or “I’m hiring a design engineer”', 5000);
+  },
+});
+voiceBtns.forEach(b => b.addEventListener('click', () => voice.toggle()));
 
 /* boot */
 apply(state);

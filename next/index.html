@@ -14,13 +14,15 @@
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
+<div id="ghost" aria-hidden="true"></div>
 <div id="real" aria-hidden="true"></div>
+<p id="whisper" aria-live="polite"></p>
 <div id="sides" aria-hidden="false"></div>
 
 <header class="hud">
   <a href="#s-intro" class="hud__name">Jestaz Yao</a>
   <span class="hud__role">product designer · new york</span>
-  <span class="hud__links"><a href="mailto:yxhzdm@gmail.com">email</a><a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">résumé ↗</a></span>
+  <span class="hud__links"><button type="button" class="hud__voice" data-voice aria-pressed="false"><i></i><span class="voice-label">speak to it</span></button><a href="mailto:yxhzdm@gmail.com">email</a><a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">résumé ↗</a></span>
 </header>
 
 <nav class="toc" id="toc" aria-label="Stops"></nav>
@@ -35,7 +37,7 @@
         <span class="nowrap"><span class="want"><input id="want" type="text" enterkeyhint="go" autocomplete="off" spellcheck="false" aria-label="What are you looking for? Type and press Enter" value="" /><span class="want__ghost" id="wantGhost"></span></span><span class="dot">.</span></span>
       </p>
       <p class="opts" id="opts" aria-label="Or pick one"></p>
-      <p class="hint" id="hint"><span class="k">type anywhere</span> to tell me the role in your words · <span class="k">↓</span> to travel</p>
+      <p class="hint" id="hint"><span class="k">type anywhere</span>, or <button type="button" class="speak" data-voice aria-pressed="false"><i></i><span class="voice-label">speak to it</span></button> · the site also watches what you linger on · <span class="k">↓</span> to travel</p>
     </div>
   </section>
 
