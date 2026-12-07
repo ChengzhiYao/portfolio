@@ -99,7 +99,7 @@ export const WORKS = [
     metric: '~12% conversion', role: 'Client work',
     dims: { ai: 2, product: 2, ux: 2 },
     tags: ['ai', 'client', 'education', 'conversion', 'agents'],
-    media: { text: 'Hi! I’m Shirely. Which program brings you here today?' },
+    media: { text: 'Hi! I’m Shirely.\nWhich program brings\nyou here today?' },
     href: '../projects/sage.html',
   },
   {

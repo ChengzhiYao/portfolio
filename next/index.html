@@ -3,108 +3,75 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Jestaz Yao — Product designer · AI products</title>
-<meta name="description" content="Product designer who ships AI products. This page arranges itself around what you are hiring for." />
-<meta name="theme-color" content="#08080A" />
+<title>Jestaz Yao — I design the decisions AI products make</title>
+<meta name="description" content="Product designer who ships AI products. The site rearranges itself around what you are looking for." />
+<meta name="theme-color" content="#060607" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="style.css" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="./" aria-label="Jestaz Yao, home"><span class="brand__mark">J<i></i></span><span class="brand__name">Jestaz Yao</span></a>
-  <nav class="top__nav" aria-label="Sections">
-    <a href="#skills">Skills</a><a href="#work">Work</a><a href="#contact">Contact</a>
-    <a class="top__cv" href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">Résumé ↗</a>
-  </nav>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="real" aria-hidden="true"></div>
+<div id="sides" aria-hidden="false"></div>
+
+<header class="hud">
+  <a href="#s-intro" class="hud__name">Jestaz Yao</a>
+  <span class="hud__role">product designer · new york</span>
+  <span class="hud__links"><a href="mailto:yxhzdm@gmail.com">email</a><a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">résumé ↗</a></span>
 </header>
 
-<main>
-  <!-- HERO: a good default first, the question is optional -->
-  <section class="hero" aria-labelledby="head">
-    <p class="ctx" id="ctx"><span class="ctx__dot"></span><span id="ctxText">This page arranges itself around what you’re looking for.</span></p>
-    <h1 id="head" class="head"><span class="head__l">I design the decisions</span><span class="head__l">AI products make.</span></h1>
-    <p class="sub" id="sub">Product designer who ships. Five years of product design, and AI products I took from idea to App Store myself.</p>
+<nav class="toc" id="toc" aria-label="Stops"></nav>
+<p class="arr" id="arr" aria-live="polite"></p>
 
-    <div class="intent" id="intent">
-      <p class="intent__q">What are you hiring for?</p>
-      <div class="chips" id="chips" role="group" aria-label="Choose what you are hiring for"></div>
-      <form class="ask" id="ask" autocomplete="off">
-        <label class="sr" for="askInput">Describe the role in a few words</label>
-        <input id="askInput" name="q" maxlength="280" placeholder="Or describe the role, e.g. “voice agents for healthcare”" />
-        <button type="submit" class="ask__go" aria-label="Rearrange the page">→</button>
-      </form>
-      <div class="nudge" id="nudge" hidden>
-        <span>Tell me the role in a few words and the page rearranges for you.</span>
-        <button type="button" class="nudge__x" aria-label="Dismiss">×</button>
-      </div>
+<main id="stops">
+  <section class="stop stop--intro" id="s-intro" data-kind="intro">
+    <div class="col">
+      <h1 class="big" data-split>I design the <i>decisions</i> AI products make.</h1>
+      <p class="ask" id="askLine">
+        <span data-split>You’re looking for someone in</span>
+        <span class="nowrap"><span class="want"><input id="want" type="text" enterkeyhint="go" autocomplete="off" spellcheck="false" aria-label="What are you looking for? Type and press Enter" value="" /><span class="want__ghost" id="wantGhost"></span></span><span class="dot">.</span></span>
+      </p>
+      <p class="opts" id="opts" aria-label="Or pick one"></p>
+      <p class="hint" id="hint"><span class="k">type anywhere</span> to tell me the role in your words · <span class="k">↓</span> to travel</p>
     </div>
   </section>
 
-  <!-- transparency: why you see this order -->
-  <div class="why" id="why" aria-live="polite" hidden>
-    <div class="why__in">
-      <span class="why__tag" id="whyTag">Arranged for you</span>
-      <span class="why__text" id="whyText"></span>
-      <button type="button" class="why__reset" id="whyReset">See everything</button>
-    </div>
-  </div>
-
-  <!-- SKILL MAP: the "picture" of what I do -->
-  <section class="map" id="skills" aria-labelledby="mapTitle">
-    <div class="sec-head">
-      <p class="eyebrow">01 · Skill map</p>
-      <h2 id="mapTitle" class="sec-title">One designer, six sides. <em>Tap one to see the proof.</em></h2>
-    </div>
-    <div class="map__wrap">
-      <svg class="map__svg" id="mapSvg" viewBox="0 0 640 560" role="img" aria-label="Skill map linking six skills to the projects that prove them"></svg>
-      <ul class="map__list" id="mapList"></ul>
+  <section class="stop stop--sides" id="s-sides" data-kind="sides">
+    <div class="col col--sides">
+      <p class="label">six sides of one designer</p>
+      <p class="sides__cap" id="sideCap" data-split>Bigger words matter more for what you’re hiring. Tap one to rearrange the work around it.</p>
     </div>
   </section>
 
-  <!-- WORK -->
-  <section class="work" id="work" aria-labelledby="workTitle">
-    <div class="sec-head">
-      <p class="eyebrow">02 · Work</p>
-      <h2 id="workTitle" class="sec-title" ><span id="workTitleText">Shipped products, not mockups.</span></h2>
+  <!-- project stops are generated here -->
+
+  <section class="stop stop--rules" id="s-rules" data-kind="rules">
+    <div class="col">
+      <p class="label">how I work</p>
+      <ol class="rules">
+        <li><b data-split>Design the failure mode first.</b> <span>I draw the unhappy path before the happy one.</span></li>
+        <li><b data-split>LLM translates. Code decides.</b> <span>The model is never the final authority on anything irreversible.</span></li>
+        <li><b data-split>Show the work, not just the answer.</b> <span>Confidence, citations, traces. People trust what they can check.</span></li>
+        <li><b data-split>Care about the boring half.</b> <span>Empty states, errors, permissions. That half keeps users.</span></li>
+      </ol>
     </div>
-    <div class="grid" id="grid"></div>
   </section>
 
-  <!-- PROOF -->
-  <section class="proof" aria-label="Proof points"><div class="proof__row" id="proof"></div></section>
-
-  <!-- PRINCIPLES -->
-  <section class="principles" aria-labelledby="prTitle">
-    <div class="sec-head">
-      <p class="eyebrow">03 · How I work</p>
-      <h2 id="prTitle" class="sec-title">Four rules I design by.</h2>
+  <section class="stop stop--contact" id="s-contact" data-kind="contact">
+    <div class="col">
+      <p class="label" id="ctLabel">contact</p>
+      <h2 class="big" id="ctLine" data-split>Let’s build the hard part.</h2>
+      <p class="contact__links">
+        <a class="huge" href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+        <span class="row"><a href="https://www.linkedin.com/in/jestaz" target="_blank" rel="noopener">LinkedIn ↗</a><a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">Résumé ↗</a><a href="../" >Classic site ↗</a></span>
+      </p>
+      <p class="fine">New York · open to NYC, remote or relocation · © 2026 Jestaz Yao</p>
     </div>
-    <ol class="pr">
-      <li><b>Design the failure mode first.</b><span>What happens when the model is wrong? I draw the unhappy path before the happy one.</span></li>
-      <li><b>LLM translates. Code decides.</b><span>The model turns messy input into structured data. It is never the final authority on anything irreversible.</span></li>
-      <li><b>Show the work, not just the answer.</b><span>Confidence, citations, traces. People trust systems that let them check.</span></li>
-      <li><b>Care about the boring half.</b><span>Empty states, errors, permissions. The half that never makes the demo reel keeps users.</span></li>
-    </ol>
-  </section>
-
-  <!-- CONTACT -->
-  <section class="contact" id="contact" aria-labelledby="ctTitle">
-    <p class="eyebrow">04 · Contact</p>
-    <h2 id="ctTitle" class="contact__title"><span id="ctLine">Building something where the design decisions are actually hard?</span></h2>
-    <div class="contact__row">
-      <a class="btn btn--gold" href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
-      <a class="btn" href="https://www.linkedin.com/in/jestaz" target="_blank" rel="noopener">LinkedIn ↗</a>
-      <a class="btn" href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">Résumé ↗</a>
-    </div>
-    <p class="foot">New York City · open to NYC, remote, or relocation · © 2026 Jestaz Yao</p>
   </section>
 </main>
-
-<!-- mobile: quick re-ask -->
-<button class="fab" id="fab" type="button" aria-label="Change what this page shows">Rearrange</button>
 
 <script type="module" src="app.js"></script>
 </body>
