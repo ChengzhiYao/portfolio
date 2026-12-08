@@ -123,7 +123,7 @@ export function createScene(canvas, { mobile, reduce }) {
   const dust = new THREE.Points(dgeo, new THREE.ShaderMaterial({ vertexShader: DUST_VS, fragmentShader: DUST_FS, uniforms: { uTime: S.uTime, uPR: S.uPR, uVoice: S.uVoice }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   dust.frustumCulled = false; scene.add(dust);
 
-  let stations = [];
+  let stations = [], avoid = [];
   const stationPos = i => new THREE.Vector3(i === 0 ? 0 : Math.sin(i * 1.15) * 6.5, i === 0 ? 0 : Math.cos(i * .8) * 2.4, -i * 18);
   function screenOffset(st) {
     if (small()) return st.kind === 'echo' ? [0, -vh * .02] : [0, vh * (st.kind === 'ring' ? .14 : .2)];
@@ -386,7 +386,9 @@ export function createScene(canvas, { mobile, reduce }) {
         const [sx, sy, sz] = toScreen(c.pts.position.x - c.fit.w / 2, c.pts.position.y + c.fit.h / 2 + .35, c.pts.position.z);
         const depth = camera.position.z - c.pts.position.z;
         const ahead = i - activeIdx, inFlight = Math.abs(flightT - flight) > .08;
-        const vis2 = sz < 1 && depth > 13 && activeIdx > 0 && (ahead === 1 || (ahead === 2 && inFlight)) && dist < 100;
+        const sc = Math.max(.35, Math.min(1.4, 16 / depth)), lw = (el._w || (el._w = el.offsetWidth || 200)) * sc;
+        const hitsText = avoid.some(r => sx < r.right && sx + lw > r.left && sy > r.top - 10 && sy - 60 * sc < r.bottom);
+        const vis2 = !hitsText && sz < 1 && depth > 13 && activeIdx > 0 && (ahead === 1 || (ahead === 2 && inFlight)) && dist < 100;
         el.style.opacity = vis2 ? Math.min(.9, 1.35 - dist / 75).toFixed(2) : 0;
         el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) scale(${Math.max(.35, Math.min(1.4, 16 / depth)).toFixed(3)})`;
         el.style.filter = `blur(${Math.max(0, (dist - 32) / 22).toFixed(1)}px)`;
@@ -405,6 +407,7 @@ export function createScene(canvas, { mobile, reduce }) {
     show, setStations, screenRect, nodeScreens,
     setFlight(f) { flightT = Math.max(0, Math.min(Math.max(0, stations.length - 1), f)); },
     setActive(i) { activeIdx = i; },
+    setAvoid(list) { avoid = list || []; },
     echoFit() { return lastEchoFit; },
     setFade(f) { fadeT = f; },
     voice(x) { S.uVoice.value += (x - S.uVoice.value) * .35; },

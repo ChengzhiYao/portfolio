@@ -1,0 +1,113 @@
+{
+  "linger": [
+    { "id": "linger.attach", "kind": "shift", "label": "Reached out when hurt, after consistent neglect", "from": 64, "to": 20, "unit": "%",
+      "say": "After weeks of neglect she stopped reaching out when hurt — 64 percent down to 20. Nobody wrote that in; the engine produced it.",
+      "zh": "被长期冷落后，她受伤时主动联系的比例从 64% 掉到 20%。这不是写死的，是引擎自己长出来的。" },
+    { "id": "linger.calib", "kind": "bars", "label": "Appraisal → emotion match · 2,200 real events, held-out people", "unit": "%",
+      "bars": [["first engine", 36.6], ["after calibration", 40.1], ["ceiling (people)", 53]],
+      "say": "He calibrated the emotions against 2,200 real events: from 36.6 to 40.1 percent, against a human ceiling near 53.",
+      "zh": "他用 2,200 条真实事件校准情绪：匹配度从 36.6% 提到 40.1%，人类上限大约 53%。" },
+    { "id": "linger.anx", "kind": "shift", "label": "Anxiety after hot-and-cold treatment", "from": 0.35, "to": 0.54, "unit": "",
+      "say": "Hot-and-cold treatment raised her anxiety from 0.35 to 0.54 — the same shape attachment research describes.",
+      "zh": "忽冷忽热的对待让她的焦虑从 0.35 升到 0.54，和依恋理论的研究一致。" }
+  ],
+  "mystnight": [
+    { "id": "mystnight.scale", "kind": "stats", "label": "One person, one AI engine",
+      "stats": [["9", "games on one AI engine"], ["479", "releases since June 17"], ["707", "lateral puzzles in the library"]],
+      "say": "Nine games run on one AI engine. He shipped 479 releases since June, alone.",
+      "zh": "九个游戏跑在同一个 AI 引擎上，从六月到现在他一个人发了 479 个版本。" }
+  ],
+  "bitez": [
+    { "id": "bitez.api", "kind": "shift", "label": "Places API calls per user", "from": "every app open", "to": "~1 / day", "note": "~60–80% API savings",
+      "say": "He staged the data so it fetches about once a day instead of on every open — roughly 60 to 80 percent fewer API calls.",
+      "zh": "他把数据分阶段缓存，从每次打开都请求变成一天大约一次，API 调用省了六到八成。" },
+    { "id": "bitez.system", "kind": "flow", "label": "The design system behind it",
+      "steps": [["35", "primitives"], ["23", "semantic tokens"], ["~30", "components"], ["9", "screen patterns"]],
+      "say": "Thirty-five primitives become 23 tokens, about 30 components and nine screen patterns.",
+      "zh": "35 个基础值变成 23 个语义 token、约 30 个组件和 9 个页面模式。" },
+    { "id": "bitez.builds", "kind": "stats", "label": "Tester-driven",
+      "stats": [["26", "builds, each paired to a real tester sentence"], ["100%", "on-device · no backend"]],
+      "say": "Twenty-six builds, each one answering a real tester's sentence. Everything runs on the phone.",
+      "zh": "26 个版本，每一版都对应一句真实测试者的反馈，全部在手机本地运行。" }
+  ],
+  "director": [
+    { "id": "director.f1", "kind": "bars", "label": "Router F1 on 30 hand-labelled questions", "unit": "",
+      "bars": [["keyword regex · <1 ms", 0.89], ["LLM planner · ~1.5 s (default)", 0.94], ["multi-step · ~7 s", 0.96]], "max": 1,
+      "say": "He benchmarked three routers. The planner hit 0.94 F1 in a second and a half; multi-step was two points better but five times slower, so it became opt-in.",
+      "zh": "他测了三种路由：LLM 规划器 1.5 秒内 F1 0.94；多步骤只高两点却慢五倍，所以改成可选。" },
+    { "id": "director.data", "kind": "stats", "label": "Grounded in real data",
+      "stats": [["180,519", "real orders analysed"], ["4", "deterministic agents · 7 tools"]],
+      "say": "It reasons over 180,519 real orders with four agents, and every claim cites its rows.",
+      "zh": "四个 agent 分析 180,519 条真实订单，每个结论都标出数据来源。" }
+  ],
+  "translator": [
+    { "id": "translator.gates", "kind": "flow", "label": "Four gates before any tool call",
+      "steps": [["1", "Intent"], ["2", "Parameters"], ["3", "Confidence"], ["4", "Policy"]],
+      "say": "The model only translates. Four code gates — intent, parameters, confidence, policy — decide before anything touches money.",
+      "zh": "模型只负责理解。意图、参数、置信度、政策四道代码关卡，决定之后才会动到钱。" },
+    { "id": "translator.safe", "kind": "stats", "label": "Results",
+      "stats": [["6 / 6", "adversarial tests passed"], ["100%", "unauthorised refunds blocked"], ["0", "hallucinated “refund processed”"]],
+      "say": "Six out of six attacks blocked, and zero fake refund confirmations.",
+      "zh": "六次攻击全部挡住，零次假的“退款成功”。" }
+  ],
+  "demon": [
+    { "id": "demon.completion", "kind": "bars", "label": "Players who finished a run they started", "unit": "%",
+      "bars": [["indie roguelikes (typical)", 25, "~10–25%"], ["Demon Rising", 86]],
+      "say": "86 percent of players who started a run finished one — indie roguelikes usually see 10 to 25.",
+      "zh": "86% 开局的玩家打完了一整局，独立 roguelike 通常只有 10% 到 25%。" },
+    { "id": "demon.ai", "kind": "stats", "label": "A local model, fallback-first",
+      "stats": [["≤ 8 s", "latency budget on any AI turn"], ["0", "dead-end states"], ["~3 GB", "local model, 10 call sites"]],
+      "say": "A three-gigabyte local model, every AI turn under eight seconds, and the game still plays if the model fails.",
+      "zh": "3GB 本地模型，每次 AI 回合不超过 8 秒，模型失败游戏也照样能玩。" }
+  ],
+  "rag": [
+    { "id": "rag.setup", "kind": "shift", "label": "Setting up your memory cards", "from": "30 min", "to": "30 s",
+      "say": "Paste a messy brain-dump and one call turns it into cards: setup went from thirty minutes to thirty seconds.",
+      "zh": "粘贴一段乱七八糟的想法，一次调用就变成卡片：设置从 30 分钟缩到 30 秒。" },
+    { "id": "rag.pulse", "kind": "stats", "label": "Making retrieval visible",
+      "stats": [["~900 ms", "pulse shows which memories shaped the reply"], ["0", "servers, accounts or telemetry"]],
+      "say": "After each reply, the memories that shaped it pulse for 900 milliseconds, so you can see why it answered that way.",
+      "zh": "每次回答后，影响它的记忆卡会亮 900 毫秒，让你看到它为什么这么回答。" }
+  ],
+  "meridian": [
+    { "id": "meridian.chain", "kind": "flow", "label": "Figma to code, nothing hand-drawn",
+      "steps": [["288", "tokens · 3 tiers"], ["179", "components"], ["779", "instances"], ["0", "hand-drawn"]],
+      "say": "288 tokens, 179 components, 779 instances placed — and not one hand-drawn frame.",
+      "zh": "288 个 token、179 个组件、779 个实例，没有一个是手画的。" },
+    { "id": "meridian.code", "kind": "stats", "label": "Bridged to React",
+      "stats": [["27", "components mapped with Code Connect"], ["100%", "of the app's UI from the library"], ["81", "tokens re-resolve on one toggle"]],
+      "say": "Twenty-seven components are wired to code, and one toggle re-themes the whole product.",
+      "zh": "27 个组件接到了代码，一个开关就能给整个产品换主题。" }
+  ],
+  "mechapro": [
+    { "id": "mechapro.rev", "kind": "stats", "label": "Business impact",
+      "stats": [["$38K+", "revenue in the first 30 days"]],
+      "say": "The redesigned store brought in over 38 thousand dollars in its first 30 days.",
+      "zh": "改版后的商城头 30 天收入超过 3.8 万美元。" }
+  ],
+  "sage": [
+    { "id": "sage.conv", "kind": "bars", "label": "Interest-form conversion", "unit": "%",
+      "bars": [["tutoring-centre average", 3, "2–3%"], ["this site", 12, "~12%"]],
+      "say": "About 12 percent of visitors filled the interest form — roughly four times the tutoring-centre average.",
+      "zh": "大约 12% 的访客填写了意向表，约是补习机构平均水平的四倍。" },
+    { "id": "sage.traffic", "kind": "stats", "label": "First five months",
+      "stats": [["4,263+", "sessions"], ["2,618+", "unique visitors"], ["~30%", "first-touch inquiries handled by the AI receptionist"]],
+      "say": "The AI receptionist handled about 30 percent of first inquiries without paging staff.",
+      "zh": "AI 前台处理了约 30% 的首次咨询，不用叫工作人员。" }
+  ],
+  "a11y": [
+    { "id": "a11y.pareto", "kind": "stats", "label": "Triaged by frequency × fix-cost",
+      "stats": [["12", "patterns"], ["~80%", "of issues covered"]],
+      "say": "He ranked issues by frequency times fix cost: the top twelve patterns cover about 80 percent of problems.",
+      "zh": "他按出现频率乘修复成本排序：前 12 种问题覆盖了约 80% 的情况。" }
+  ],
+  "gather": [
+    { "id": "gather.task", "kind": "shift", "label": "Tree-test task completion", "from": 60, "to": 80, "unit": "%",
+      "say": "Merging three scattered sections into one Profile raised task completion from 60 to 80 percent.",
+      "zh": "把分散的三个入口合并成一个“个人资料”，任务完成率从 60% 升到 80%。" },
+    { "id": "gather.research", "kind": "stats", "label": "The research",
+      "stats": [["57%", "of New Yorkers sometimes or often feel lonely"], ["224", "surveys · 78% completion"]],
+      "say": "It started from research: 224 surveys, in a city where 57 percent say they feel lonely.",
+      "zh": "从调研开始：224 份问卷，在一个 57% 的人说自己孤独的城市。" }
+  ]
+}

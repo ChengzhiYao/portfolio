@@ -3,6 +3,10 @@ import { createScene } from './scene.js';
 import { createAttention, TOPICS, tagText } from './attention.js';
 import { createVoice, voiceSupported } from './voice.js';
 import { hasDemo, mountDemo } from './demos.js';
+import { chart } from './charts.js';
+let FACTS = {};
+fetch('facts.json').then(r => r.json()).then(j => { FACTS = j; }).catch(() => {});
+const factById = id => { for (const k in FACTS) for (const f of FACTS[k]) if (f.id === id) return f; return null; };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -187,7 +191,7 @@ function showStop(sec) {
   active = sec;
   $$('.stop').forEach(s => s.classList.toggle('is-in', s === sec));
   $$('#toc a').forEach(a => a.classList.toggle('is-on', a.hash === '#' + sec.id));
-  hideReal(); hideDemo(); hideAnswer(); showingReal = false;
+  hideReal(); hideDemo(); if (!pinned) hideAnswer(); showingReal = false;
   sidesEl.classList.toggle('is-off', sec.dataset.kind !== 'sides');
   $('#miniorb').classList.toggle('is-on', sec.dataset.kind !== 'intro' && voiceSupported());
   const isPj = sec.dataset.kind === 'project';
@@ -208,7 +212,7 @@ function showStop(sec) {
   else if (k === 'project') {
     const w = byId[sec.dataset.id];
     lastFit = { arrived: true };
-    if (hasDemo(w.id)) setTimeout(() => { if (active === sec) showDemo(w); }, 1400);
+    if (hasDemo(w.id)) setTimeout(() => { if (active === sec && !touring && !pinned) showDemo(w); }, 1400);
   }
 }
 
@@ -241,6 +245,7 @@ function onScroll() {
       if (y >= t0 - 1) f = i + Math.min(1, (y - t0) / Math.max(1, t1 - t0));
     }
     scene && scene.setFlight(f);
+    if (scene) scene.setAvoid([...$$('.stop.is-in .col, .stop.is-in .intro__head'), answerEl, demoEl].filter(e => e && !e.hidden).map(e => e.getBoundingClientRect()));
     // words live in depth too: they rise out of the dark and tilt away as you pass
     stops.forEach(sec => {
       const col = sec.querySelector('.col, .intro__head'); if (!col) return;
@@ -286,7 +291,7 @@ function placeOver(el, fit) {
   const c = col ? col.getBoundingClientRect() : { left: 0, right: 0, top: H, bottom: H, width: 0 };
   let left, top, w, hh;
   if (small) { left = 20; w = W - 40; top = 64; hh = Math.max(260, c.top - 64 - 12); }
-  else if (c.width > W * .55) { w = Math.min(760, W * .62); left = (W - w) / 2; top = 70; hh = Math.max(260, c.top - 70 - 20); }   // words at the bottom
+  else if (c.width > W * .55 || Math.abs(c.left + c.width / 2 - W / 2) < W * .08) { w = Math.min(760, W * .62); left = (W - w) / 2; top = 70; hh = Math.max(260, c.top - 70 - 20); }   // words at the bottom
   else if (c.left + c.width / 2 < W / 2) { left = c.right + 48; w = Math.min(640, W - left - 170); top = 80; hh = H - 160; }        // words on the left
   else { left = Math.max(c.left - 48 - 640, 40); w = Math.min(640, c.left - 48 - left); top = 80; hh = H - 160; }                    // words on the right
   w = Math.max(w, 300);
@@ -300,20 +305,64 @@ function showDemo(w) {
 }
 function hideDemo() { demoEl.classList.remove('is-on'); demoEl.hidden = true; demoEl.innerHTML = ''; }
 function hideAnswer() { answerEl.classList.remove('is-on'); answerEl.hidden = true; }
+function stageCharts(ids) {
+  return ids.map(factById).filter(Boolean).slice(0, mobile ? 1 : 2).map(chart).join('');
+}
 function showAnswer(res, q) {
   const w = res.project && byId[res.project];
   const host = active && active.dataset.kind === 'project' ? active : null;
-  if (!host) { say(res.answer); return; }
+  const ids = (res.show && res.show.length ? res.show : (w && FACTS[w.id] ? [FACTS[w.id][0].id] : []));
+  if (!host && !ids.length) { say(res.answer); return; }
   hideDemo(); hideReal();
   placeOver(answerEl);
-  answerEl.innerHTML = `<p class="an__q">“${esc(q)}”</p><p class="an__a"></p>
+  answerEl.innerHTML = `<p class="an__q">“${esc(q)}”</p><p class="an__a"></p>${stageCharts(ids)}
     <p class="an__src">${w ? `answered from the ${esc(w.title)} case study · <a href="${w.href}">read it →</a>` : 'answered from the case studies'} · <button type="button" class="an__x">close</button></p>`;
   answerEl.hidden = false; requestAnimationFrame(() => answerEl.classList.add('is-on'));
   scene.setFade(.36);
   const target = answerEl.querySelector('.an__a'), words = res.answer.split(/(\s+)/);
   let i = 0; const step = () => { target.textContent += words[i++] || ''; if (i < words.length) setTimeout(step, reduce ? 0 : 22); }; step();
-  answerEl.querySelector('.an__x').addEventListener('click', () => { hideAnswer(); if (lastFit && active) { const id = active.dataset.id; if (hasDemo(id)) showDemo(byId[id]); } });
+  answerEl.querySelector('.an__x').addEventListener('click', () => { pinned = false; hideAnswer(); if (active) { const id = active.dataset.id; if (hasDemo(id)) showDemo(byId[id]); } });
 }
+
+/* ------------------------------------------------------------------
+   Voice-led tour: it flies to each pick, shows the evidence and says it.
+   Scroll, type or talk and the visitor takes the wheel back.
+   ------------------------------------------------------------------ */
+let touring = false, pinned = false, tourTok = 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function stopTour() { tourTok++; touring = false; pinned = false; root.classList.remove('is-touring'); }
+['wheel', 'touchmove'].forEach(e => addEventListener(e, () => { if (touring) stopTour(); }, { passive: true }));
+addEventListener('keydown', e => { if (touring && /Arrow|Page|Space|Home|End/.test(e.code)) stopTour(); });
+async function flyTo(id) {
+  const sec = $('#s-' + id); if (!sec) return;
+  if (active === sec) return;
+  sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  for (let t = 0; t < 30 && active !== sec; t++) await sleep(100);
+  await sleep(reduce ? 0 : 700);
+}
+async function tour(picks, zh, intro) {
+  const tok = ++tourTok; touring = true; pinned = true; root.classList.add('is-touring');
+  const list = picks.filter(id => byId[id] && FACTS[id]).slice(0, 3);
+  for (let i = 0; i < list.length; i++) {
+    const id = list[i], w = byId[id], facts = FACTS[id];
+    await flyTo(id); if (tok !== tourTok) return;
+    hideDemo(); placeOver(answerEl);
+    const line = (zh ? `${w.title}：${facts[0].zh}` : `${w.title}. ${facts[0].say}`);
+    answerEl.innerHTML = `<p class="an__q">${i + 1} / ${list.length} · ${zh ? '说“停”或者滚动就能自己看' : 'say “stop” or scroll to take over'}</p>
+      ${facts.slice(0, mobile ? 1 : 2).map(chart).join('')}<p class="an__a an__a--small"></p>
+      <p class="an__src"><a href="${w.href}">${zh ? '看完整案例' : 'read the case study'} →</a> · <button type="button" class="an__x">${zh ? '停' : 'stop'}</button></p>`;
+    answerEl.hidden = false; requestAnimationFrame(() => answerEl.classList.add('is-on'));
+    scene && scene.setFade(.34);
+    answerEl.querySelector('.an__x').addEventListener('click', () => { stopTour(); hideAnswer(); });
+    answerEl.querySelector('.an__a').textContent = zh ? facts[0].zh : facts[0].say;
+    if (i === 0 && intro) { if (voice.on || spokenTour) await speak(intro); if (tok !== tourTok) return; }
+    if ((voice.on || spokenTour) && !outDone) await speak(line); else await sleep(Math.min(9000, 2500 + line.length * 45));
+    if (tok !== tourTok) return;
+    await sleep(500);
+  }
+  if (tok === tourTok) { touring = false; root.classList.remove('is-touring'); whisper(zh ? '想深入哪个就直接问，比如“它的痛点是什么”' : 'ask about any of these — “what was the hard part?”', 5000); }
+}
+let spokenTour = false;
 function hideReal() { scene && scene.setFade(1); clearTimeout(revealTimer); real.classList.remove('is-on'); const v = real.querySelector('video'); if (v) setTimeout(() => v.pause(), 800); }
 
 /* side words follow their particle clusters */
@@ -438,16 +487,18 @@ function findWork(q) {
   }
   return best;
 }
+let lastSaid = '';
 async function ask(q, { spoken = false } = {}) {
+  if (/^\s*(stop|pause|enough|停|停下|别说了|暂停|够了)[\s.!。！]*$/i.test(q || '')) { stopTour(); hideAnswer(); vs(voice.on ? 'listening' : 'off'); return; }
+  stopTour();
   const directId = findWork(q || '');
   const isQ = /\?|？|^(what|why|how|tell me about|explain)|什么|为什么|怎么|讲讲|解释|痛点|结论/i.test(q || '');
   if (directId && !isQ) {
     att.asked(q);
     const w = byId[directId], zh = /[\u3400-\u9fff]/.test(q);
-    const line = zh ? `好，这就是 ${w.title}。` : `Here’s ${w.title}.`;
-    if (active && active.id === 's-intro') say(line); else whisper(esc(line), 3000);
-    if (spoken || voice.on) speak(line);
-    $('#s-' + directId).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    spokenTour = spoken || voice.on;
+    lastSaid = zh ? `这是 ${w.title}` : `Here's ${w.title}`;
+    tour([directId], zh);
     return;
   }
   q = q.replace(/\s+/g, ' ').trim().slice(0, 280);
@@ -462,7 +513,7 @@ async function ask(q, { spoken = false } = {}) {
   const call = (async () => {
     try {
       const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 15000);
-      const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, current, signals: att.signals() }), signal: ctrl.signal });
+      const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, current, last: lastSaid, why: current ? ((state.reasons || {})[current] || WHY.ai[current] || '') : '', signals: att.signals() }), signal: ctrl.signal });
       clearTimeout(t);
       return r.ok ? await r.json() : null;
     } catch { return null; }
@@ -471,6 +522,9 @@ async function ask(q, { spoken = false } = {}) {
   $('#askLine').classList.remove('is-busy');
   scene && scene.think(false);
   if (res && res.mode === 'answer' && res.answer) {
+    lastSaid = res.spoken || res.answer.slice(0, 200);
+    if (res.project && byId[res.project] && (!active || active.dataset.id !== res.project)) { pinned = true; await flyTo(res.project); }
+    pinned = true;
     showAnswer(res, q);
     if (spoken || voice.on) await speak(res.spoken || res.answer.slice(0, 200)); else vs(voice.on ? 'listening' : 'off');
     asking = false;
@@ -482,12 +536,13 @@ async function ask(q, { spoken = false } = {}) {
   scene && scene.think(false);
   apply({ ...lensState(lens, { tag: `for “${q.length > 48 ? q.slice(0, 48) + '…' : q}”`, text: by === 'ai' ? 'AI chose and ordered my real projects; it wrote none of the words' : 'matched against my real projects' }), order, want: q, free: true });
   const reply = replyFor(q, lens, order);
+  lastSaid = reply;
   const onIntro = active && active.id === 's-intro';
   if (onIntro) say(reply); else whisper(esc(reply), 5200);
-  if (spoken || voice.on) speak(reply); else vs(voice.on ? 'listening' : 'off');
-  await new Promise(r => setTimeout(r, onIntro ? 1100 : 250));
   asking = false;
-  $('#s-' + order[0]).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  spokenTour = spoken || voice.on;
+  if (!spokenTour) vs('off');
+  tour(order, isZh(q), reply);
 }
 
 /* ------------------------------------------------------------------

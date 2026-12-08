@@ -6,6 +6,7 @@
 // Runs on Vercel AI Gateway (deepseek/deepseek-v3.2) with the deployment's OIDC token.
 
 const KB = require('../next/kb.json');
+const FACTS = require('../next/facts.json');
 const TITLES = {
   linger: 'Linger', mystnight: 'MystNight', bitez: 'Bitez', director: 'Director', translator: 'The Translator Pattern',
   demon: 'Demon Rising', rag: 'Visual RAG Memory Map', meridian: 'Meridian', mechapro: 'MechaPro', sage: 'SAGE AI receptionist',
@@ -66,7 +67,7 @@ A visitor (often a recruiter or hiring manager) just said something. Decide what
 Projects (id: summary):
 ${Object.entries(ONE_LINE).map(([k, v]) => `${k} (${TITLES[k]}): ${v}`).join('\n')}
 
-${focus ? `CASE STUDY for "${TITLES[focus]}" (id ${focus}). This is the ONLY source for answers:\n<<<\n${KB[focus]}\n>>>` : 'No case study is open. If they ask about a design without naming one, answer briefly from the summaries above and suggest which project to open.'}
+${focus && FACTS[focus] ? `EVIDENCE CHARTS you can show next to the answer (pick the ids that support it, or none):\n${FACTS[focus].map(f => `- ${f.id}: ${f.label}`).join('\n')}\n\n` : ''}${focus ? `CASE STUDY for "${TITLES[focus]}" (id ${focus}). This is the ONLY source for answers:\n<<<\n${KB[focus]}\n>>>` : 'No case study is open. If they ask about a design without naming one, answer briefly from the summaries above and suggest which project to open.'}
 
 Rules for answers:
 - Use ONLY facts in the case study text (or the summaries). Never invent numbers, users, clients, results, dates or quotes. Never state user or player counts.
@@ -80,13 +81,16 @@ Rules for answers:
 Reply with JSON only:
 {"mode":"navigate","lens":"ai|product|deseng|systems|consumer|explore","picks":[3-6 project ids]}
 or
-{"mode":"answer","project":"<id or null>","answer":"...","spoken":"..."}`;
+{"mode":"answer","project":"<id or null>","answer":"...","spoken":"...","show":["<chart ids from the list, 0-2>"]}
+If the visitor follows up on something the site just said (e.g. "why is that the strongest?"), answer that follow-up using the reason given and the case study — don't say the case study doesn't rank things.`;
 
   const zh = /[\u3400-\u9fff]/.test(q);
   const user = [
     `Visitor said: """${q}"""`,
     zh ? 'Write "answer" and "spoken" in Simplified Chinese.' : 'Write "answer" and "spoken" in English.',
     current && `They are currently looking at: ${TITLES[current]}`,
+    body.last && `What the site just said to them: "${String(body.last).slice(0, 220)}"`,
+    body.why && current && `Why the site put ${TITLES[current]} first: ${String(body.why).slice(0, 200)}`,
     top.length && `Their strongest interests while browsing: ${top.join('; ')}`,
     seen.length && `Already seen: ${seen.join(', ')}`,
   ].filter(Boolean).join('\n');
@@ -109,7 +113,8 @@ or
     res.setHeader('cache-control', 'no-store');
     if (out.mode === 'answer' && out.answer) {
       const project = TITLES[out.project] ? out.project : focus;
-      return res.status(200).json({ mode: 'answer', project, answer: String(out.answer).slice(0, 900), spoken: String(out.spoken || '').slice(0, 220) });
+      const show = (Array.isArray(out.show) ? out.show : []).filter(id => project && FACTS[project] && FACTS[project].some(f => f.id === id)).slice(0, 2);
+      return res.status(200).json({ mode: 'answer', project, answer: String(out.answer).slice(0, 900), spoken: String(out.spoken || '').slice(0, 220), show });
     }
     const lens = ['ai', 'product', 'deseng', 'systems', 'consumer', 'explore'].includes(out.lens) ? out.lens : 'explore';
     const picks = [...new Set((Array.isArray(out.picks) ? out.picks : []).filter(id => TITLES[id]))].slice(0, 6);
