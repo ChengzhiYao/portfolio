@@ -221,12 +221,12 @@ html:not(.touch) .pj .line .w{color:color-mix(in srgb,var(--text) calc(var(--lit
 [data-vs="off"] .orb__ring{animation-duration:4.5s}
 
 /* mini orb: voice everywhere */
-.miniorb{--lv:0;position:fixed;z-index:14;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(calc(1 + var(--lv)*.3));width:54px;height:54px;border-radius:50%;border:0;background:none;cursor:pointer;display:grid;place-items:center;
+.miniorb{--lv:0;position:fixed;z-index:14;right:calc(var(--pad) - 4px);bottom:calc(18px + env(safe-area-inset-bottom));transform:scale(calc(1 + var(--lv)*.3));width:54px;height:54px;border-radius:50%;border:0;background:none;cursor:pointer;display:grid;place-items:center;
   opacity:0;pointer-events:none;transition:opacity .5s,transform .08s linear}
 .miniorb.is-on{opacity:1;pointer-events:auto}
 .miniorb .orb__core{width:40px;height:40px}
 .miniorb .orb__core svg{width:17px;height:17px}
-.miniorb__label{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font:400 11px var(--mono);color:var(--text2);text-shadow:var(--shadow)}
+.miniorb__label{position:absolute;bottom:calc(100% + 6px);right:0;white-space:nowrap;font:400 11px var(--mono);color:var(--text2);text-shadow:var(--shadow)}
 #whisper{bottom:96px}
 .arr{bottom:24px}
 

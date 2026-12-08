@@ -207,7 +207,7 @@ function showStop(sec) {
   else if (k === 'project') {
     const w = byId[sec.dataset.id], src = STILL(w.id), comp = COMP[sec.dataset.comp];
     if (src) scene.show({ kind: 'image', src, title: w.title, comp }, fit => { if (active === sec && fit) { lastFit = fit; hasDemo(w.id) && !showingReal ? showDemo(w, fit) : revealReal(w, fit); } });
-    else scene.show({ kind: 'text', text: w.media.gates ? w.media.gates.join('\n') : w.media.text, gold: !!w.media.gates, comp });
+    else scene.show({ kind: 'text', text: w.media.gates ? w.media.gates.join('\n') : w.media.text, gold: !!w.media.gates, comp }, fit => { if (active === sec && fit) { lastFit = fit; if (hasDemo(w.id)) showDemo(w, fit); } });
   }
   else if (k === 'rules') scene.show({ kind: 'text', text: 'Code\ndecides.', gold: true });
   else if (k === 'contact') scene.show({ kind: 'text', text: state.company ? `Hi,\n${state.company}.` : 'Let’s\ntalk.', gold: true });
@@ -240,7 +240,7 @@ function showDemo(w, fit) {
   placeOver(demoEl, fit);
   mountDemo(w.id, demoEl);
   demoEl.hidden = false; requestAnimationFrame(() => demoEl.classList.add('is-on'));
-  scene.setFade(.42);
+  scene.setFade(byId[w.id].media.gates || byId[w.id].media.text ? .12 : .42);
 }
 function hideDemo() { demoEl.classList.remove('is-on'); demoEl.hidden = true; demoEl.innerHTML = ''; }
 function hideAnswer() { answerEl.classList.remove('is-on'); answerEl.hidden = true; }
