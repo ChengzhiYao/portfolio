@@ -15,7 +15,7 @@ function pickType() {
 }
 const toB64 = blob => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob); });
 
-export function createVoice({ onInterim, onFinal, onLevel, onState, onThinking }) {
+export function createVoice({ onInterim, onFinal, onLevel, onState, onThinking, onLimit }) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let on = false, stream = null, ctx = null, raf = 0, rec = null, sr = null;
   let paused = false, speaking = false, silence = 0, segStart = 0, chunks = [], srFinal = '', last = 0;
@@ -38,18 +38,20 @@ export function createVoice({ onInterim, onFinal, onLevel, onState, onThinking }
     if (dur < MIN_MS || blob.size < 2500) return;
     onThinking && onThinking(true);
     // the browser already heard it: act now, skip the second pass
-    if (fallback && fallback.length > 1) { onThinking && onThinking(false); onFinal(fallback); return; }
-    let text = '';
+    if (fallback && fallback.length > 1) { onThinking && onThinking(false); onFinal(fallback, dur); return; }
+    let text = '', r_limited = false;
     try {
       const audio = await toB64(blob);
       const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 16000);
-      const r = await fetch('/api/transcribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ audio, mediaType: type }), signal: ctrl.signal });
+      const r = await fetch('/api/transcribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ audio, mediaType: type, secs: Math.round(dur / 100) / 10 }), signal: ctrl.signal });
       clearTimeout(t);
       if (r.ok) text = ((await r.json()).text || '').trim();
+      else if (r.status === 403) r_limited = true;
     } catch {}
     onThinking && onThinking(false);
     text = text || fallback;
-    if (text && text.length > 1) onFinal(text);
+    if (text && text.length > 1) onFinal(text, dur);
+    else if (r_limited) onLimit && onLimit();
   }
 
   function loop(an, buf) {
@@ -95,6 +97,7 @@ export function createVoice({ onInterim, onFinal, onLevel, onState, onThinking }
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch { onState('denied'); return; }
     ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') { const wake = () => ctx && ctx.resume().catch(() => {}); ['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, wake, { once: true, passive: true })); }
     const an = ctx.createAnalyser(); an.fftSize = 1024;
     ctx.createMediaStreamSource(stream).connect(an);
     on = true; last = 0;

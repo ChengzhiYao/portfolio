@@ -595,9 +595,35 @@ function replyFor(q, lens, picks) {
 }
 
 let audioCtx = null, speakingNow = false;
+/* five minutes of talking per visitor; the server keeps its own count too */
+const VOICE_LIMIT = 300;
+let pendingSecs = 0;
+const lstore = {
+  get(k) { try { const o = JSON.parse(localStorage.getItem('jy:' + k)); return o && Date.now() - o.t < 864e5 ? o.v : null; } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('jy:' + k, JSON.stringify({ v, t: (JSON.parse(localStorage.getItem('jy:' + k)) || {}).t || Date.now() })); } catch {} },
+};
+const voiceUsed = () => +(lstore.get('vused') || 0);
+function addVoice(ms) {
+  const s = Math.min(20, ms / 1000); pendingSecs += s;
+  const u = voiceUsed() + s; lstore.set('vused', +u.toFixed(1));
+  if (u >= VOICE_LIMIT) voiceOut();
+  else if (u >= VOICE_LIMIT - 60 && !lstore.get('vwarn')) { lstore.set('vwarn', 1); whisper(isZh(navigator.language || '') ? '语音还剩大约一分钟' : 'about a minute of voice left', 4000); }
+}
+let outDone = false;
+function voiceOut() {
+  if (outDone) return; outDone = true;
+  lstore.set('vused', VOICE_LIMIT);
+  if (voice.on) voice.stop('limit');
+  $$('[data-voice]').forEach(b => { b.disabled = true; b.classList.add('is-spent'); });
+  $$('.voice-label').forEach(l => l.textContent = 'voice time used');
+  vs('off');
+  say(isZh(navigator.language || '') ? '五分钟的语音用完了。你还可以直接打字问我，或者给他发邮件。' : 'That’s the five minutes of voice. You can still type, or email him.');
+}
 async function speak(text) {
   try {
-    const r = await fetch('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+    const secs = Math.round(pendingSecs * 10) / 10; pendingSecs = 0;
+    const r = await fetch('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, secs }) });
+    if (r.status === 403) { voiceOut(); return; }
     if (!r.ok) throw 0;
     const { audio } = await r.json(); if (!audio) throw 0;
     const el = new Audio('data:audio/mpeg;base64,' + audio);
@@ -631,7 +657,8 @@ function setLevel(v) {
 
 const voice = createVoice({
   onInterim: t => { say(`“${t}”`, { type: false }); },
-  onFinal: t => { say(`“${t}”`, { type: false }); ask(t, { spoken: true }); },
+  onFinal: (t, ms) => { addVoice(ms || 1500); if (outDone) return; say(`“${t}”`, { type: false }); ask(t, { spoken: true }); },
+  onLimit: () => voiceOut(),
   onLevel: v => { if (!speakingNow) setLevel(v); },
   onThinking: b => { if (b) { vs('thinking'); scene && scene.think(true); } else setTimeout(() => { if (!asking && root.dataset.vs === 'thinking') { vs(voice.on ? 'listening' : 'off'); scene && scene.think(false); } }, 60); },
   onState: s => {
@@ -639,7 +666,7 @@ const voice = createVoice({
     $$('.voice-label').forEach(l => l.textContent = s === 'on' ? 'listening' : 'speak to it');
     if (s === 'on') { vs('listening'); say(isZh(navigator.language || '') ? '我在听，直接说你想看什么' : 'I’m listening — just say what you’re looking for.'); }
     else if (s === 'denied') { vs('off'); say('The microphone is blocked. You can type instead.'); }
-    else { vs('off'); say('tap and tell me what you’re looking for', { type: false }); }
+    else if (!outDone) { vs('off'); say('tap and tell me what you’re looking for', { type: false }); }
   },
 });
 if (!voiceSupported()) $$('[data-voice]').forEach(b => b.hidden = true);
@@ -648,8 +675,10 @@ $$('[data-voice]').forEach(b => b.addEventListener('click', () => voice.toggle()
 /* asked once, on arrival */
 const gate = $('#gate');
 function closeGate() { root.classList.remove('gate-open'); gate.classList.add('is-out'); setTimeout(() => gate.hidden = true, 600); store.set('gate', 1); }
-if (voiceSupported() && !store.get('gate')) setTimeout(() => { gate.hidden = false; root.classList.add('gate-open'); $('#gateYes').focus({ preventScroll: true }); }, 900);
-['#gateYes', '#gateSpeaker'].forEach(s => $(s).addEventListener('click', () => { closeGate(); voice.start(); }));
+if (voiceSupported() && !store.get('gate') && voiceUsed() < VOICE_LIMIT) setTimeout(() => { gate.hidden = false; root.classList.add('gate-open'); $('#gateYes').focus({ preventScroll: true }); }, 900);
+gate.addEventListener('click', e => { if (e.target.closest('#gateNo')) return; closeGate(); voice.start(); });
+if (voiceUsed() >= VOICE_LIMIT) setTimeout(voiceOut, 0);
+else if (voiceSupported() && store.get('gate') && navigator.permissions) navigator.permissions.query({ name: 'microphone' }).then(p => { if (p.state === 'granted') voice.start(); }).catch(() => {});
 $('#gateNo').addEventListener('click', () => { closeGate(); say('Whenever you want, tap the orb and just talk.'); });
 gate.addEventListener('keydown', e => { if (e.key === 'Escape') $('#gateNo').click(); });
 

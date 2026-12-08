@@ -1,3 +1,4 @@
+const { spend } = require('./_budget');
 // POST /api/transcribe  { audio: base64, mediaType: "audio/webm" }
 // Speech → text through Vercel AI Gateway (openai/gpt-4o-mini-transcribe),
 // authenticated with the deployment's OIDC token. Handles English and Chinese.
@@ -22,6 +23,9 @@ module.exports = async function handler(req, res) {
   const mediaType = body && /^audio\/[a-z0-9.+-]+/i.test(body.mediaType || '') ? String(body.mediaType).split(';')[0] : 'audio/webm';
   if (audio.length < 200) return res.status(400).json({ error: 'no audio' });
   if (audio.length > 3_000_000) return res.status(413).json({ error: 'too long' });   // ~ 30–60 s
+  // server-side estimate of how long they spoke (webm/opus ≈ 4 KB/s of base64), never less than the client says
+  const est = Math.max(Number(body.secs) || 0, audio.length / 4200);
+  if (!spend(req, res, { add: est }).ok) return res.status(403).json({ error: 'voice time used up', limit: true });
 
   try {
     const ctrl = new AbortController();
