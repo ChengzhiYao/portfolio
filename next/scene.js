@@ -130,7 +130,7 @@ export function createScene(canvas, { mobile, reduce }) {
   function setColor(arr, i, c, j = 0) { arr[i * 3] = c.r; arr[i * 3 + 1] = c.g; arr[i * 3 + 2] = c.b; }
 
   function core() {
-    const s = stage(1), out = new Float32Array(N * 3), col = new Float32Array(N * 3), c = new THREE.Color();
+    const s = comp === 'orb' ? { cx: 0, cy: (mobile || W < 760) ? -vh * .02 : 0, w: Math.min(vw, vh) * .62, h: Math.min(vw, vh) * .62 } : stage(1), out = new Float32Array(N * 3), col = new Float32Array(N * 3), c = new THREE.Color();
     const r0 = Math.min(s.w, s.h) * .42;
     for (let i = 0; i < N; i++) {
       const y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(1 - y * y), th = i * 2.399963;
@@ -296,7 +296,7 @@ export function createScene(canvas, { mobile, reduce }) {
   addEventListener('touchend', () => { mouseOn = 0; }, { passive: true });
   addEventListener('resize', () => { resize(); if (current) show(current); });
 
-  let fade = 1, fadeT = 1;
+  let fade = 1, fadeT = 1, spinBoost = 0, spinT = 0, spinAcc = 0;
   function setFade(f) { fadeT = f; }
 
   /* ---------- loop ---------- */
@@ -315,10 +315,11 @@ export function createScene(canvas, { mobile, reduce }) {
     U.uDrift.value += ((kind === 'core' ? .05 : kind === 'ring' ? .03 : .012) - U.uDrift.value) * .05;
     U.uMouseOn.value += (mouseOn - U.uMouseOn.value) * .08;
     tiltX += (tx - tiltX) * .05; tiltY += (ty - tiltY) * .05;
+    spinBoost += (spinT - spinBoost) * .06; spinAcc += dt * spinBoost * 3.2;
     const spin = kind === 'core' ? U.uTime.value * .12 : 0;
-    root.rotation.y = tiltX + (kind === 'core' ? Math.sin(spin) * .35 : kind === 'ring' ? Math.sin(U.uTime.value * .15) * .12 : 0);
+    root.rotation.y = tiltX + spinAcc + (kind === 'core' ? Math.sin(spin) * .35 : kind === 'ring' ? Math.sin(U.uTime.value * .15) * .12 : 0);
     root.rotation.x = -tiltY * (kind === 'image' ? .4 : 1);
-    fade += (fadeT - fade) * .06; U.uFade.value = fade;
+    fade += (Math.max(fadeT, Math.min(1, U.uVoice.value * 2.2)) - fade) * .08; U.uFade.value = fade;
     dust.rotation.y = U.uTime.value * .01;
     renderer.render(scene, camera);
   }
@@ -329,5 +330,5 @@ export function createScene(canvas, { mobile, reduce }) {
   for (let i = 0; i < N; i++) { A[i * 3] = (R[i * 4] - .5) * vw * 1.6; A[i * 3 + 1] = (R[i * 4 + 1] - .5) * vh * 1.6; A[i * 3 + 2] = (R[i * 4 + 2] - .5) * 8; CA[i * 3] = CA[i * 3 + 1] = CA[i * 3 + 2] = .2; }
   B.set(A); CB.set(CA); mixT = 1;
 
-  return { show, screenRect, nodeScreens, setFade, voice(v) { U.uVoice.value += (v - U.uVoice.value) * .35; }, get kind() { return kind; }, root, camera };
+  return { show, screenRect, nodeScreens, setFade, voice(v) { U.uVoice.value += (v - U.uVoice.value) * .35; }, think(b) { spinT = b ? 1 : 0; if (!b) setTimeout(() => { spinAcc = spinAcc % (Math.PI * 2); }, 1500); }, get kind() { return kind; }, root, camera };
 }

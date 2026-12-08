@@ -2,6 +2,7 @@ import { DIMS, WORKS, LENSES, WHY, COMPANIES } from './catalog.js';
 import { createScene } from './scene.js';
 import { createAttention, TOPICS, tagText } from './attention.js';
 import { createVoice, voiceSupported } from './voice.js';
+import { hasDemo, mountDemo } from './demos.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -31,7 +32,7 @@ function split(el) {
         parts.forEach(p => {
           if (!p) return;
           if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
-          const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = p; frag.appendChild(s);
+          const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i++); s.style.setProperty('--jx', ((Math.random() - .5) * 14).toFixed(1) + 'px'); s.style.setProperty('--jy', ((Math.random() - .5) * 10).toFixed(1) + 'px'); s.textContent = p; frag.appendChild(s);
         });
         n.replaceWith(frag);
       } else if (n.nodeType === 1 && !n.classList.contains('w')) walk(n);
@@ -80,6 +81,7 @@ function projectStop(w) {
       <p class="go fade">
         <a href="${w.href}">Read the case study →</a>
         ${w.live ? `<a href="${w.live}" target="_blank" rel="noopener">Use it live ↗</a>` : ''}
+        ${hasDemo(w.id) ? `<button type="button" class="muted" data-flip="${w.id}">see the real screen</button>` : ''}
         <button type="button" class="muted" data-more="${w.id}">more like this</button>
       </p>
     </div>`;
@@ -185,8 +187,9 @@ function showStop(sec) {
   active = sec;
   $$('.stop').forEach(s => s.classList.toggle('is-in', s === sec));
   $$('#toc a').forEach(a => a.classList.toggle('is-on', a.hash === '#' + sec.id));
-  hideReal();
+  hideReal(); hideDemo(); hideAnswer(); showingReal = false;
   sidesEl.classList.toggle('is-off', sec.dataset.kind !== 'sides');
+  $('#miniorb').classList.toggle('is-on', sec.dataset.kind !== 'intro' && voiceSupported());
   const isPj = sec.dataset.kind === 'project';
   att.enter(isPj ? sec.dataset.id : null);
   ghostTitle.textContent = isPj ? byId[sec.dataset.id].title : '';
@@ -199,11 +202,11 @@ function showStop(sec) {
   if (isPj) setTimeout(() => { if (active === sec) bend('dwell'); }, 7000);
   if (!scene) return;
   const k = sec.dataset.kind;
-  if (k === 'intro') scene.show({ kind: 'core' });
+  if (k === 'intro') scene.show({ kind: 'core', comp: 'orb' });
   else if (k === 'sides') { paintSides(); scene.show({ kind: 'ring', weights: weights() }); }
   else if (k === 'project') {
     const w = byId[sec.dataset.id], src = STILL(w.id), comp = COMP[sec.dataset.comp];
-    if (src) scene.show({ kind: 'image', src, title: w.title, comp }, fit => { if (active === sec && fit) revealReal(w, fit); });
+    if (src) scene.show({ kind: 'image', src, title: w.title, comp }, fit => { if (active === sec && fit) { lastFit = fit; hasDemo(w.id) && !showingReal ? showDemo(w, fit) : revealReal(w, fit); } });
     else scene.show({ kind: 'text', text: w.media.gates ? w.media.gates.join('\n') : w.media.text, gold: !!w.media.gates, comp });
   }
   else if (k === 'rules') scene.show({ kind: 'text', text: 'Code\ndecides.', gold: true });
@@ -222,6 +225,38 @@ function revealReal(w, fit) {
     requestAnimationFrame(() => real.classList.add('is-on'));
     scene.setFade(.28);
   }, 250);
+}
+let lastFit = null, showingReal = false;
+const demoEl = $('#demo'), answerEl = $('#answer');
+function placeOver(el, fit, pad = 0) {
+  const r = scene.screenRect(fit);
+  const small = innerWidth < 761;
+  const w = Math.max(r.width, small ? innerWidth - 40 : 380), hh = Math.max(r.height, small ? 300 : 360);
+  const left = small ? 20 : Math.min(innerWidth - w - 150, Math.max(16, r.left + r.width / 2 - w / 2));
+  const top = Math.max(70, r.top + r.height / 2 - hh / 2);
+  Object.assign(el.style, { left: left + 'px', top: top + 'px', width: w + 'px', minHeight: hh + 'px' });
+}
+function showDemo(w, fit) {
+  placeOver(demoEl, fit);
+  mountDemo(w.id, demoEl);
+  demoEl.hidden = false; requestAnimationFrame(() => demoEl.classList.add('is-on'));
+  scene.setFade(.42);
+}
+function hideDemo() { demoEl.classList.remove('is-on'); demoEl.hidden = true; demoEl.innerHTML = ''; }
+function hideAnswer() { answerEl.classList.remove('is-on'); answerEl.hidden = true; }
+function showAnswer(res, q) {
+  const w = res.project && byId[res.project];
+  const host = active && active.dataset.kind === 'project' ? active : null;
+  if (!host || !lastFit) { say(res.answer); return; }
+  hideDemo(); hideReal();
+  placeOver(answerEl, lastFit);
+  answerEl.innerHTML = `<p class="an__q">“${esc(q)}”</p><p class="an__a"></p>
+    <p class="an__src">${w ? `answered from the ${esc(w.title)} case study · <a href="${w.href}">read it →</a>` : 'answered from the case studies'} · <button type="button" class="an__x">close</button></p>`;
+  answerEl.hidden = false; requestAnimationFrame(() => answerEl.classList.add('is-on'));
+  scene.setFade(.36);
+  const target = answerEl.querySelector('.an__a'), words = res.answer.split(/(\s+)/);
+  let i = 0; const step = () => { target.textContent += words[i++] || ''; if (i < words.length) setTimeout(step, reduce ? 0 : 22); }; step();
+  answerEl.querySelector('.an__x').addEventListener('click', () => { hideAnswer(); if (lastFit && active) { const id = active.dataset.id; hasDemo(id) ? showDemo(byId[id], lastFit) : revealReal(byId[id], lastFit); } });
 }
 function hideReal() { scene && scene.setFade(1); clearTimeout(revealTimer); real.classList.remove('is-on'); const v = real.querySelector('video'); if (v) setTimeout(() => v.pause(), 800); }
 
@@ -329,23 +364,41 @@ function localCurate(q) {
   }).sort((a, b) => b[1] - a[1]);
   return { lens, picks: scored.filter(s => s[1] > .4).slice(0, 6).map(s => s[0]) };
 }
-async function ask(q) {
+let asking = false;
+async function ask(q, { spoken = false } = {}) {
   q = q.replace(/\s+/g, ' ').trim().slice(0, 280);
   if (!q) return;
+  asking = true;
   att.asked(q);
   $('#askLine').classList.add('is-busy');
+  vs('thinking'); scene && scene.think(true);
   let res = null, by = 'ai';
+  const current = active && active.dataset.kind === 'project' ? active.dataset.id : null;
   try {
-    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 13000);
-    const r = await fetch('/api/curate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, signals: att.signals() }), signal: ctrl.signal });
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 22000);
+    const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, current, signals: att.signals() }), signal: ctrl.signal });
     clearTimeout(t);
     if (r.ok) res = await r.json();
   } catch {}
-  if (!res || !Array.isArray(res.picks) || !res.picks.length) { res = localCurate(q); by = 'match'; }
   $('#askLine').classList.remove('is-busy');
+  scene && scene.think(false);
+  if (res && res.mode === 'answer' && res.answer) {
+    showAnswer(res, q);
+    if (spoken || voice.on) await speak(res.spoken || res.answer.slice(0, 200)); else vs(voice.on ? 'listening' : 'off');
+    asking = false;
+    return;
+  }
+  if (!res || !Array.isArray(res.picks) || !res.picks.length) { res = localCurate(q); by = 'match'; }
   const lens = LENSES[res.lens] ? res.lens : 'explore';
   const order = [...new Set([...res.picks.filter(id => byId[id]), ...LENSES[lens].order])];
-  apply({ ...lensState(lens, { tag: `for “${q.length > 48 ? q.slice(0, 48) + '…' : q}”`, text: by === 'ai' ? 'AI chose and ordered my real projects; it wrote none of the words' : 'matched against my real projects' }), order, want: q, free: true }, { go: true });
+  scene && scene.think(false);
+  apply({ ...lensState(lens, { tag: `for “${q.length > 48 ? q.slice(0, 48) + '…' : q}”`, text: by === 'ai' ? 'AI chose and ordered my real projects; it wrote none of the words' : 'matched against my real projects' }), order, want: q, free: true });
+  const reply = replyFor(q, lens, order);
+  const onIntro = active && active.id === 's-intro';
+  if (onIntro) say(reply); else whisper(esc(reply), 5200);
+  if (spoken) await speak(reply); else { vs(voice.on ? 'listening' : 'off'); await new Promise(r => setTimeout(r, onIntro ? 1600 : 300)); }
+  asking = false;
+  $('#s-' + order[0]).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
 }
 
 /* ------------------------------------------------------------------
@@ -360,6 +413,12 @@ $('#opts').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.cl
 document.addEventListener('click', e => {
   if (e.target.id === 'arrReset') { apply(lensState('explore', null)); return; }
   const m = e.target.closest('[data-more]'); if (m) moreLike(m.dataset.more);
+  const f = e.target.closest('[data-flip]');
+  if (f && lastFit) {
+    const w = byId[f.dataset.flip]; showingReal = !showingReal;
+    if (showingReal) { hideDemo(); revealReal(w, lastFit); f.textContent = 'try it instead'; }
+    else { hideReal(); showDemo(w, lastFit); f.textContent = 'see the real screen'; }
+  }
 });
 sidesEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -423,29 +482,91 @@ if (!mobile) {
 }
 
 /* ------------------------------------------------------------------
-   Voice: talk to the site
+   Voice: an orb you talk to. It shakes while you speak, spins while it
+   thinks, and answers out loud before taking you there.
    ------------------------------------------------------------------ */
-const voiceBtns = $$('[data-voice]');
-if (!voiceSupported()) voiceBtns.forEach(b => b.hidden = true);
-let voiceDebounce = 0;
+const root = document.documentElement;
+const orbText = $('#orbText');
+function vs(s) { root.dataset.vs = s; }
+vs('off');
+const isZh = t => /[\u3400-\u9fff]/.test(t);
+const ZH = { voice: '语音', safety: 'AI 安全', agents: '智能体', memory: '记忆', transparency: '可解释性', business: '商业模式', systems: '设计系统', code: '写代码上线', games: '游戏', consumer: '消费级产品', data: '数据', enterprise: '企业级产品',
+  ai: 'AI 产品设计', product: '产品', deseng: '设计工程', explore: '作品' };
+function say(text, { type = true } = {}) {
+  orbText.innerHTML = '';
+  if (!type || reduce) { orbText.textContent = text; return; }
+  let i = 0; const step = () => { orbText.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(step, 18); }; step();
+}
+function replyFor(q, lens, picks) {
+  const zh = isZh(q);
+  const titles = picks.slice(0, 2).map(id => byId[id].title);
+  const ts = tagText(q);
+  if (zh) {
+    const focus = ts.length ? ts.slice(0, 2).map(k => ZH[k]).join('和') : (ZH[lens] || '作品');
+    return `明白，你想看${focus}相关的。先给你看 ${titles[0]}${titles[1] ? `，然后是 ${titles[1]}` : ''}。`;
+  }
+  const focus = ts.length ? ts.slice(0, 2).map(k => TOPICS[k].label).join(' and ') : (lens === 'explore' ? 'the strongest work' : LENSES[lens].label.toLowerCase());
+  return `Got it — ${focus}. Let me start with ${titles[0]}${titles[1] ? `, then ${titles[1]}` : ''}.`;
+}
+
+let audioCtx = null, speakingNow = false;
+async function speak(text) {
+  try {
+    const r = await fetch('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+    if (!r.ok) throw 0;
+    const { audio } = await r.json(); if (!audio) throw 0;
+    const el = new Audio('data:audio/mpeg;base64,' + audio);
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const src = audioCtx.createMediaElementSource(el), an = audioCtx.createAnalyser(); an.fftSize = 512;
+    src.connect(an); an.connect(audioCtx.destination);
+    const buf = new Uint8Array(an.fftSize); let raf = 0;
+    const loop = () => { raf = requestAnimationFrame(loop); an.getByteTimeDomainData(buf); let s = 0; for (const b of buf) { const v = (b - 128) / 128; s += v * v; } setLevel(Math.min(1, Math.sqrt(s / buf.length) * 5)); };
+    speakingNow = true; voice.pause(true); vs('replying'); loop();
+    await new Promise(res => { el.onended = res; el.onerror = res; el.play().catch(res); });
+    cancelAnimationFrame(raf); setLevel(0);
+  } catch {
+    await new Promise(r => setTimeout(r, 1400));
+  }
+  speakingNow = false; voice.pause(false);
+  vs(voice.on ? 'listening' : 'off');
+}
+
+let lvRaf = 0, lvNow = 0;
+function setLevel(v) {
+  lvNow = v; scene && scene.voice(v);
+  if (lvRaf) return;
+  lvRaf = requestAnimationFrame(() => {
+    lvRaf = 0;
+    $$('.orb, .miniorb').forEach(o => o.style.setProperty('--lv', lvNow.toFixed(3)));
+    root.style.setProperty('--lvpx', Math.round(lvNow * 90) + 'px');
+    root.style.setProperty('--lv', lvNow.toFixed(3));
+    if (voice.on && !speakingNow && root.dataset.vs !== 'thinking') vs(lvNow > .09 ? 'hearing' : 'listening');
+  });
+}
+
 const voice = createVoice({
-  onInterim: t => { setWant(t); $('#askLine').classList.add('is-hearing'); },
-  onFinal: t => {
-    $('#askLine').classList.remove('is-hearing');
-    setWant(t);
-    clearTimeout(voiceDebounce);
-    voiceDebounce = setTimeout(() => { whisper(`heard: “${esc(t)}”`, 2600); ask(t); }, 250);
-  },
-  onLevel: v => scene && scene.voice(v),
-  onThinking: b => $('#askLine').classList.toggle('is-busy', b),
+  onInterim: t => { say(`“${t}”`, { type: false }); },
+  onFinal: t => { say(`“${t}”`, { type: false }); ask(t, { spoken: true }); },
+  onLevel: v => { if (!speakingNow) setLevel(v); },
+  onThinking: b => { if (b) { vs('thinking'); scene && scene.think(true); } else setTimeout(() => { if (!asking && root.dataset.vs === 'thinking') { vs(voice.on ? 'listening' : 'off'); scene && scene.think(false); } }, 60); },
   onState: s => {
-    document.documentElement.classList.toggle('is-listening', s === 'on');
-    voiceBtns.forEach(b => b.setAttribute('aria-pressed', String(s === 'on')));
-    $$('.voice-label').forEach(l => l.textContent = s === 'on' ? 'listening — just talk' : s === 'denied' ? 'microphone blocked' : 'speak to it');
-    if (s === 'on') whisper('listening — say what you’re looking for, in English or 中文. e.g. “show me voice work”', 5000);
+    $$('[data-voice]').forEach(b => b.setAttribute('aria-pressed', String(s === 'on')));
+    $$('.voice-label').forEach(l => l.textContent = s === 'on' ? 'listening' : 'speak to it');
+    if (s === 'on') { vs('listening'); say(isZh(navigator.language || '') ? '我在听，直接说你想看什么' : 'I’m listening — just say what you’re looking for.'); }
+    else if (s === 'denied') { vs('off'); say('The microphone is blocked. You can type instead.'); }
+    else { vs('off'); say('tap and tell me what you’re looking for', { type: false }); }
   },
 });
-voiceBtns.forEach(b => b.addEventListener('click', () => voice.toggle()));
+if (!voiceSupported()) $$('[data-voice]').forEach(b => b.hidden = true);
+$$('[data-voice]').forEach(b => b.addEventListener('click', () => voice.toggle()));
+
+/* asked once, on arrival */
+const gate = $('#gate');
+function closeGate() { gate.classList.add('is-out'); setTimeout(() => gate.hidden = true, 600); store.set('gate', 1); }
+if (voiceSupported() && !store.get('gate')) setTimeout(() => { gate.hidden = false; $('#gateYes').focus({ preventScroll: true }); }, 900);
+$('#gateYes').addEventListener('click', () => { closeGate(); voice.start(); });
+$('#gateNo').addEventListener('click', () => { closeGate(); say('Whenever you want, tap the orb and just talk.'); });
+gate.addEventListener('keydown', e => { if (e.key === 'Escape') $('#gateNo').click(); });
 
 /* boot */
 apply(state);

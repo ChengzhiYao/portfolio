@@ -3,18 +3,18 @@
 // watching, "more like this". Output: an interest profile that keeps changing.
 
 export const TOPICS = {
-  voice:      { label: 'voice',            re: /\b(voice|voiced|calls?|audio)\b/i },
-  safety:     { label: 'AI safety',        re: /\b(safe(ly|ty)?|guardrails?|attacks?|adversarial|blocked|boundar(y|ies)|policy|gates?|hallucinat\w*)\b/i },
-  agents:     { label: 'agents',           re: /\b(agents?|multi-agent|sub-agents?|router|orchestrat\w*)\b/i },
-  memory:     { label: 'memory',           re: /\b(memory|memories|remember\w*|retrieval|rag)\b/i },
-  transparency:{ label: 'showing the work', re: /\b(reasoning|sourced|cite\w*|rows|legible|explains?|traces?|scores?)\b/i },
-  business:   { label: 'business model',   re: /\b(stripe|monetiz\w*|subscriptions?|revenue|conversion|\$\d|passes|business)\b/i },
-  systems:    { label: 'design systems',   re: /\b(tokens?|components?|figma|react library|theme)\b/i },
-  code:       { label: 'shipping code',    re: /\b(next\.js|supabase|swiftui|fastapi|react|full-stack|app store|ios|android|web)\b/i },
-  games:      { label: 'games',            re: /\b(games?|steam|roguelike|murder|mystery|players?|suspects?)\b/i },
-  consumer:   { label: 'consumer',         re: /\b(friends?|social|strangers|people|companion|characters?)\b/i },
-  data:       { label: 'data',             re: /\b(data|orders|benchmark\w*|f1|analytics|dashboards?|evidence)\b/i },
-  enterprise: { label: 'enterprise',       re: /\b(enterprise|b2b|banking|bank|regulated|equipment|clients?)\b/i },
+  voice:      { label: 'voice',            re: /\b(voice|voiced|calls?|audio)\b|语音|声音|通话|说话/i },
+  safety:     { label: 'AI safety',        re: /\b(safe(ly|ty)?|guardrails?|attacks?|adversarial|blocked|boundar(y|ies)|policy|gates?|hallucinat\w*)\b|安全|护栏|攻击|风险|边界|幻觉/i },
+  agents:     { label: 'agents',           re: /\b(agents?|multi-agent|sub-agents?|router|orchestrat\w*)\b|智能体|代理|多智能体/i },
+  memory:     { label: 'memory',           re: /\b(memory|memories|remember\w*|retrieval|rag)\b|记忆|检索/i },
+  transparency:{ label: 'showing the work', re: /\b(reasoning|sourced|cite\w*|rows|legible|explains?|traces?|scores?)\b|解释|透明|可信|推理/i },
+  business:   { label: 'business model',   re: /\b(stripe|monetiz\w*|subscriptions?|revenue|conversion|\$\d|passes|business)\b|商业|收入|变现|订阅|转化|付费/i },
+  systems:    { label: 'design systems',   re: /\b(tokens?|components?|figma|react library|theme)\b|设计系统|组件|令牌/i },
+  code:       { label: 'shipping code',    re: /\b(next\.js|supabase|swiftui|fastapi|react|full-stack|app store|ios|android|web)\b|代码|开发|上线|工程|写代码/i },
+  games:      { label: 'games',            re: /\b(games?|steam|roguelike|murder|mystery|players?|suspects?)\b|游戏|玩家|剧本杀/i },
+  consumer:   { label: 'consumer',         re: /\b(friends?|social|strangers|people|companion|characters?)\b|社交|消费|陪伴|朋友/i },
+  data:       { label: 'data',             re: /\b(data|orders|benchmark\w*|f1|analytics|dashboards?|evidence)\b|数据|分析|仪表|指标/i },
+  enterprise: { label: 'enterprise',       re: /\b(enterprise|b2b|banking|bank|regulated|equipment|clients?)\b|企业|银行|金融|B端|客户/i },
 };
 // how each topic maps onto the six skills
 const TOPIC_DIMS = {

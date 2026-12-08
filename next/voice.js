@@ -18,7 +18,7 @@ const toB64 = blob => new Promise((res, rej) => { const fr = new FileReader(); f
 export function createVoice({ onInterim, onFinal, onLevel, onState, onThinking }) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let on = false, stream = null, ctx = null, raf = 0, rec = null, sr = null;
-  let speaking = false, silence = 0, segStart = 0, chunks = [], srFinal = '', last = 0;
+  let paused = false, speaking = false, silence = 0, segStart = 0, chunks = [], srFinal = '', last = 0;
   const START = .09, STOP_MS = 850, MIN_MS = 450, MAX_MS = 14000;
 
   function startSegment() {
@@ -31,6 +31,7 @@ export function createVoice({ onInterim, onFinal, onLevel, onState, onThinking }
     segStart = performance.now();
   }
   async function finishSegment(type) {
+    if (paused) return;
     const dur = performance.now() - segStart;
     const blob = new Blob(chunks, { type });
     const fallback = srFinal.trim();
@@ -54,6 +55,7 @@ export function createVoice({ onInterim, onFinal, onLevel, onState, onThinking }
     an.getByteTimeDomainData(buf);
     let s = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; }
     const level = Math.min(1, Math.sqrt(s / buf.length) * 6);
+    if (paused) { onLevel(0); if (speaking) { speaking = false; try { rec.stop(); } catch {} chunks = []; } return; }
     onLevel(level);
     const now = performance.now(), dt = now - (last || now); last = now;
     if (level > START) {
@@ -107,5 +109,5 @@ export function createVoice({ onInterim, onFinal, onLevel, onState, onThinking }
     ctx?.close().catch(() => {}); ctx = null;
     onState(reason || 'off');
   }
-  return { start, stop, get on() { return on; }, toggle() { on ? stop() : start(); } };
+  return { start, stop, pause(b) { paused = b; }, get on() { return on; }, toggle() { on ? stop() : start(); } };
 }
