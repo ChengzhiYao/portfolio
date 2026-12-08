@@ -81,7 +81,6 @@ function projectStop(w) {
       <p class="go fade">
         <a href="${w.href}">Read the case study →</a>
         ${w.live ? `<a href="${w.live}" target="_blank" rel="noopener">Use it live ↗</a>` : ''}
-        ${hasDemo(w.id) ? `<button type="button" class="muted" data-flip="${w.id}">see the real screen</button>` : ''}
         <button type="button" class="muted" data-more="${w.id}">more like this</button>
       </p>
     </div>`;
@@ -146,6 +145,7 @@ function renumber() {
   $('#toc').innerHTML = [['s-intro', '00', 'start'], ['s-sides', '—', 'six sides'], ...ids.map((id, i) => ['s-' + id, String(i + 1).padStart(2, '0'), byId[id].title]), ['s-rules', '—', 'how I work'], ['s-contact', '→', 'contact']]
     .map(([id, n, t]) => `<a href="#${id}"><b>${esc(t)}</b><span>${n}</span></a>`).join('');
   if (active) $$('#toc a').forEach(a => a.classList.toggle('is-on', a.hash === '#' + active.id));
+  syncStations();
 }
 
 /* AI reads the trail (not the words on screen) and re-orders what's ahead */
@@ -192,7 +192,7 @@ function showStop(sec) {
   $('#miniorb').classList.toggle('is-on', sec.dataset.kind !== 'intro' && voiceSupported());
   const isPj = sec.dataset.kind === 'project';
   att.enter(isPj ? sec.dataset.id : null);
-  ghostTitle.textContent = isPj ? byId[sec.dataset.id].title : '';
+  ghostTitle.textContent = '';
   ghostTitle.dataset.comp = isPj ? sec.dataset.comp : '';
   if (isPj && sec.dataset.because) {
     const b = sec.dataset.because;
@@ -202,18 +202,62 @@ function showStop(sec) {
   if (isPj) setTimeout(() => { if (active === sec) bend('dwell'); }, 7000);
   if (!scene) return;
   const k = sec.dataset.kind;
+  scene.setActive($$('.stop').indexOf(sec));
   if (k === 'intro') scene.show({ kind: 'echo' }, fit => placeOrb(fit));
   else if (k === 'sides') { paintSides(); scene.show({ kind: 'ring', weights: weights() }); }
   else if (k === 'project') {
-    const w = byId[sec.dataset.id], src = STILL(w.id), comp = COMP[sec.dataset.comp];
-    if (src) scene.show({ kind: 'image', src, title: w.title, comp }, fit => { if (active === sec && fit) { lastFit = fit; hasDemo(w.id) && !showingReal ? showDemo(w, fit) : revealReal(w, fit); } });
-    else scene.show({ kind: 'text', text: w.media.gates ? w.media.gates.join('\n') : w.media.text, gold: !!w.media.gates, comp }, fit => { if (active === sec && fit) { lastFit = fit; if (hasDemo(w.id)) showDemo(w, fit); } });
+    const w = byId[sec.dataset.id];
+    lastFit = { arrived: true };
+    if (hasDemo(w.id)) setTimeout(() => { if (active === sec) showDemo(w); }, 1400);
   }
-  else if (k === 'rules') scene.show({ kind: 'text', text: 'Code\ndecides.', gold: true });
-  else if (k === 'contact') scene.show({ kind: 'text', text: state.company ? `Hi,\n${state.company}.` : 'Let’s\ntalk.', gold: true });
 }
 
+/* every stop is a place in the universe */
+function syncStations() {
+  if (!scene) return;
+  const list = $$('.stop').map(sec => {
+    const k = sec.dataset.kind;
+    if (k === 'intro') return { key: 'intro', kind: 'echo' };
+    if (k === 'sides') return { key: 'sides', kind: 'ring' };
+    if (k === 'rules') return { key: 'rules', kind: 'text', text: 'Code\ndecides.', gold: true, comp: 'right' };
+    if (k === 'contact') return { key: 'contact:' + (state.company || ''), kind: 'text', text: state.company ? `Hi,\n${state.company}.` : 'Let’s\ntalk.', gold: true, comp: 'right' };
+    const w = byId[sec.dataset.id], src = STILL(w.id);
+    return src ? { key: w.id, kind: 'image', src, title: w.title, comp: COMP[sec.dataset.comp] }
+               : { key: w.id, kind: 'text', text: w.media.gates ? w.media.gates.join('\n') : w.media.text, gold: !!w.media.gates, title: w.title, comp: COMP[sec.dataset.comp] };
+  });
+  scene.setStations(list);
+  onScroll();
+}
+/* scrolling is flying */
+let scrollRaf = 0;
+function onScroll() {
+  if (scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    const stops = $$('.stop'), y = scrollY, vh = innerHeight;
+    let f = 0;
+    for (let i = 0; i < stops.length; i++) {
+      const t0 = stops[i].offsetTop, t1 = stops[i + 1] ? stops[i + 1].offsetTop : t0 + vh;
+      if (y >= t0 - 1) f = i + Math.min(1, (y - t0) / Math.max(1, t1 - t0));
+    }
+    scene && scene.setFlight(f);
+    // words live in depth too: they rise out of the dark and tilt away as you pass
+    stops.forEach(sec => {
+      const col = sec.querySelector('.col, .intro__head'); if (!col) return;
+      const rel = (sec.offsetTop - y) / vh;
+      if (Math.abs(rel) > 1.3) return;
+      col.style.transform = `perspective(1100px) translateZ(${(-Math.abs(rel) * 420).toFixed(0)}px) rotateX(${(rel * -16).toFixed(2)}deg) rotateY(${(ptX * 4).toFixed(2)}deg)`;
+      col.style.opacity = Math.max(0, 1 - Math.abs(rel) * 1.15).toFixed(2);
+    });
+  });
+}
+let ptX = 0;
+addEventListener('pointermove', e => { ptX = e.clientX / innerWidth * 2 - 1; onScroll(); }, { passive: true });
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+
 function revealReal(w, fit) {
+  return;
   clearTimeout(revealTimer);
   revealTimer = setTimeout(() => {
     const r = scene.screenRect(fit);
@@ -248,8 +292,8 @@ function placeOver(el, fit) {
   w = Math.max(w, 300);
   Object.assign(el.style, { left: left + 'px', top: top + 'px', width: w + 'px', minHeight: '0', height: hh + 'px' });
 }
-function showDemo(w, fit) {
-  placeOver(demoEl, fit);
+function showDemo(w) {
+  placeOver(demoEl);
   mountDemo(w.id, demoEl);
   demoEl.hidden = false; requestAnimationFrame(() => demoEl.classList.add('is-on'));
   scene.setFade(byId[w.id].media.gates || byId[w.id].media.text ? .12 : .42);
@@ -259,16 +303,16 @@ function hideAnswer() { answerEl.classList.remove('is-on'); answerEl.hidden = tr
 function showAnswer(res, q) {
   const w = res.project && byId[res.project];
   const host = active && active.dataset.kind === 'project' ? active : null;
-  if (!host || !lastFit) { say(res.answer); return; }
+  if (!host) { say(res.answer); return; }
   hideDemo(); hideReal();
-  placeOver(answerEl, lastFit);
+  placeOver(answerEl);
   answerEl.innerHTML = `<p class="an__q">“${esc(q)}”</p><p class="an__a"></p>
     <p class="an__src">${w ? `answered from the ${esc(w.title)} case study · <a href="${w.href}">read it →</a>` : 'answered from the case studies'} · <button type="button" class="an__x">close</button></p>`;
   answerEl.hidden = false; requestAnimationFrame(() => answerEl.classList.add('is-on'));
   scene.setFade(.36);
   const target = answerEl.querySelector('.an__a'), words = res.answer.split(/(\s+)/);
   let i = 0; const step = () => { target.textContent += words[i++] || ''; if (i < words.length) setTimeout(step, reduce ? 0 : 22); }; step();
-  answerEl.querySelector('.an__x').addEventListener('click', () => { hideAnswer(); if (lastFit && active) { const id = active.dataset.id; hasDemo(id) ? showDemo(byId[id], lastFit) : revealReal(byId[id], lastFit); } });
+  answerEl.querySelector('.an__x').addEventListener('click', () => { hideAnswer(); if (lastFit && active) { const id = active.dataset.id; if (hasDemo(id)) showDemo(byId[id]); } });
 }
 function hideReal() { scene && scene.setFade(1); clearTimeout(revealTimer); real.classList.remove('is-on'); const v = real.querySelector('video'); if (v) setTimeout(() => v.pause(), 800); }
 
@@ -458,12 +502,6 @@ $('#opts').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.cl
 document.addEventListener('click', e => {
   if (e.target.id === 'arrReset') { apply(lensState('explore', null)); return; }
   const m = e.target.closest('[data-more]'); if (m) moreLike(m.dataset.more);
-  const f = e.target.closest('[data-flip]');
-  if (f && lastFit) {
-    const w = byId[f.dataset.flip]; showingReal = !showingReal;
-    if (showingReal) { hideDemo(); revealReal(w, lastFit); f.textContent = 'try it instead'; }
-    else { hideReal(); showDemo(w, lastFit); f.textContent = 'see the real screen'; }
-  }
 });
 sidesEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -609,8 +647,8 @@ $$('[data-voice]').forEach(b => b.addEventListener('click', () => voice.toggle()
 
 /* asked once, on arrival */
 const gate = $('#gate');
-function closeGate() { gate.classList.add('is-out'); setTimeout(() => gate.hidden = true, 600); store.set('gate', 1); }
-if (voiceSupported() && !store.get('gate')) setTimeout(() => { gate.hidden = false; $('#gateYes').focus({ preventScroll: true }); }, 900);
+function closeGate() { root.classList.remove('gate-open'); gate.classList.add('is-out'); setTimeout(() => gate.hidden = true, 600); store.set('gate', 1); }
+if (voiceSupported() && !store.get('gate')) setTimeout(() => { gate.hidden = false; root.classList.add('gate-open'); $('#gateYes').focus({ preventScroll: true }); }, 900);
 ['#gateYes', '#gateSpeaker'].forEach(s => $(s).addEventListener('click', () => { closeGate(); voice.start(); }));
 $('#gateNo').addEventListener('click', () => { closeGate(); say('Whenever you want, tap the orb and just talk.'); });
 gate.addEventListener('keydown', e => { if (e.key === 'Escape') $('#gateNo').click(); });

@@ -183,9 +183,7 @@ html:not(.touch) .pj .line .w{color:color-mix(in srgb,var(--text) calc(var(--lit
   .pj[data-comp="c"] .meta,.pj[data-comp="c"] .go{justify-content:center}
   .pj[data-comp="c"] .metric{font-size:24px}
   .pj[data-comp="d"]{align-items:flex-end;padding-bottom:9vh}
-  .pj[data-comp="d"] .col{width:min(40vw,560px);margin-left:calc(clamp(56px,8vw,132px) + 2vw)}
-  .pj[data-comp="d"] h2{position:fixed;left:var(--pad);top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:clamp(56px,8vw,132px);opacity:.95}
-  .pj[data-comp="d"]:not(.is-in) h2{opacity:0}
+  .pj[data-comp="d"] .col{width:min(40vw,560px)}
 }
 .pj .line,.pj .metric{pointer-events:auto}
 @media (max-width:760px){#ghost{top:30%;font-size:40vw;text-align:center!important;padding:0!important}}
@@ -358,3 +356,11 @@ html[data-vs="hearing"] .hud__name,html[data-vs="replying"] .hud__name{text-shad
 .gate__yes{font-size:clamp(22px,2.2vw,30px)}
 .gate__sub{margin-top:0;font-size:clamp(14px,1.2vw,16px)}
 .gate .label{display:none}
+
+/* ===== words floating in space ===== */
+#ghost{display:none!important}
+.space-labels{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.space-label{position:absolute;left:0;top:0;transform-origin:0 100%;white-space:nowrap;font:300 clamp(30px,3.2vw,54px)/1 var(--sans);letter-spacing:-.03em;color:var(--text);text-shadow:0 0 30px rgba(6,6,7,.9);opacity:0;transition:opacity .4s;will-change:transform,opacity}
+.stop .col,.stop .intro__head{transform-origin:50% 60%;will-change:transform,opacity}
+html.gate-open .orbwrap,html.gate-open .intro__foot,html.gate-open .intro__head,html.gate-open .arr,html.gate-open .toc,html.gate-open .hud,html.gate-open .space-labels{visibility:hidden;pointer-events:none}
+.gate__speaker{min-height:40vh}
