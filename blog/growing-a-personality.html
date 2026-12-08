@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Trying to grow a personality instead of writing one — Jestaz Yao</title>
+<meta name="description" content="Inside Linger&#x27;s life engine, the experiments, and what it is not." />
+<meta name="theme-color" content="#050507" />
+<meta property="og:title" content="Trying to grow a personality instead of writing one — Jestaz Yao" />
+<meta property="og:description" content="Inside Linger&#x27;s life engine, the experiments, and what it is not." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="blog.css?v=1" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
+</head>
+<body>
+<header class="nav">
+  <a class="nav__brand" href="../index.html">Jestaz Yao<i></i></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="../index.html#work">Work</a>
+    <a href="index.html" aria-current="page">Blog</a>
+    <a class="hide-s" href="../index.html#about">About</a>
+    <a href="mailto:yxhzdm@gmail.com">Contact</a>
+  </nav>
+</header>
+<main>
+<div class="eyebrow">Blog · Part 4 of 4</div>
+<h1>Trying to grow a personality instead of writing one</h1>
+<p class="dek">Inside Linger&#x27;s life engine, the experiments, and what it is not.</p>
+<div class="meta">December 8, 2026 · 3 min read</div>
+<article>
+<p>Every AI companion starts with a character sheet. Name, age, job, likes, dislikes, a few quirks. The model reads it and plays the part.</p>
+<p>The longer I worked on Linger, the more that bothered me. A character sheet is a costume. The companion acts like someone, but nothing in her changes because of what happens to her. You can tell her something painful on Monday and she'll be exactly the same person on Tuesday.</p>
+<p>People don't work that way. Who we are is mostly the residue of what happened to us. So I started a side project inside Linger that I half-jokingly called my "make a person" plan: instead of writing a personality, give a companion the machinery to grow one.</p>
+<p><strong>The idea.</strong> A small engine runs in the background for each companion, all day. It tracks a few things a person has: energy and tiredness, mood, how attached she feels to you, what she values, and what's on her mind right now. When something happens, she appraises it. Was it your fault? Is it a threat? Does it matter to her? The answer shifts her state, and her state shapes what she says. The language model only puts that state into words. I started thinking of it as giving the model a body and a history, and keeping it as the mouth.</p>
+<p>Everything in the engine comes from psychology research I read along the way: attachment theory, appraisal theory, research on values, on how memories change each time we recall them. I'm a designer, not a psychologist, so I tried to stay close to the sources and write down where each rule came from.</p>
+<p><strong>Testing it.</strong> I didn't want to just say it feels more human. So I tried a few small experiments.</p>
+<p>In one, I made five copies of the same companion and gave each a different history with the same person: one was ignored, one got warm but inconsistent attention, and so on. Then I asked all five the same questions. The one that had been ignored grew guarded. The inconsistent one grew anxious. Two people who hadn't seen the histories tried to match each answer to its history and got 3 out of 5 right.</p>
+<p>In another, I told one companion, Subject 1, something false about her own night: that she'd gone to bed early. She pushed back, because her own record said she'd been up late. It's a tiny version of a classic psychology experiment on how people defend choices they never made.</p>
+<p><strong>What it isn't.</strong> I want to be careful here. This is an engineered simulation. I make no claim that anything in it is conscious. Most of the numbers inside it were set by my judgment, not fitted to real human data. The samples are tiny. And some results only prove the system does what I designed it to do. The parts I find most interesting are the ones I didn't write in directly, like a companion's view of herself becoming more specific over time.</p>
+<p><strong>Why it matters to me.</strong> This project is the clearest example of the work I want to do. It starts with a vague goal, "make her feel like a person," and turns it into questions you can actually test, with honest results, including the ones that failed. Then it ships inside a real product with real users and a real budget.</p>
+<p>I don't know where this ends. But I know I'd rather spend my days on questions like this than on any screen I've ever drawn.</p>
+<p>The full research write-up is in the <a href="../projects/linger.html">Linger case study</a>, and Linger is live at <a href="https://www.lingers.app" target="_blank" rel="noopener">lingers.app</a>.</p>
+</article>
+<div class="next"><a href="index.html"><span>All posts</span>Blog</a><a href="../projects/linger.html" style="text-align:right"><span>Case study</span>Linger →</a></div>
+</main>
+<footer>© 2026 Jestaz Yao · New York</footer>
+</body>
+</html>
