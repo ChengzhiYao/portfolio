@@ -26,9 +26,10 @@
   <div class="gate__in">
     <p class="label">before you start</p>
     <h2 class="gate__title" id="gateTitle">This site <i>listens.</i></h2>
-    <p class="gate__sub">Say what you’re looking for — “show me voice work”, “we’re hiring a design engineer”, or in 中文 — and it rearranges itself and answers you.</p>
+    <button type="button" class="gate__speaker" id="gateSpeaker" aria-label="Turn on voice"></button>
     <div class="gate__acts">
-      <button type="button" class="gate__yes" id="gateYes"><span class="orb__core"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span>Turn on voice</button>
+      <button type="button" class="gate__yes" id="gateYes">Tap the speaker — or here — to talk</button>
+      <p class="gate__sub">Say what you’re looking for — “show me voice work”, “we’re hiring a design engineer”, or in 中文 — and it rearranges itself and answers you.</p>
       <button type="button" class="gate__no" id="gateNo">Just let me look</button>
     </div>
     <p class="gate__fine">Your browser will ask for the microphone. Each sentence you say is sent to a speech model to turn it into text; this site doesn’t keep recordings. Turn it off any time.</p>
@@ -49,10 +50,7 @@
     <h1 class="big intro__head" data-split>I design the <i>decisions</i> AI products make.</h1>
 
     <div class="orbwrap">
-      <button type="button" class="orb" id="orb" data-voice aria-pressed="false" aria-label="Talk to the site: tap, then say what you are looking for">
-        <span class="orb__ring r1"></span><span class="orb__ring r2"></span><span class="orb__ring r3"></span>
-        <span class="orb__core"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span>
-      </button>
+      <button type="button" class="orb" id="orb" data-voice aria-pressed="false" aria-label="Talk to the site: tap the speaker, then say what you are looking for"></button>
       <p class="orb__say" id="orbSay" aria-live="polite"><span id="orbText">tap and tell me what you’re looking for</span></p>
     </div>
 

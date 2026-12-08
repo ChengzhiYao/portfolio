@@ -19,7 +19,7 @@ export function createVoice({ onInterim, onFinal, onLevel, onState, onThinking }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let on = false, stream = null, ctx = null, raf = 0, rec = null, sr = null;
   let paused = false, speaking = false, silence = 0, segStart = 0, chunks = [], srFinal = '', last = 0;
-  const START = .09, STOP_MS = 850, MIN_MS = 450, MAX_MS = 14000;
+  const START = .09, STOP_MS = 650, MIN_MS = 450, MAX_MS = 14000;
 
   function startSegment() {
     chunks = []; srFinal = '';
@@ -37,6 +37,8 @@ export function createVoice({ onInterim, onFinal, onLevel, onState, onThinking }
     const fallback = srFinal.trim();
     if (dur < MIN_MS || blob.size < 2500) return;
     onThinking && onThinking(true);
+    // the browser already heard it: act now, skip the second pass
+    if (fallback && fallback.length > 1) { onThinking && onThinking(false); onFinal(fallback); return; }
     let text = '';
     try {
       const audio = await toB64(blob);

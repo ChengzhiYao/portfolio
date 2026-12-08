@@ -3,7 +3,7 @@
 //  - "show me voice work"            → mode "navigate": which projects to show
 //  - "what was the pain point here?" → mode "answer": explained from the case study
 // Answers are grounded ONLY in Jestaz's own case-study text (next/kb.json).
-// Runs on Vercel AI Gateway (deepseek/deepseek-v4-flash) with the deployment's OIDC token.
+// Runs on Vercel AI Gateway (deepseek/deepseek-v3.2) with the deployment's OIDC token.
 
 const KB = require('../next/kb.json');
 const TITLES = {
@@ -97,7 +97,7 @@ or
     const r = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-      body: JSON.stringify({ model: 'deepseek/deepseek-v4-flash', temperature: 0.2, max_tokens: 1800, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
+      body: JSON.stringify({ model: 'deepseek/deepseek-v3.2', temperature: 0.2, max_tokens: 500, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
       signal: ctrl.signal,
     });
     clearTimeout(t);

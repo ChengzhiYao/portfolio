@@ -202,7 +202,7 @@ function showStop(sec) {
   if (isPj) setTimeout(() => { if (active === sec) bend('dwell'); }, 7000);
   if (!scene) return;
   const k = sec.dataset.kind;
-  if (k === 'intro') scene.show({ kind: 'core', comp: 'orb' });
+  if (k === 'intro') scene.show({ kind: 'echo' }, fit => placeOrb(fit));
   else if (k === 'sides') { paintSides(); scene.show({ kind: 'ring', weights: weights() }); }
   else if (k === 'project') {
     const w = byId[sec.dataset.id], src = STILL(w.id), comp = COMP[sec.dataset.comp];
@@ -227,14 +227,26 @@ function revealReal(w, fit) {
   }, 250);
 }
 let lastFit = null, showingReal = false;
+// the invisible hit area sits exactly on the particle speaker
+function placeOrb(fit) {
+  if (!fit || !scene) return;
+  const r = scene.screenRect(fit), o = $('#orb');
+  Object.assign(o.style, { width: r.width + 'px', height: r.height + 'px' });
+  const wrap = $('.orbwrap'); Object.assign(wrap.style, { left: (r.left + r.width / 2) + 'px', top: (r.top) + 'px', transform: 'translateX(-50%)' });
+}
+addEventListener('resize', () => setTimeout(() => placeOrb(scene && scene.echoFit && scene.echoFit()), 400));
 const demoEl = $('#demo'), answerEl = $('#answer');
-function placeOver(el, fit, pad = 0) {
-  const r = scene.screenRect(fit);
-  const small = innerWidth < 761;
-  const w = Math.max(r.width, small ? innerWidth - 40 : 380), hh = Math.max(r.height, small ? 300 : 360);
-  const left = small ? 20 : Math.min(innerWidth - w - 150, Math.max(16, r.left + r.width / 2 - w / 2));
-  const top = Math.max(70, r.top + r.height / 2 - hh / 2);
-  Object.assign(el.style, { left: left + 'px', top: top + 'px', width: w + 'px', minHeight: hh + 'px' });
+function placeOver(el, fit) {
+  const W = innerWidth, H = innerHeight, small = W < 761;
+  const col = active && active.querySelector('.col');
+  const c = col ? col.getBoundingClientRect() : { left: 0, right: 0, top: H, bottom: H, width: 0 };
+  let left, top, w, hh;
+  if (small) { left = 20; w = W - 40; top = 64; hh = Math.max(260, c.top - 64 - 12); }
+  else if (c.width > W * .55) { w = Math.min(760, W * .62); left = (W - w) / 2; top = 70; hh = Math.max(260, c.top - 70 - 20); }   // words at the bottom
+  else if (c.left + c.width / 2 < W / 2) { left = c.right + 48; w = Math.min(640, W - left - 170); top = 80; hh = H - 160; }        // words on the left
+  else { left = Math.max(c.left - 48 - 640, 40); w = Math.min(640, c.left - 48 - left); top = 80; hh = H - 160; }                    // words on the right
+  w = Math.max(w, 300);
+  Object.assign(el.style, { left: left + 'px', top: top + 'px', width: w + 'px', minHeight: '0', height: hh + 'px' });
 }
 function showDemo(w, fit) {
   placeOver(demoEl, fit);
@@ -365,7 +377,35 @@ function localCurate(q) {
   return { lens, picks: scored.filter(s => s[1] > .4).slice(0, 6).map(s => s[0]) };
 }
 let asking = false;
+// say a project's name → go there now (fuzzy: "linker" → Linger, "mist night" → MystNight)
+const lev = (s, t) => { const d = Array.from({ length: s.length + 1 }, (_, i) => [i]); for (let j = 1; j <= t.length; j++) d[0][j] = j;
+  for (let i = 1; i <= s.length; i++) for (let j = 1; j <= t.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (s[i - 1] === t[j - 1] ? 0 : 1)); return d[s.length][t.length]; };
+const ALIAS = { linger: ['linger', 'lingers'], mystnight: ['mystnight', 'mistnight', 'mythnight', '谜夜', 'myst'], bitez: ['bitez', 'bites', 'bitz'], director: ['director'], translator: ['translator'], demon: ['demon', 'demonrising'], rag: ['rag', 'memorymap'], meridian: ['meridian'], mechapro: ['mechapro', 'mecha'], sage: ['sage'], a11y: ['a11y', 'accessibility'], gather: ['gather'] };
+function findWork(q) {
+  const low = q.toLowerCase();
+  for (const [id, al] of Object.entries(ALIAS)) if (al.some(a => /[\u3400-\u9fff]/.test(a) && low.includes(a))) return id;
+  const words = low.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const grams = [...words, ...words.slice(1).map((w, i) => words[i] + w)];
+  let best = null, bestD = 9;
+  for (const [id, al] of Object.entries(ALIAS)) for (const a of al) for (const g of grams) {
+    if (g.length < 3) continue;
+    const d = lev(g, a), tol = a.length >= 8 ? 2 : a.length >= 6 ? 1 : 0;
+    if (d <= tol && d < bestD) { best = id; bestD = d; }
+  }
+  return best;
+}
 async function ask(q, { spoken = false } = {}) {
+  const directId = findWork(q || '');
+  const isQ = /\?|？|^(what|why|how|tell me about|explain)|什么|为什么|怎么|讲讲|解释|痛点|结论/i.test(q || '');
+  if (directId && !isQ) {
+    att.asked(q);
+    const w = byId[directId], zh = /[\u3400-\u9fff]/.test(q);
+    const line = zh ? `好，这就是 ${w.title}。` : `Here’s ${w.title}.`;
+    if (active && active.id === 's-intro') say(line); else whisper(esc(line), 3000);
+    if (spoken || voice.on) speak(line);
+    $('#s-' + directId).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    return;
+  }
   q = q.replace(/\s+/g, ' ').trim().slice(0, 280);
   if (!q) return;
   asking = true;
@@ -374,12 +414,16 @@ async function ask(q, { spoken = false } = {}) {
   vs('thinking'); scene && scene.think(true);
   let res = null, by = 'ai';
   const current = active && active.dataset.kind === 'project' ? active.dataset.id : null;
-  try {
-    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 22000);
-    const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, current, signals: att.signals() }), signal: ctrl.signal });
-    clearTimeout(t);
-    if (r.ok) res = await r.json();
-  } catch {}
+  const question = /\?|？|^(what|why|how|who|when|where|which|tell me|explain|walk me|describe|is |are |does |did |can )|什么|为什么|怎么|如何|讲讲|解释|介绍|痛点|结论|难点|哪里/i.test(q);
+  const call = (async () => {
+    try {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 15000);
+      const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, current, signals: att.signals() }), signal: ctrl.signal });
+      clearTimeout(t);
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+  })();
+  res = question ? await call : await Promise.race([call, new Promise(r => setTimeout(() => r(null), 2800))]);
   $('#askLine').classList.remove('is-busy');
   scene && scene.think(false);
   if (res && res.mode === 'answer' && res.answer) {
@@ -396,7 +440,8 @@ async function ask(q, { spoken = false } = {}) {
   const reply = replyFor(q, lens, order);
   const onIntro = active && active.id === 's-intro';
   if (onIntro) say(reply); else whisper(esc(reply), 5200);
-  if (spoken) await speak(reply); else { vs(voice.on ? 'listening' : 'off'); await new Promise(r => setTimeout(r, onIntro ? 1600 : 300)); }
+  if (spoken || voice.on) speak(reply); else vs(voice.on ? 'listening' : 'off');
+  await new Promise(r => setTimeout(r, onIntro ? 1100 : 250));
   asking = false;
   $('#s-' + order[0]).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
 }
@@ -502,10 +547,12 @@ function replyFor(q, lens, picks) {
   const titles = picks.slice(0, 2).map(id => byId[id].title);
   const ts = tagText(q);
   if (zh) {
+    if (!ts.length && (lens === 'explore' || /最|代表|拿得出手|厉害|好的/.test(q))) return `好，挑了最能代表他的。先看 ${titles[0]}${titles[1] ? `，然后是 ${titles[1]}` : ''}。`;
     const focus = ts.length ? ts.slice(0, 2).map(k => ZH[k]).join('和') : (ZH[lens] || '作品');
     return `明白，你想看${focus}相关的。先给你看 ${titles[0]}${titles[1] ? `，然后是 ${titles[1]}` : ''}。`;
   }
-  const focus = ts.length ? ts.slice(0, 2).map(k => TOPICS[k].label).join(' and ') : (lens === 'explore' ? 'the strongest work' : LENSES[lens].label.toLowerCase());
+  if (!ts.length && lens === 'explore') return `Here’s the strongest work. Starting with ${titles[0]}${titles[1] ? `, then ${titles[1]}` : ''}.`;
+  const focus = ts.length ? ts.slice(0, 2).map(k => TOPICS[k].label).join(' and ') : LENSES[lens].label.toLowerCase();
   return `Got it — ${focus}. Let me start with ${titles[0]}${titles[1] ? `, then ${titles[1]}` : ''}.`;
 }
 
@@ -564,7 +611,7 @@ $$('[data-voice]').forEach(b => b.addEventListener('click', () => voice.toggle()
 const gate = $('#gate');
 function closeGate() { gate.classList.add('is-out'); setTimeout(() => gate.hidden = true, 600); store.set('gate', 1); }
 if (voiceSupported() && !store.get('gate')) setTimeout(() => { gate.hidden = false; $('#gateYes').focus({ preventScroll: true }); }, 900);
-$('#gateYes').addEventListener('click', () => { closeGate(); voice.start(); });
+['#gateYes', '#gateSpeaker'].forEach(s => $(s).addEventListener('click', () => { closeGate(); voice.start(); }));
 $('#gateNo').addEventListener('click', () => { closeGate(); say('Whenever you want, tap the orb and just talk.'); });
 gate.addEventListener('keydown', e => { if (e.key === 'Escape') $('#gateNo').click(); });
 
