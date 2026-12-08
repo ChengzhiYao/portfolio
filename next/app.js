@@ -292,7 +292,7 @@ function placeOver(el, fit) {
   let left, top, w, hh;
   if (small) { left = 20; w = W - 40; top = 64; hh = Math.max(260, c.top - 64 - 12); }
   else if (c.width > W * .55 || Math.abs(c.left + c.width / 2 - W / 2) < W * .08) { w = Math.min(760, W * .62); left = (W - w) / 2; top = 70; hh = Math.max(260, c.top - 70 - 20); }   // words at the bottom
-  else if (c.left + c.width / 2 < W / 2) { left = c.right + 48; w = Math.min(640, W - left - 170); top = 80; hh = H - 160; }        // words on the left
+  else if (c.left + c.width / 2 < W / 2) { left = c.right + 48; w = Math.min(640, W - left - 260); top = 80; hh = H - 160; }        // words on the left
   else { left = Math.max(c.left - 48 - 640, 40); w = Math.min(640, c.left - 48 - left); top = 80; hh = H - 160; }                    // words on the right
   w = Math.max(w, 300);
   Object.assign(el.style, { left: left + 'px', top: top + 'px', width: w + 'px', minHeight: '0', height: hh + 'px' });
@@ -458,8 +458,10 @@ const KW = {
   systems: /\b(design system|token|component|enterprise|b2b|bank|fintech|finance|dashboard|saas|regulat|health|insurance|legal)/i,
   consumer: /\b(game|gaming|consumer|social|music|video|creator|entertain|mobile app)/i,
 };
+const STOP = new Set(['show','me','your','you','the','and','work','works','best','strongest','good','great','top','some','what','have','with','for','about','please','can','his','him','projects','project','portfolio','see','look','want','give','any','anything','stuff']);
 function localCurate(q) {
-  const words = q.toLowerCase().match(/[a-z0-9.+#-]{3,}/g) || [];
+  if (!tagText(q).length && /\b(best|strongest|top|favou?rite|proudest|greatest)\b|最好|最强|代表|拿得出手|厉害/i.test(q)) return { lens: 'explore', picks: LENSES.explore.order.slice(0, 6) };
+  const words = (q.toLowerCase().match(/[a-z0-9.+#-]{3,}/g) || []).filter(w => !STOP.has(w));
   let lens = 'explore', best = 0;
   for (const [k, re] of Object.entries(KW)) { const m = (q.match(new RegExp(re.source, 'gi')) || []).length; if (m > best) { best = m; lens = k; } }
   const L = LENSES[lens];
@@ -473,7 +475,8 @@ let asking = false;
 // say a project's name → go there now (fuzzy: "linker" → Linger, "mist night" → MystNight)
 const lev = (s, t) => { const d = Array.from({ length: s.length + 1 }, (_, i) => [i]); for (let j = 1; j <= t.length; j++) d[0][j] = j;
   for (let i = 1; i <= s.length; i++) for (let j = 1; j <= t.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (s[i - 1] === t[j - 1] ? 0 : 1)); return d[s.length][t.length]; };
-const ALIAS = { linger: ['linger', 'lingers'], mystnight: ['mystnight', 'mistnight', 'mythnight', '谜夜', 'myst'], bitez: ['bitez', 'bites', 'bitz'], director: ['director'], translator: ['translator'], demon: ['demon', 'demonrising'], rag: ['rag', 'memorymap'], meridian: ['meridian'], mechapro: ['mechapro', 'mecha'], sage: ['sage'], a11y: ['a11y', 'accessibility'], gather: ['gather'] };
+const ALIAS = { linger: ['linger', 'lingers', 'lingo', 'linker', 'lingar', 'lingor', '林格', '琳格'], mystnight: ['mystnight', 'mistnight', 'mythnight', '谜夜', 'myst'], bitez: ['bitez', 'bites', 'bitz'], director: ['director'], translator: ['translator'], demon: ['demon', 'demonrising'], rag: ['rag', 'memorymap'], meridian: ['meridian'], mechapro: ['mechapro', 'mecha'], sage: ['sage'], a11y: ['a11y', 'accessibility'], gather: ['gather'] };
+const COMMON = new Set(['rather', 'father', 'gathers', 'lemon', 'demos', 'demo', 'bites', 'longer', 'single', 'linked', 'mother', 'other', 'either', 'meaning', 'merit', 'stage', 'page', 'sale']);
 function findWork(q) {
   const low = q.toLowerCase();
   for (const [id, al] of Object.entries(ALIAS)) if (al.some(a => /[\u3400-\u9fff]/.test(a) && low.includes(a))) return id;
@@ -481,8 +484,8 @@ function findWork(q) {
   const grams = [...words, ...words.slice(1).map((w, i) => words[i] + w)];
   let best = null, bestD = 9;
   for (const [id, al] of Object.entries(ALIAS)) for (const a of al) for (const g of grams) {
-    if (g.length < 3) continue;
-    const d = lev(g, a), tol = a.length >= 8 ? 2 : a.length >= 6 ? 1 : 0;
+    if (g.length < 3 || COMMON.has(g)) continue;
+    const d = lev(g, a), tol = a.length >= 8 ? 2 : a.length >= 5 ? 1 : 0;
     if (d <= tol && d < bestD) { best = id; bestD = d; }
   }
   return best;
@@ -493,7 +496,7 @@ async function ask(q, { spoken = false } = {}) {
   stopTour();
   const directId = findWork(q || '');
   const isQ = /\?|？|^(what|why|how|tell me about|explain)|什么|为什么|怎么|讲讲|解释|痛点|结论/i.test(q || '');
-  if (directId && !isQ) {
+  if (directId && !isQ && (q.length < 40 || !/\b(best|strongest|all|other|more)\b|还有|其他/i.test(q))) {
     att.asked(q);
     const w = byId[directId], zh = /[\u3400-\u9fff]/.test(q);
     spokenTour = spoken || voice.on;
@@ -532,7 +535,7 @@ async function ask(q, { spoken = false } = {}) {
   }
   if (!res || !Array.isArray(res.picks) || !res.picks.length) { res = localCurate(q); by = 'match'; }
   const lens = LENSES[res.lens] ? res.lens : 'explore';
-  const order = [...new Set([...res.picks.filter(id => byId[id]), ...LENSES[lens].order])];
+  const order = [...new Set([...(directId ? [directId] : []), ...res.picks.filter(id => byId[id]), ...LENSES[lens].order])];
   scene && scene.think(false);
   apply({ ...lensState(lens, { tag: `for “${q.length > 48 ? q.slice(0, 48) + '…' : q}”`, text: by === 'ai' ? 'AI chose and ordered my real projects; it wrote none of the words' : 'matched against my real projects' }), order, want: q, free: true });
   const reply = replyFor(q, lens, order);
