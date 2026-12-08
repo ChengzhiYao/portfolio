@@ -651,7 +651,8 @@ function replyFor(q, lens, picks) {
 
 let audioCtx = null, speakingNow = false;
 /* five minutes of talking per visitor; the server keeps its own count too */
-const VOICE_LIMIT = 300;
+const OWNER = (() => { try { const k = new URLSearchParams(location.search).get('owner'); if (k) localStorage.setItem('jy:owner', k); return localStorage.getItem('jy:owner') || ''; } catch { return ''; } })();
+const VOICE_LIMIT = OWNER ? Infinity : 300;
 let pendingSecs = 0;
 const lstore = {
   get(k) { try { const o = JSON.parse(localStorage.getItem('jy:' + k)); return o && Date.now() - o.t < 864e5 ? o.v : null; } catch { return null; } },
@@ -677,7 +678,7 @@ function voiceOut() {
 async function speak(text) {
   try {
     const secs = Math.round(pendingSecs * 10) / 10; pendingSecs = 0;
-    const r = await fetch('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, secs }) });
+    const r = await fetch('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json', 'x-owner': OWNER }, body: JSON.stringify({ text, secs }) });
     if (r.status === 403) { voiceOut(); return; }
     if (!r.ok) throw 0;
     const { audio } = await r.json(); if (!audio) throw 0;
@@ -733,7 +734,13 @@ function closeGate() { root.classList.remove('gate-open'); gate.classList.add('i
 if (voiceSupported() && !store.get('gate') && voiceUsed() < VOICE_LIMIT) setTimeout(() => { gate.hidden = false; root.classList.add('gate-open'); $('#gateYes').focus({ preventScroll: true }); }, 900);
 gate.addEventListener('click', e => { if (e.target.closest('#gateNo')) return; closeGate(); voice.start(); });
 if (voiceUsed() >= VOICE_LIMIT) setTimeout(voiceOut, 0);
-else if (voiceSupported() && store.get('gate') && navigator.permissions) navigator.permissions.query({ name: 'microphone' }).then(p => { if (p.state === 'granted') voice.start(); }).catch(() => {});
+// mic already allowed: the browser still needs one touch before audio can run, so the first tap anywhere turns listening on
+else if (voiceSupported() && store.get('gate') && navigator.permissions) navigator.permissions.query({ name: 'microphone' }).then(p => {
+  if (p.state !== 'granted') return;
+  say(isZh(navigator.language || '') ? '点一下任何地方，我就开始听' : 'tap anywhere and I’ll start listening', { type: false });
+  const go = e => { if (e.target.closest('[data-voice], #gate, a, input')) return; removeEventListener('pointerdown', go, true); if (!voice.on && !outDone) voice.start(); };
+  addEventListener('pointerdown', go, true);
+}).catch(() => {});
 $('#gateNo').addEventListener('click', () => { closeGate(); say('Whenever you want, tap the orb and just talk.'); });
 gate.addEventListener('keydown', e => { if (e.key === 'Escape') $('#gateNo').click(); });
 

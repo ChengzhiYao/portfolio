@@ -21,6 +21,8 @@ function ipOf(req) { return (req.headers['x-forwarded-for'] || '').split(',')[0]
 
 // add = seconds the visitor just spoke; reply = whether a spoken reply is being made
 function spend(req, res, { add = 0, reply = false } = {}) {
+  const owner = process.env.VOICE_OWNER_KEY;
+  if (owner && req.headers['x-owner'] === owner) return { ok: true, used: 0, left: 300 };
   const ip = ipOf(req), now = Date.now();
   let a = byIp.get(ip); if (!a || now - a.t > DAY) a = { t: now, s: 0, r: 0 };
   let c = readCookie(req) || { t: now, s: 0, r: 0 };
