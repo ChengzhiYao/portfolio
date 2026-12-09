@@ -193,14 +193,38 @@ if (!fine) {
       if (Math.abs(s - y) > 6) scrollToY(y, .8);
     }, 160);
   };
-  stage.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; touching = true; clearTimeout(settleT); }, { passive: true });
+  /* a sideways drag turns the ring live under the finger, then snaps to a project on release */
+  let mode = null, startS = 0, dragK = 0;
+  const inPin = s => s >= pinTop - 4 && s <= pinTop + (N_WORK - 1) * vh + 4;
+  const jumpTo = y => { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); };
+  stage.addEventListener('touchstart', e => {
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; touching = true; clearTimeout(settleT);
+    mode = null; startS = getScroll(); dragK = (startS - pinTop) / vh;
+  }, { passive: true });
+  stage.addEventListener('touchmove', e => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (!mode) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      mode = Math.abs(dx) > Math.abs(dy) * 1.1 && inPin(startS) ? 'h' : 'v';
+    }
+    if (mode !== 'h') return;
+    e.preventDefault();
+    const k0 = (startS - pinTop) / vh;
+    dragK = clamp(k0 - dx / (stage.clientWidth * .55), 0, N_WORK - 1);
+    jumpTo(pinTop + dragK * vh + 2);
+  }, { passive: false });
   stage.addEventListener('touchend', e => {
     touching = false;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+    if (mode === 'h' || (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3 && inPin(startS))) {
       clearTimeout(settleT);
-      scrollToY(pinTop + clamp(curK() + (dx < 0 ? 1 : -1), 0, N_WORK - 1) * vh + 2, 1.0);
+      const k0 = Math.round((startS - pinTop) / vh);
+      let k = Math.round(dragK);
+      if (k === k0 && Math.abs(dx) > 44) k = k0 + (dx < 0 ? 1 : -1);   // a quick flick always moves one card
+      scrollToY(pinTop + clamp(k, 0, N_WORK - 1) * vh + 2, .7);
     } else armSettle();
+    mode = null;
   }, { passive: true });
   addEventListener('touchend', () => { touching = false; }, { passive: true });
   addEventListener('scroll', () => { if (!touching) armSettle(); }, { passive: true });
