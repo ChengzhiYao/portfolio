@@ -231,6 +231,7 @@ $$('[data-scroll]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault();
   document.body.classList.remove('menu-open');
   $('.nav__burger').setAttribute('aria-expanded', 'false');
+  if (lenis) lenis.start();   // the open menu stops lenis; restart it or the page stays frozen and the jump never runs
   const y = sel === '#top' ? 0 : sel === '#work' ? docTop(work) : docTop(t);
   scrollToY(y);
 }));
