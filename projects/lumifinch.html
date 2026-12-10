@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Lumifinch 光雀 · Early version — Jestaz Yao</title>
+<meta name="description" content="Lumifinch 光雀 — an early-version product I named, branded and built. Brand preview and origin story; the full case study is locked until real families have used it." />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#050507" />
+<meta property="og:title" content="Lumifinch 光雀 · Early version — Jestaz Yao" />
+<meta property="og:image" content="https://jestazyao.com/site-media/lumifinch/brand.jpg" />
+<meta property="og:image:width" content="1440" />
+<meta property="og:image:height" content="900" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://jestazyao.com/site-media/lumifinch/brand.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/home.css?v=5" />
+<link rel="stylesheet" href="../css/case.css?v=13" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
+</head>
+<body class="case hud-on" style="--accent:#F5C04F">
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fx-scrim" aria-hidden="true"></div>
+<div class="fx-grain" aria-hidden="true"></div>
+<div class="fx-scan" aria-hidden="true"></div>
+
+<div class="arrive" aria-hidden="true"><span>Case 01 / 08 — Lumifinch</span><span>Loading</span></div>
+<div class="curtain" aria-hidden="true"><span class="curtain__label">Next case</span></div>
+<div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><em class="cursor__label"></em></span></div>
+
+<header class="nav">
+  <a class="nav__brand" href="../index.html" data-transition>Jestaz Yao<i></i></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="../index.html#work" data-transition><span>Work</span></a>
+    <a href="../index.html#selected" data-transition><span>Archive</span></a>
+    <a href="../index.html#about" data-transition><span>About</span></a>
+    <a href="mailto:yxhzdm@gmail.com"><span>Contact</span></a>
+    <a href="../Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener"><span>Résumé ↗</span></a>
+  </nav>
+  <a class="nav__next" href="../projects/linger.html" data-transition><i>Next</i> Linger →</a>
+  <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+
+<nav class="chapters" aria-label="Chapters"></nav>
+<div class="hud hud--bl" aria-hidden="true"><span>Case 01 · Lumifinch</span><span class="hud__sep">/</span><span data-clock>--:--:--</span><span class="hud__sep">/</span><span>NYC</span></div>
+<div class="hud hud--br" aria-hidden="true"><span class="hud__scene"><b data-ch>CH.01</b></span><span class="hud__rail"><i data-progress></i></span></div>
+
+<style>
+.lf-shot{margin:56px 0 0;padding:8px;overflow:hidden;border-radius:18px}
+.lf-shot img{width:100%;display:block;border-radius:12px}
+.lf-brand{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(30px,5vw,90px);align-items:center;margin-top:64px}
+.lf-mark{aspect-ratio:1;border-radius:28px;display:grid;place-items:center;background:radial-gradient(60% 60% at 55% 45%,rgba(245,192,79,.22),transparent 70%),#0F1A44;border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
+.lf-mark .lf-finch{width:74%;height:auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,.4))}
+.lf-mark b{position:absolute;left:22px;bottom:18px;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,241,214,.6)}
+.lf-points{display:grid;gap:22px}
+.lf-points div{padding:22px 24px;border-radius:18px}
+.lf-points h3{font-size:clamp(18px,1.5vw,22px);font-weight:500;letter-spacing:-.02em;margin:0 0 8px}
+.lf-points p{margin:0;color:var(--text-2);line-height:1.6}
+.lf-sw{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.lf-sw span{display:inline-flex;align-items:center;gap:9px;padding:8px 12px 8px 8px;border-radius:99px;border:1px solid var(--line-2);font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--text-2)}
+.lf-sw i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.18)}
+.lf-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:64px;counter-reset:s}
+.lf-steps li{list-style:none;padding:22px;border-radius:18px;position:relative}
+.lf-steps li:last-child{border-color:color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:0 0 50px -18px var(--accent)}
+.lf-steps em{display:block;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-style:normal;margin-bottom:14px}
+.lf-steps b{display:block;font-size:18px;font-weight:500;letter-spacing:-.02em;margin-bottom:8px}
+.lf-steps p{margin:0;color:var(--text-2);font-size:14.5px;line-height:1.55}
+.lf-locked{position:relative;margin-top:56px;border-radius:22px;overflow:hidden;border:1px solid var(--line-2)}
+.lf-locked img{width:100%;display:block;opacity:.55}
+.lf-locked__card{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(60% 70% at 50% 50%,rgba(5,5,7,.55),rgba(5,5,7,.2))}
+.lf-locked__inner{max-width:520px;text-align:center;padding:30px 30px 26px;border-radius:22px}
+.lf-locked__inner svg{color:var(--accent)}
+.lf-locked__inner h3{font-size:clamp(22px,2.2vw,30px);font-weight:500;letter-spacing:-.03em;margin:14px 0 10px}
+.lf-locked__inner p{color:var(--text-2);line-height:1.6;margin:0 0 18px}
+@media (max-width:860px){.lf-brand{grid-template-columns:1fr}.lf-steps{grid-template-columns:1fr 1fr}.lf-locked img{min-height:460px;object-fit:cover}}
+@media (max-width:520px){.lf-steps{grid-template-columns:1fr}}
+</style>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <header class="c-hero" data-stop="top" data-chapter="Overview">
+    <div class="c-hero__eyebrow reveal" style="--d:0">
+      <span class="chip"><span class="led"></span>Live · lumifinch.com · first version Dec 9, 2026</span>
+      <span class="chip chip--ghost">Early version · testing with parents</span>
+    </div>
+    <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Lumifinch</span></span></h1>
+    <p class="c-hero__sub reveal" style="--d:3">光雀 — <em>a guiding light for every child&rsquo;s learning.</em></p>
+    <div class="c-hero__grid">
+      <div class="reveal" style="--d:4">
+        <p class="c-hero__lede">A parent I know asked me for help keeping her children&rsquo;s learning on track. I said yes — and used the months between jobs to build it properly. I named it, drew the bird, wrote the voice and built the product end to end. <strong>This page is a preview:</strong> the brand and where it came from. The full case study stays locked until real families have used it long enough to show something true.</p>
+        <div class="c-hero__ctas">
+          <a class="btn btn--solid" href="https://lumifinch.com" target="_blank" rel="noopener">Visit lumifinch.com ↗</a>
+          <a class="btn" href="#locked">Why it&rsquo;s locked</a>
+        </div>
+      </div>
+      <dl class="c-meta reveal" style="--d:5">
+        <div><dt>Role</dt><dd>Product Designer &amp; Builder (independent project) — naming, brand, illustration, voice, UX and the build, made with AI coding tools.</dd></div>
+        <div><dt>Status</dt><dd>Early version, live since December 9, 2026. Being tested with a small group of parents.</dd></div>
+        <div><dt>Languages</dt><dd>English and 中文, one product.</dd></div>
+        <div><dt>Principles</dt><dd>Private to the family you invite. No ads.</dd></div>
+      </dl>
+    </div>
+    <figure class="lf-shot glass reveal"><img src="../site-media/lumifinch/brand.jpg" alt="Lumifinch landing page — a night-blue sky, the headline 'A guiding light for every child's learning', and the finch carrying a star" /></figure>
+  </header>
+
+  <!-- ============ ORIGIN ============ -->
+  <section class="c-sec" data-stop data-chapter="Why">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>01</b> — The starting point</span>
+        <h2 class="sec-title split">It began with <em>one parent asking.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Not a market gap on a slide — a person I know, juggling more than one child, telling me the hard part wasn&rsquo;t effort. It was never knowing what mattered <em>today</em>. Plenty of families can&rsquo;t pay someone to work that out for them. I had time, and I could build. So the brief became simple: make the calm, knowledgeable helper she wished she had — and make it for every family, not only the ones who can afford one.</p>
+    </div>
+  </section>
+
+  <!-- ============ BRAND ============ -->
+  <section class="c-sec" data-stop data-chapter="Brand">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>02</b> — Brand concept</span>
+        <h2 class="sec-title split">A small bird <em>carrying a star.</em></h2>
+      </div>
+      <p class="sec-lede reveal">光雀 means &ldquo;light-sparrow&rdquo;. The finch is the helper; the star is what she brings back for each child — one clear next thing. The bird has a name, Lumi, and one voice, so the product feels like the same someone every time you open it.</p>
+    </div>
+    <div class="lf-brand">
+      <div class="lf-mark reveal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="96 40 680 680" aria-hidden="true" class="lf-finch">
+<path d="M92 440 C200 430 300 425 390 420 L300 442 C240 462 162 480 122 480 C100 472 88 456 92 440 Z" fill="#0E1A36"></path>
+<path d="M140 515 C200 490 262 465 302 446 L334 472 C282 502 222 526 182 536 C156 538 140 529 140 515 Z" fill="#0E1A36"></path>
+<path d="M628 232 C604 178 528 158 466 188 C420 210 380 258 350 300 C300 362 300 422 330 470 C350 505 392 526 442 528 C522 530 576 470 600 380 C612 330 624 290 628 232 Z" fill="#0E1A36"></path>
+<path d="M584 352 C568 434 520 500 438 524 C402 528 370 522 350 512 C440 494 532 432 584 352 Z" fill="#F8E2C2"></path>
+<path d="M622 282 C596 310 552 334 498 344 C484 300 500 244 544 224 C574 212 602 236 614 260 Z" fill="#F8E2C2"></path>
+<path d="M196 338 C232 362 292 376 356 380 L242 426 C218 402 202 372 196 338 Z" fill="#0E1A36"></path>
+<path d="M150 180 C196 254 330 324 562 342 C474 384 362 414 232 426 C320 404 346 390 356 380 C256 362 158 316 150 180 Z" class="lf-w" fill="#F09A1E"></path>
+<circle cx="566" cy="248" r="24" fill="#15172A"></circle>
+<circle cx="558" cy="239" r="7.5" fill="#F8E2C2"></circle>
+<path d="M598 252 L672 238 L656 266 L620 294 Z" fill="#F09A1E"></path>
+<path d="M606 262 L666 250" stroke="#0E1A36" stroke-width="4" stroke-linecap="round"></path>
+<path d="M712 204 C718 238 732 252 768 262 C732 272 718 286 712 320 C706 286 692 272 656 262 C692 252 706 238 712 204 Z" fill="#F09A1E"></path>
+</svg><b>Lumi · the mark</b></div>
+      <div class="lf-points">
+        <div class="glass reveal"><h3>One night&rsquo;s flight</h3><p>The landing page is a single night: a dark sky, Lumi lighting stars one by one, and dawn at the end. Night blue for calm, warm gold for guidance.</p></div>
+        <div class="glass reveal"><h3>A mother bird, not a mascot</h3><p>Lumi speaks to parents like someone on their side — warm, brief, never salesy. One narrated voice, generated once and reused, so she always sounds like herself.</p></div>
+        <div class="glass reveal"><h3>Two languages, one name</h3><p>Lumifinch and 光雀 were chosen together, so neither reads like a translation of the other.</p>
+          <div class="lf-sw"><span><i style="background:#0F1A44"></i>Night</span><span><i style="background:#F5C04F"></i>Lumi gold</span><span><i style="background:#F09A1E"></i>Wing</span><span><i style="background:#F8E2C2"></i>Cream</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EVOLUTION ============ -->
+  <section class="c-sec" data-stop data-chapter="Redesigns">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>03</b> — Setbacks &amp; redesigns</span>
+        <h2 class="sec-title split">Four looks <em>before it looked like itself.</em></h2>
+      </div>
+      <p class="sec-lede reveal">The first name was a working title. The first look was the one I&rsquo;d have built for myself, not for a tired parent at 10pm. Each version got thrown out for a reason I could name — and those reasons became the brand rules.</p>
+    </div>
+    <ol class="lf-steps">
+      <li class="glass reveal"><em>Draft 1</em><b>Dark neon</b><p>Looked exciting. Felt like a game. Wrong promise for a parent&rsquo;s tool.</p></li>
+      <li class="glass reveal"><em>Draft 2</em><b>Quiet advisor</b><p>Light and calm — but anonymous. Nothing to remember it by.</p></li>
+      <li class="glass reveal"><em>Draft 3</em><b>Enterprise-clean</b><p>Trustworthy, but cold — and starting to look generic, like everything else made with AI.</p></li>
+      <li class="glass reveal"><em>Now</em><b>One brand</b><p>A real name, a drawn bird, one voice, night and gold — applied everywhere, from the landing page to the smallest button.</p></li>
+    </ol>
+  </section>
+
+  <!-- ============ LOCKED ============ -->
+  <section class="c-sec" id="locked" data-stop data-chapter="Early version">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>04</b> — Early version</span>
+        <h2 class="sec-title split">Shipped. <em>Not proven yet.</em></h2>
+      </div>
+      <p class="sec-lede reveal">The first version went live on December 9, 2026, and a small group of parents is using it now. I&rsquo;d rather show you real behaviour than a polished story about a product nobody has lived with — so the process, the decisions and the hard problems stay here, locked, until there&rsquo;s evidence.</p>
+    </div>
+    <div class="lf-locked reveal">
+      <img src="../site-media/lumifinch/peek.jpg" alt="" aria-hidden="true" />
+      <div class="lf-locked__card">
+        <div class="lf-locked__inner glass">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <h3>Full case study — locked</h3>
+          <p>Opens once the first families have real weeks of use behind them. Want the walkthrough sooner? I&rsquo;m happy to show it live in an interview.</p>
+          <a class="btn btn--solid" href="mailto:yxhzdm@gmail.com?subject=Lumifinch%20walkthrough">Ask for a walkthrough</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NEXT ============ -->
+  <section class="next" data-stop data-chapter="Next case" style="--next:#FFB5C8">
+    <span class="next__k">Next case · 02 / 08</span>
+    <a class="next__link" href="../projects/linger.html" data-transition data-cursor="Enter">
+      <span class="next__title">Linger</span>
+      <span class="next__sub">A life engine for AI characters.</span>
+    </a>
+    <div class="next__row">
+      <a class="btn btn--solid" href="../projects/linger.html" data-transition>Open the case study</a>
+      <a class="btn" href="../index.html#work" data-transition>All work</a>
+    </div>
+  </section>
+
+</main>
+<footer class="foot">
+  <div class="foot__row">
+    <span>© 2026 Jestaz Yao</span>
+    <a href="https://www.linkedin.com/in/jestaz/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="https://github.com/ChengzhiYao" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="mailto:yxhzdm@gmail.com">yxhzdm@gmail.com</a>
+    <a href="#" data-top>Back to top ↑</a>
+  </div>
+</footer>
+
+<noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
+<script src="../js/vendor/lenis.min.js"></script>
+<script type="module" src="../js/cases/lumifinch.js?v=1"></script>
+</body>
+</html>

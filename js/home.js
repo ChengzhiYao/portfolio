@@ -7,7 +7,7 @@
    swaps copy / media with directional transitions.
    ========================================================= */
 import { createWorld, TAU, reduce, fine, clamp, lerp, smooth, ease, isSmall } from './world.js';
-import { buildForms, FORM_INDEX } from './forms.js';
+import { buildForms, FORM_INDEX } from './forms.js?v=2';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -89,7 +89,7 @@ function measure() {
   ];
 }
 
-const STOP_NAMES = ['INDEX', 'CAPABILITIES', 'LINGER', 'MYSTNIGHT', 'BITEZ', 'DIRECTOR', 'TRANSLATOR', 'DEMON RISING', 'VISUAL RAG', 'ARCHIVE', 'ABOUT', 'CONTACT'];
+const STOP_NAMES = ['INDEX', 'CAPABILITIES', 'LUMIFINCH', 'LINGER', 'MYSTNIGHT', 'BITEZ', 'DIRECTOR', 'TRANSLATOR', 'DEMON RISING', 'VISUAL RAG', 'ARCHIVE', 'ABOUT', 'CONTACT'];
 
 function sceneAt(s) {
   let i = 0;
@@ -106,6 +106,7 @@ function sceneAt(s) {
 const CAM = [
   [0.00, .06, 6.6, 1.95, .15],   // hero
   [0.70, .18, 8.2, 2.35, -.55],  // capabilities
+  [0.95, .12, 6.8, .72, .55],    // lumifinch
   [1.30, .10, 6.8, .72, .55],    // linger
   [2.50, .05, 6.8, .72, .55],    // mystnight
   [3.10, .16, 6.6, .72, .55],    // bitez
@@ -118,21 +119,21 @@ const CAM = [
   [7.15 + TAU, .00, 6.9, 2.05, .10],  // contact
 ];
 const PAL = [
-  ['#EDE6D6', '#D4B86A'], ['#C9D6FF', '#D4B86A'], ['#FFB5C8', '#FFE3C4'],
+  ['#EDE6D6', '#D4B86A'], ['#C9D6FF', '#D4B86A'], ['#F5C04F', '#FFF1D6'], ['#FFB5C8', '#FFE3C4'],
   ['#B9A4FF', '#FF7C8A'], ['#FFC772', '#FFFFFF'], ['#7FE3FF', '#D4B86A'], ['#D4B86A', '#FFFFFF'],
   ['#FF7A5C', '#FFD27A'], ['#9CF5C8', '#CFE3FF'], ['#A7B0C6', '#D4B86A'], ['#EDE6D6', '#D4B86A'],
   ['#D4B86A', '#FFF4D6'],
 ];
-const ACCENT = ['#FFB5C8', '#B9A4FF', '#FFC772', '#7FE3FF', '#D4B86A', '#FF7A5C', '#9CF5C8'];
+const ACCENT = ['#F5C04F', '#FFB5C8', '#B9A4FF', '#FFC772', '#7FE3FF', '#D4B86A', '#FF7A5C', '#9CF5C8'];
 
 let gl = null;
 /* the homepage's own order of forms (Meridian lives in the archive now) */
 function homeForms() {
   const f = buildForms();
-  return ['hero', 'caps', 'linger', 'mystnight', 'bitez', 'director', 'translator', 'demon', 'rag', 'archive', 'about', 'contact'].map(k => f[FORM_INDEX[k]]);
+  return ['hero', 'caps', 'lumifinch', 'linger', 'mystnight', 'bitez', 'director', 'translator', 'demon', 'rag', 'archive', 'about', 'contact'].map(k => f[FORM_INDEX[k]]);
 }
 function camForHome(i, c, small) {
-  if (small) { c[2] *= (i === 9 ? 1.25 : 1.42); c[3] *= .08; c[4] = i === 9 ? 0 : (i >= 2 && i <= 8 ? 1.05 : .95); }
+  if (small) { c[2] *= (i === 10 ? 1.25 : 1.42); c[3] *= .08; c[4] = i === 10 ? 0 : (i >= 2 && i <= 9 ? 1.05 : .95); }
   return c;
 }
 

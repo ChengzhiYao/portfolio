@@ -5,7 +5,7 @@
    ========================================================= */
 import { lerp, TAU, rnd, gauss, onSphere, inBall, add, rotX, rotY, rotZ, along, jit, glyph, roundRect, bubble, P, pick, compose } from './world.js';
 
-export const FORM_INDEX = { hero: 0, caps: 1, linger: 2, meridian: 3, mystnight: 4, bitez: 5, demon: 6, director: 7, rag: 8, translator: 9, archive: 10, about: 11, contact: 12 };
+export const FORM_INDEX = { hero: 0, caps: 1, linger: 2, meridian: 3, mystnight: 4, bitez: 5, demon: 6, director: 7, rag: 8, translator: 9, archive: 10, about: 11, contact: 12, lumifinch: 13 };
 export function buildForms() {
   return [
     // 0 · HERO — the decision core with an orbital belt
@@ -160,5 +160,19 @@ export function buildForms() {
       [.42, glyph((g, S) => { g.font = `400 ${S * .78}px 'Geist', system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('@', S / 2, S * .56); }, { scale: 2.6, depth: .22, edge: .7, mode: 3 })],
       [.12, () => { const rr = Math.sqrt(rnd()) * 1.8, a = rnd() * TAU; return [Math.cos(a) * rr, Math.sin(a) * rr, gauss() * .1 - .2, 1]; }],
     ]),
+
+    // 13 · LUMIFINCH — the finch carrying a star across a night sky
+    (() => {
+      const BODY = ['M92 440 C200 430 300 425 390 420 L300 442 C240 462 162 480 122 480 C100 472 88 456 92 440 Z', 'M140 515 C200 490 262 465 302 446 L334 472 C282 502 222 526 182 536 C156 538 140 529 140 515 Z', 'M628 232 C604 178 528 158 466 188 C420 210 380 258 350 300 C300 362 300 422 330 470 C350 505 392 526 442 528 C522 530 576 470 600 380 C612 330 624 290 628 232 Z', 'M196 338 C232 362 292 376 356 380 L242 426 C218 402 202 372 196 338 Z', 'M598 252 L672 238 L656 266 L620 294 Z'];
+      const WING = 'M150 180 C196 254 330 324 562 342 C474 384 362 414 232 426 C320 404 346 390 356 380 C256 362 158 316 150 180 Z';
+      const STAR = 'M712 204 C718 238 732 252 768 262 C732 272 718 286 712 320 C706 286 692 272 656 262 C692 252 706 238 712 204 Z';
+      const draw = ds => (g, S) => { g.save(); g.scale(S / 680, S / 680); g.translate(-96, -40); ds.forEach(d => g.fill(new Path2D(d))); g.restore(); };
+      return compose([
+        [.50, glyph(draw(BODY), { scale: 3.6, depth: .26, edge: .6, mode: 0 })],
+        [.24, glyph(draw([WING]), { scale: 3.6, depth: .1, edge: .7, cz: .18, mode: 1 })],
+        [.12, glyph(draw([STAR]), { scale: 3.6, depth: .16, edge: .75, cz: .1, mode: 3 })],
+        [.14, () => { const a = rnd() * TAU, r = 2.4 + rnd() * 1.6; return [Math.cos(a) * r, (rnd() - .5) * 3.2, Math.sin(a) * r * .6 - .6, rnd() < .3 ? 4 : 2]; }],
+      ]);
+    })(),
   ];
 }
