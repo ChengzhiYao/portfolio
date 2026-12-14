@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Lumifinch 光雀 · Two walls in the first week — Jestaz Yao</title>
-<meta name="description" content="Lumifinch 光雀 — a bilingual learning product for families. How I found the first parents, the two walls I hit in week one, and the trade-offs I made to get past them." />
+<title>Lumifinch 光雀 · From organizer to learning platform in seven days — Jestaz Yao</title>
+<meta name="description" content="Lumifinch 光雀 — a bilingual learning product for families. How it went from a family organizer to a learning platform in seven days: the direction changes, the walls, the trade-offs and what I learned." />
 <meta name="theme-color" content="#050507" />
-<meta property="og:title" content="Lumifinch 光雀 · Two walls in the first week — Jestaz Yao" />
+<meta property="og:title" content="Lumifinch 光雀 · From organizer to learning platform in seven days — Jestaz Yao" />
 <meta property="og:image" content="https://jestazyao.com/site-media/lumifinch/brand.jpg" />
 <meta property="og:image:width" content="1440" />
 <meta property="og:image:height" content="900" />
@@ -70,6 +70,14 @@
 .lf-steps p{margin:0;color:var(--text-2);font-size:14.5px;line-height:1.55}
 .lf-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:64px}
 .lf-cards--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lf-log{margin:64px 0 0;padding:0;display:grid;gap:10px}
+.lf-log li{list-style:none;display:grid;grid-template-columns:120px 170px minmax(0,1fr);gap:24px;align-items:center;padding:18px 22px;border-radius:16px}
+.lf-log time{font:500 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lf-log .n{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.lf-log .n i{display:block;height:6px;border-radius:3px;background:var(--accent);width:calc(var(--w) * .55%);min-width:4px;flex:none}
+.lf-log p{margin:0;color:var(--text-2);font-size:14.5px;line-height:1.55}
+.lf-log p b{color:var(--text);font-weight:500}
+@media (max-width:860px){.lf-log li{grid-template-columns:1fr;gap:8px}}
 .lf-cards>div{padding:24px 24px 26px}
 .lf-cards em{display:block;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-style:normal;margin-bottom:14px}
 .lf-cards h3{font-size:clamp(18px,1.4vw,21px);font-weight:500;letter-spacing:-.02em;margin:0 0 10px}
@@ -96,16 +104,16 @@
   <header class="c-hero" data-stop="top" data-chapter="Overview">
     <div class="c-hero__eyebrow reveal" style="--d:0">
       <span class="chip"><span class="led"></span>Live · lumifinch.com · since Dec 9, 2026</span>
-      <span class="chip chip--ghost">Week one · real families, real walls</span>
+      <span class="chip chip--ghost">Seven days · 486 changes · real families</span>
     </div>
     <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Lumifinch</span></span></h1>
     <p class="c-hero__sub reveal" style="--d:3">光雀 — <em>a guiding light for every child&rsquo;s learning.</em></p>
     <div class="c-hero__grid">
       <div class="reveal" style="--d:4">
-        <p class="c-hero__lede">A parent I know asked me for help keeping her children&rsquo;s learning on track. I said yes, and built a bilingual learning product for families: I named it, drew the bird, wrote its voice and shipped it. <strong>Then real families used it, and I hit two walls in the first week.</strong> This is how I found the first parents, where they stopped, and what I changed &mdash; including what I gave up to get past each wall.</p>
+        <p class="c-hero__lede">A parent I know asked me for help keeping her children&rsquo;s learning on track. It started as a family organizer, became a bilingual learning platform the next day, and shipped 486 changes in its first seven days. <strong>Then real families used it, and I hit walls I hadn&rsquo;t planned for.</strong> This is the whole path: what I built first, what made me change direction, what I gave up each time, and what I learned.</p>
         <div class="c-hero__ctas">
           <a class="btn btn--solid" href="https://lumifinch.com" target="_blank" rel="noopener">Visit lumifinch.com ↗</a>
-          <a class="btn" href="#walls">Jump to the walls</a>
+          <a class="btn" href="#build">See the seven days</a>
         </div>
       </div>
       <dl class="c-meta reveal" style="--d:5">
@@ -119,13 +127,22 @@
   </header>
 
   <!-- ============ ORIGIN ============ -->
-  <section class="c-sec" data-stop data-chapter="Why">
+  <section class="c-sec" data-stop data-chapter="First version">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>01</b> — The starting point</span>
-        <h2 class="sec-title split">It began with <em>one parent asking.</em></h2>
+        <span class="eyebrow reveal"><b>01</b> — The first version · December 8</span>
+        <h2 class="sec-title split">It started as an organizer. <em>The plan kept pointing somewhere else.</em></h2>
       </div>
-      <p class="sec-lede reveal">Not a market gap on a slide — a person I know, juggling more than one child, telling me the hard part wasn&rsquo;t effort. It was never knowing what mattered <em>today</em>. Plenty of families can&rsquo;t pay someone to work that out for them. I had time, and I could build. So the brief became simple: make the calm, knowledgeable helper she wished she had — and make it for every family, not only the ones who can afford one.</p>
+      <p class="sec-lede reveal">A parent I know, juggling more than one child, told me the hard part wasn&rsquo;t effort. It was never knowing what mattered <em>today</em>. So the first version, called Family OS, was an organizer: import the family calendar, find competitions and programs worth signing up for, and build a long-term plan. It worked on paper. But every plan ended in &ldquo;go practice this&rdquo; &mdash; somewhere else. The useful part wasn&rsquo;t the list. It was the practice the list pointed to.</p>
+    </div>
+    <div class="lf-ba">
+      <div class="ba ba--before glass reveal" style="--d:0"><span class="ba__k"><i></i>Dec 8 · night</span><p><b>Family OS.</b> Accounts and invites, calendar import, opportunities, an AI-built long-term plan. A tidy place to see the family&rsquo;s schedule &mdash; with nothing to actually do inside it.</p></div>
+      <div class="ba glass reveal" style="--d:1"><span class="ba__k"><i></i>Dec 9 · morning</span><p><b>Learning moves in.</b> Narrated lessons, a practice module with step-by-step solutions and a mistake book, then the New York State tests for grades 3&ndash;8. The plan could now point to a lesson in the same app.</p></div>
+      <div class="ba ba--after glass reveal" style="--d:2"><span class="ba__k"><i></i>Dec 9 · night</span><p><b>Lumifinch.</b> Renamed, rebranded and opened to the first parents. On day three I went further: plans recommend only Lumifinch lessons, never a link out, so a family never has to leave to do the work.</p></div>
+    </div>
+    <div class="lf-trade glass reveal">
+      <span class="lf-trade__k">The trade-off</span>
+      <p>I gave up the easy product &mdash; a neutral organizer that sends families to other sites &mdash; for the hard one: building the lessons myself. Far more to make and keep correct. But a plan is only worth something if the next step is one tap away.</p>
     </div>
   </section>
 
@@ -136,7 +153,7 @@
         <span class="eyebrow reveal"><b>02</b> — Brand concept</span>
         <h2 class="sec-title split">A small bird <em>carrying a star.</em></h2>
       </div>
-      <p class="sec-lede reveal">光雀 means &ldquo;light-sparrow&rdquo;. The finch is the helper; the star is what she brings back for each child — one clear next thing. The bird has a name, Lumi, and one voice, so the product feels like the same someone every time you open it.</p>
+      <p class="sec-lede reveal">On the second night, Family OS became 光雀 Lumifinch. 光雀 means &ldquo;light-sparrow&rdquo;. The finch is the helper; the star is what she brings back for each child — one clear next thing. The bird has a name, Lumi, and one voice, so the product feels like the same someone every time you open it.</p>
     </div>
     <div class="lf-brand">
       <div class="lf-mark reveal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="96 40 680 680" aria-hidden="true" class="lf-finch">
@@ -170,7 +187,7 @@
         <span class="eyebrow reveal"><b>03</b> — Setbacks &amp; redesigns</span>
         <h2 class="sec-title split">Four looks <em>before it looked like itself.</em></h2>
       </div>
-      <p class="sec-lede reveal">The first name was a working title. The first look was the one I&rsquo;d have built for myself, not for a tired parent at 10pm. Each version got thrown out for a reason I could name — and those reasons became the brand rules.</p>
+      <p class="sec-lede reveal">Four looks in the first two days. The first name was a working title. The first look was the one I&rsquo;d have built for myself, not for a tired parent at 10pm. Each version got thrown out for a reason I could name — and those reasons became the brand rules.</p>
     </div>
     <ol class="lf-steps">
       <li class="glass reveal"><em>Draft 1</em><b>Dark neon</b><p>Looked exciting. Felt like a game. Wrong promise for a parent&rsquo;s tool.</p></li>
@@ -180,11 +197,31 @@
     </ol>
   </section>
 
+  <!-- ============ SEVEN DAYS ============ -->
+  <section class="c-sec" id="build" data-stop data-chapter="Seven days">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>04</b> — Seven days, from the real build record</span>
+        <h2 class="sec-title split">486 changes in a week. <em>Wide first, then deep.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Not a diary written afterwards &mdash; this is read straight off the record of every change I shipped, with AI tools doing the building and me deciding what to build next. The shape tells the story: three days of going wide, then a deliberate slowdown to make what was there good.</p>
+    </div>
+    <ol class="lf-log">
+      <li class="glass reveal"><time>Dec 8</time><span class="n"><i style="--w:14"></i>14</span><p><b>Family OS.</b> An organizer: calendar, opportunities, a long-term plan, two languages.</p></li>
+      <li class="glass reveal"><time>Dec 9</time><span class="n"><i style="--w:87"></i>87</span><p><b>Learning moves in.</b> State tests for grades 3&ndash;8, then SHSAT, SAT, AP and competitions. Renamed Lumifinch that night and opened to the first parents.</p></li>
+      <li class="glass reveal"><time>Dec 10</time><span class="n"><i style="--w:165"></i>165</span><p><b>The busiest day.</b> Membership, invites and partner links; the brand applied across the app; I started recording where real families got stuck and checking contrast before every release.</p></li>
+      <li class="glass reveal"><time>Dec 11</time><span class="n"><i style="--w:127"></i>127</span><p><b>Partners arrive.</b> A catalog to browse before adding a child, full-length practice tests, counting that leaves test accounts out, and birds that grow as a child learns.</p></li>
+      <li class="glass reveal"><time>Dec 12</time><span class="n"><i style="--w:37"></i>37</span><p><b>Slow down.</b> No new exams. Bigger question pools, an independent review that caught wrong answer keys, no repeats in practice. First fixes for the account wall.</p></li>
+      <li class="glass reveal"><time>Dec 13</time><span class="n"><i style="--w:53"></i>53</span><p><b>A clearer direction.</b> The hardest content for members, a free test as the front door, and hands-on visuals for every lesson page.</p></li>
+      <li class="glass reveal"><time>Dec 14</time><span class="n"><i style="--w:3"></i>3</span><p><b>One change that mattered.</b> Children can start learning on the parent&rsquo;s device.</p></li>
+    </ol>
+  </section>
+
   <!-- ============ FINDING USERS ============ -->
   <section class="c-sec" id="users" data-stop data-chapter="Finding users">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>04</b> — Finding the first families</span>
+        <span class="eyebrow reveal"><b>05</b> — Finding the first families</span>
         <h2 class="sec-title split">No ad budget. <em>So I went where parents already trust someone.</em></h2>
       </div>
       <p class="sec-lede reveal">Parents don&rsquo;t try a learning app because an ad told them to. They try what a teacher, or another parent, recommends. So instead of chasing sign-ups one at a time, I went looking for the people parents already listen to &mdash; and made every channel measurable, so I&rsquo;d know which one actually worked.</p>
@@ -200,7 +237,7 @@
   <section class="c-sec" id="walls" data-stop data-chapter="Wall · accounts">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>05</b> — The wall · the person who signs up isn&rsquo;t the one who learns</span>
+        <span class="eyebrow reveal"><b>06</b> — The wall · the person who signs up isn&rsquo;t the one who learns</span>
         <h2 class="sec-title split">Parents signed up. <em>Their children never arrived.</em></h2>
       </div>
       <p class="sec-lede reveal">My first design followed the textbook: a parent account, and a separate account for each child, with proper consent for under-13s. It was clean on paper. In practice, most families stopped halfway &mdash; and their children&rsquo;s dashboards showed zero questions answered. The design asked a busy parent for five steps on two devices at the exact moment they were most curious.</p>
@@ -220,7 +257,7 @@
   <section class="c-sec" data-stop data-chapter="Wall · tutoring centers">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>06</b> — The second wall · a partner isn&rsquo;t a big parent</span>
+        <span class="eyebrow reveal"><b>07</b> — The second wall · a partner isn&rsquo;t a big parent</span>
         <h2 class="sec-title split">A tutoring center asks different questions. <em>So it got its own interface.</em></h2>
       </div>
       <p class="sec-lede reveal">When the test-prep center first opened Lumifinch, they hit a wall I had built myself: there was nothing to look at until you added a child. And their questions weren&rsquo;t a parent&rsquo;s. Teachers wanted to judge the content before recommending it. The owner wanted to know whether it was working &mdash; without seeing anyone&rsquo;s child. Before building anything, I asked what the real experience problem was under each request.</p>
@@ -233,11 +270,48 @@
     </div>
   </section>
 
+  <!-- ============ WIDE, THEN DEEP ============ -->
+  <section class="c-sec" data-stop data-chapter="Wide, then deep">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>08</b> — The third wall · a wide catalog with thin pages</span>
+        <h2 class="sec-title split">I stopped adding exams. <em>And made the ones I had worth coming back to.</em></h2>
+      </div>
+      <p class="sec-lede reveal">By day four, Lumifinch covered almost every test a New York family meets, from grade 3 state tests to AP. That looks great on a landing page. But a skill with only a handful of questions repeats itself by the second session, and a parent notices fast. So on day five I paused new subjects and turned to depth.</p>
+    </div>
+    <div class="lf-cards lf-cards--4">
+      <div class="glass reveal" style="--d:0"><em>Depth</em><h3>At least 15 questions a skill</h3><p>Every skill topped up so a child can practice for days without seeing the same question twice.</p></div>
+      <div class="glass reveal" style="--d:1"><em>Practice</em><h3>Sets that adapt</h3><p>No repeats, mixed topics, easy to hard &mdash; and it eases off after two misses in a row, so a stuck child doesn&rsquo;t give up.</p></div>
+      <div class="glass reveal" style="--d:2"><em>Trust</em><h3>A second pair of eyes</h3><p>An independent review pass on the content found wrong answer keys and stray translations, fixed before a parent ever saw them.</p></div>
+      <div class="glass reveal" style="--d:3"><em>Teaching</em><h3>Learn by doing</h3><p>Text-only lesson pages became hands-on visuals a child can drag and try, so the idea shows up before the definition.</p></div>
+    </div>
+    <div class="lf-trade glass reveal">
+      <span class="lf-trade__k">The trade-off</span>
+      <p>Two days without a single new subject. Breadth is what a landing page sells; depth is what makes a family open it again tomorrow.</p>
+    </div>
+  </section>
+
+  <!-- ============ DIRECTION ============ -->
+  <section class="c-sec" data-stop data-chapter="Free vs paid">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>09</b> — The direction · December 13</span>
+        <h2 class="sec-title split">Free to start. <em>Worth paying for to go further.</em></h2>
+      </div>
+      <p class="sec-lede reveal">I wanted Lumifinch to work for every family, including the ones who can&rsquo;t pay. A product that can&rsquo;t pay for itself won&rsquo;t be around for any of them. There had been a free tier and a membership since day three; on day six I decided clearly what each one is for, and aimed the paid side at one goal: helping a child reach the top score on the exam that matters to them.</p>
+    </div>
+    <div class="lf-cards">
+      <div class="glass reveal" style="--d:0"><em>Free</em><h3>Enough to really learn</h3><p>Core lessons and practice for every grade, and a free 15-minute test with an honest report of where the child stands.</p></div>
+      <div class="glass reveal" style="--d:1"><em>Members</em><h3>Built for a perfect score</h3><p>The hardest questions, full-length timed mock tests and perfect-score tracks for SHSAT and SAT.</p></div>
+      <div class="glass reveal" style="--d:2"><em>No card to try</em><h3>Earn the payment</h3><p>A family that takes the free test gets seven days of membership once, with no card. If they pay after that, it&rsquo;s because it helped &mdash; and partners can sponsor families who can&rsquo;t.</p></div>
+    </div>
+  </section>
+
   <!-- ============ WHERE IT STANDS ============ -->
   <section class="c-sec" data-stop data-chapter="Where it stands">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>07</b> — Where it stands · December 14, 2026</span>
+        <span class="eyebrow reveal"><b>10</b> — Where it stands · December 14, 2026</span>
         <h2 class="sec-title split">Small, and <em>counted honestly.</em></h2>
       </div>
       <p class="sec-lede reveal">One week in, these are the real numbers, with my own test accounts removed. The account change shipped today, so it&rsquo;s too early to say whether it worked. The one number I&rsquo;m watching next: how many families get a child to answer a first question.</p>
@@ -245,16 +319,22 @@
     <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
       <div class="c-stat glass reveal" style="--d:0"><b>4</b><span>Real families · test accounts removed</span></div>
       <div class="c-stat glass reveal" style="--d:1"><b>2</b><span>Partners · a test-prep center, a nonprofit</span></div>
-      <div class="c-stat glass reveal" style="--d:2"><b>3&ndash;12</b><span>Grades · English and 中文</span></div>
+      <div class="c-stat glass reveal" style="--d:2"><b>486</b><span>Changes shipped in the first seven days</span></div>
       <div class="c-stat glass reveal" style="--d:3"><b>5&nbsp;days</b><span>From launch to the account redesign</span></div>
     </div>
   </section>
 
   <!-- ============ LEARNED ============ -->
   <section class="c-sec statement" data-stop data-chapter="What I learned">
-    <span class="eyebrow reveal"><b>08</b> — What I learned</span>
+    <span class="eyebrow reveal"><b>11</b> — What I learned</span>
     <p class="scrub">Every wall looked like a growth problem. <em>Each one turned out to be a design problem.</em></p>
-    <p class="sec-lede reveal">The person who signs up isn&rsquo;t always the person who uses it, and a partner isn&rsquo;t just a bigger customer. I&rsquo;d rather ship, watch where people stop, and redesign that step within days than polish a flow nobody finishes.</p>
+    <p class="sec-lede reveal">Seven days taught me more than any brief could have. I&rsquo;d rather ship, watch where people stop, and redesign that step within days than polish a flow nobody finishes.</p>
+    <div class="lf-cards lf-cards--4" style="text-align:left">
+      <div class="glass reveal" style="--d:0"><em>01</em><h3>Build what the plan points to</h3><p>An organizer that sends people elsewhere gives away the part they came for.</p></div>
+      <div class="glass reveal" style="--d:1"><em>02</em><h3>The buyer isn&rsquo;t the learner</h3><p>Parents sign up; children learn. Design the hand-off, not just the sign-up.</p></div>
+      <div class="glass reveal" style="--d:2"><em>03</em><h3>A partner isn&rsquo;t a big parent</h3><p>Ask what experience problem sits under each request before building it.</p></div>
+      <div class="glass reveal" style="--d:3"><em>04</em><h3>Wide gets attention, deep keeps it</h3><p>And count honestly: a test account is never a user.</p></div>
+    </div>
     <nav class="thread3 reveal" aria-label="The same habit in my other products">
       <span>The same habit, three products</span>
       <a href="#walls" class="is-here">Lumifinch · the account wall</a>
@@ -289,6 +369,6 @@
 
 <noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
 <script src="../js/vendor/lenis.min.js"></script>
-<script type="module" src="../js/cases/lumifinch.js?v=2"></script>
+<script type="module" src="../js/cases/lumifinch.js?v=3"></script>
 </body>
 </html>

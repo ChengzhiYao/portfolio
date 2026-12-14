@@ -51,23 +51,49 @@ const bars = compose([
   [.2, halo(2.6, 2)],
 ]);
 
-const forms = [home[FORM_INDEX.lumifinch], origin, home[FORM_INDEX.lumifinch], drafts, users, device, grid, bars, origin, home[FORM_INDEX.linger]];
+
+/* seven days: seven bars sized by how much shipped that day */
+const DAYS = [14, 87, 165, 127, 37, 53, 3];
+const week = compose([
+  [.82, () => { const k = (rnd() * 7) | 0, h = .25 + DAYS[k] / 165 * 2.4; return P.box([-2.7 + k * .9, -1.2 + h / 2, 0], [.5, h, .5])().slice(0, 3).concat([k === 2 ? 4 : k === 6 ? 3 : 2]); }],
+  [.18, halo(2.9, 1)],
+]);
+
+/* wide, then deep: a wide shallow layer above a deep, dense column */
+const deep = compose([
+  [.4, () => P.box([0, 1.3, 0], [5.2, .14, 1.6])().slice(0, 3).concat([2])],
+  [.45, () => P.box([0, -.4, 0], [.9, 2.8, .9])().slice(0, 3).concat([4])],
+  [.15, halo(2.8, 1)],
+]);
+
+/* free vs paid: a broad, quiet base and one lit star above it */
+const tiers = compose([
+  [.55, () => P.box([0, -1.2, 0], [4.6, .3, 2.2])().slice(0, 3).concat([2])],
+  [.3, glyph(starDraw, { scale: 1.1, depth: .2, edge: .7, cy: .35, mode: 3 })],
+  [.15, halo(2.7, 2)],
+]);
+
+const forms = [home[FORM_INDEX.lumifinch], origin, home[FORM_INDEX.lumifinch], drafts, week, users, device, grid, deep, tiers, bars, origin, home[FORM_INDEX.linger]];
 const keys = forms.map(() => null);
 const cams = [
   [0.95, .12, 6.6, 1.85, .25],   // hero — the homepage Lumifinch angle
-  [1.40, .06, 7.4, 1.6, .35],    // origin
+  [1.40, .06, 7.4, 1.6, .35],    // first version
   [0.60, .18, 6.2, 1.9, .3],     // brand
-  [1.10, .10, 7.2, 1.2, .3],     // evolution
+  [1.10, .10, 7.2, 1.2, .3],     // redesigns
+  [1.30, .14, 7.6, 1.4, .35],    // seven days
   [1.55, .12, 7.6, 1.7, .35],    // finding users
   [1.95, .08, 6.6, 1.8, .3],     // the account wall
   [2.35, .16, 7.4, 1.7, .35],    // partners
+  [2.55, .12, 7.4, 1.5, .35],    // wide, then deep
+  [2.65, .08, 7.0, 1.7, .3],     // free vs paid
   [2.75, .10, 6.8, 1.7, .35],    // where it stands
   [3.15, .06, 7.4, 1.6, .35],    // learned
   [1.30 + TAU, .10, 6.6, 1.85, .25], // next → Linger
 ];
 const pals = [
-  ['#F5C04F', '#FFF1D6'], ['#FFF1D6', '#F5C04F'], ['#F09A1E', '#F8E2C2'], ['#C9D6FF', '#F5C04F'],
-  ['#F5C04F', '#C9D6FF'], ['#F8E2C2', '#F09A1E'], ['#C9D6FF', '#F5C04F'], ['#F5C04F', '#FFFFFF'], ['#FFF1D6', '#F5C04F'],
+  ['#F5C04F', '#FFF1D6'], ['#FFF1D6', '#F5C04F'], ['#F09A1E', '#F8E2C2'], ['#C9D6FF', '#F5C04F'], ['#F5C04F', '#F8E2C2'],
+  ['#F5C04F', '#C9D6FF'], ['#F8E2C2', '#F09A1E'], ['#C9D6FF', '#F5C04F'], ['#F09A1E', '#C9D6FF'], ['#F5C04F', '#FFF1D6'],
+  ['#F5C04F', '#FFFFFF'], ['#FFF1D6', '#F5C04F'],
   ['#FFB5C8', '#FFE3C4'],
 ];
 const camFor = (i, c, small) => { if (!small) return c; c[2] *= 1.45; c[3] *= .05; c[4] = 1.0; return c; };
