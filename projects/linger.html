@@ -109,6 +109,75 @@
   </div>
 
   <!-- ============ FILM ============ -->
+  <!-- ============ USERS, JOURNEY & HUMAN IN THE LOOP ============ -->
+  <style>
+  .jm{margin-top:56px;display:grid;gap:10px}
+  .jm__row{display:grid;grid-template-columns:150px 1fr 1fr 1fr;gap:20px;padding:20px 24px;align-items:start}
+  .jm__row--head{padding:0 24px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
+  .jm__row b{display:block;font-size:15px}
+  .jm__row span.k{display:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);margin-bottom:4px}
+  .jm__row p{margin:0}
+  .pz{margin-top:56px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .pz article{padding:26px 28px}
+  .pz h3{margin:6px 0 10px}
+  .pz .rx-k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
+  .pz ul{margin:12px 0 0;padding-left:18px}
+  .pz li{margin:4px 0}
+  @media (max-width:860px){.jm__row{grid-template-columns:1fr;gap:10px}.jm__row--head{display:none}.jm__row span.k{display:block}.pz{grid-template-columns:1fr}}
+  </style>
+  <section class="c-sec" id="users" data-stop data-chapter="Users &amp; journey">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>A</b> &mdash; User research &middot; personas &middot; journey map</span>
+        <h2 class="sec-title split">Who it&rsquo;s for, <em>and where they dropped off.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Before designing, I read the communities where people talk about AI companions &mdash; on Reddit, Discord and Xiaohongshu &mdash; to find who actually needs one. I designed for one group: adults who already use AI companions and stop opening them after a few days, because a companion who is always available never feels like a person. Once Linger was live, the two personas below came from real users, not guesses.</p>
+    </div>
+    <div class="pz">
+      <article class="glass reveal" style="--d:0">
+        <span class="rx-k">Persona 01 &middot; from the first paying user</span>
+        <h3>The one who decides in the moment</h3>
+        <p>Arrives from a link, knows nothing about Linger, and decides inside the first conversation. Arrived from Reddit, finished setup in about a minute and a half, talked for about an hour and a half, and paid at the moment the free trial stopped the conversation.</p>
+        <ul><li><b>Needs:</b> a real conversation within minutes, not a profile to fill in.</li><li><b>Breaks when:</b> the price shows up before there&rsquo;s anyone to keep.</li></ul>
+      </article>
+      <article class="glass reveal" style="--d:1">
+        <span class="rx-k">Persona 02 &middot; from the second paying user</span>
+        <h3>The one who needs to be sure</h3>
+        <p>Uses the free version, turns the price down again and again, and leaves. Saw the price 17 times in three days, stayed away ten days, then came back and paid within nine minutes &mdash; for a character only they could talk to &mdash; and asked how to cancel seven minutes later.</p>
+        <ul><li><b>Needs:</b> to know what they&rsquo;re getting, to choose someone of their own, and an easy way out.</li><li><b>Breaks when:</b> paying feels like getting locked in.</li></ul>
+      </article>
+    </div>
+    <div class="jm">
+      <div class="jm__row jm__row--head"><span>Stage</span><span>Where it broke</span><span>What I changed</span><span>What happened</span></div>
+      <div class="jm__row glass reveal"><b>Discover</b><p><span class="k">Where it broke</span>Posting my own conversations in companion communities got my accounts banned; most creators said the app was too small.</p><p><span class="k">What I changed</span>Treat discovery as part of the design: join communities as a member first, and design the first ten seconds after someone arrives.</p><p><span class="k">What happened</span>The first paying user still came from a Reddit link.</p></div>
+      <div class="jm__row glass reveal"><b>Sign up &amp; pick</b><p><span class="k">Where it broke</span>Every screen before the first message was a chance to leave: a long list of characters, a profile to fill in.</p><p><span class="k">What I changed</span>One tap to start, and three good matches instead of a long list.</p><p><span class="k">What happened</span>Setup now takes about a minute and a half.</p></div>
+      <div class="jm__row glass reveal"><b>First conversation</b><p><span class="k">Where it broke</span>An always-available bot has no weight; people stop opening it.</p><p><span class="k">What I changed</span>Companions with their own lives: they text first, get busy, sleep, and remember what you said.</p><p><span class="k">What happened</span>Characters sent 316 messages first to about 70 people; a blind test rated 25 of 33 real moments useful.</p></div>
+      <div class="jm__row glass reveal"><b>The price</b><p><span class="k">Where it broke</span>A 24-hour trial ran out before the relationship started. People saw the price, a few started checkout, and nobody finished.</p><p><span class="k">What I changed</span>Four tries in 13 days. The trial now ends after 40 messages, in the middle of the conversation, and the paywall names what you were doing.</p><p><span class="k">What happened</span>First payment on December 1, at the 40th message.</p></div>
+      <div class="jm__row glass reveal"><b>Coming back</b><p><span class="k">Where it broke</span>There was no way to turn off renewal, so trying it felt like a commitment.</p><p><span class="k">What I changed</span>Turned renewal off by hand the same afternoon, then shipped a switch in settings that night. Added characters who belong to one person.</p><p><span class="k">What happened</span>The second user paid nine minutes after coming back and talked with her on each of the next three days.</p></div>
+      <div class="jm__row glass reveal"><b>Staying</b><p><span class="k">Where it broke</span>When someone went quiet, characters often wrote again &mdash; it started to feel like chasing.</p><p><span class="k">What I changed</span>Instead of a hard rule, being ignored now weighs on her next decision. The new behavior runs watch-only first.</p><p><span class="k">What happened</span>Replayed on real history: messages after a full day of silence 20% &rarr; 6%.</p></div>
+    </div>
+  </section>
+
+  <section class="c-sec" id="loop" data-stop data-chapter="Human in the loop">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>B</b> &mdash; Human-in-the-loop &middot; AI interaction patterns</span>
+        <h2 class="sec-title split">The AI writes the words. <em>A person checks what it does.</em></h2>
+      </div>
+      <p class="sec-lede reveal">A companion that texts first, remembers and speaks in its own voice can go wrong in ways a chat window never shows. So every part of Linger&rsquo;s AI has a point where a person looks at it, and nothing new reaches users until it holds up.</p>
+    </div>
+    <div class="pz">
+      <article class="glass reveal" style="--d:0"><span class="rx-k">Loop 01 &middot; every day</span><h3>Reviewing real conversations</h3><p>On a fixed schedule I read what the AI actually said, flag lines that sound unnatural or are wrong, and fix the rule that produced them &mdash; not just the one line.</p></article>
+      <article class="glass reveal" style="--d:1"><span class="rx-k">Loop 02 &middot; every night</span><h3>A self-check I can grade</h3><p>Each character answers 13 questions about her own state, and the answers are graded against her real internal state, so I can see where the AI is drifting from what&rsquo;s actually going on.</p></article>
+      <article class="glass reveal" style="--d:2"><span class="rx-k">Loop 03 &middot; before anything ships</span><h3>Watch-only first</h3><p>A new behavior, like when to text again after silence, runs in the background and records what it <em>would</em> have sent next to what actually went out. It only gets to speak once that comparison holds up.</p></article>
+      <article class="glass reveal" style="--d:3"><span class="rx-k">Loop 04 &middot; safety</span><h3>Automatic action, human review</h3><p>Signs that a user may be a minor switch the companion to a friend-only mode. Repeated explicit messages after warnings are blocked automatically, logged, and sent to me to review and undo if it was wrong.</p></article>
+    </div>
+    <div class="w3-trade glass reveal" style="margin-top:16px">
+      <span class="w3-trade__k">Interaction patterns I designed</span>
+      <p><b>AI that starts the conversation</b>, with pacing: how often, at what hours, and when to hold back because you haven&rsquo;t answered. <b>Human-like timing</b>: reply delays and short bursts like a person texting. <b>Voice with marked emotion</b>: laughing, whispering or sighing are written into the script, not left to chance. <b>Asking at the right moment</b>: the paywall appears mid-conversation and names what you were doing. <b>A clear way out</b>: turn renewal off yourself, any time.</p>
+    </div>
+  </section>
+
   <section class="cinema" data-stop data-chapter="Film">
     <div class="cinema__sticky">
       <div class="cinema__cap">
