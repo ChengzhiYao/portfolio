@@ -313,7 +313,7 @@ document.addEventListener('pointerover', e => {
    11 · Intro
    --------------------------------------------------------- */
 const intro = $('.intro'), pctEl = $('[data-pct]'), bar = $('.intro__bar span');
-let introStart = 0, introOn = !reduce;
+let introStart = 0, introOn = false; // loading screen removed: show content immediately
 
 /* ---------------------------------------------------------
    12 · Main loop
