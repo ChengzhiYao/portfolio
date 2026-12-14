@@ -76,6 +76,15 @@ const ops = compose([
 ]);
 
 /* 13 · learned: an empty seat, filled */
+/* the wall: a table of players, a human Keeper lit at the head, a small die in the middle */
+const table = compose([
+  [.42, () => { const k = (rnd() * 6) | 0, a = k / 6 * TAU + Math.PI / 2; return [...add(onSphere(.2), [Math.cos(a) * 1.7, -.4, Math.sin(a) * 1.0]), 2]; }],
+  [.22, () => [...add(inBall(.34), [0, -.15, 1.25]), 4]],
+  [.14, () => P.box([0, -.4, 0], [.42, .42, .42])().slice(0, 3).concat([2])],
+  [.12, () => P.ring([0, -.65, 0], 1.95, .01, 2, 'y')()],
+  [.1, halo(2.9)],
+]);
+
 const seat = compose([
   [.5, () => { const k = (rnd() * 6) | 0, a = k / 6 * TAU; return [...add(onSphere(.24), [Math.cos(a) * 1.6, -.6, Math.sin(a) * 1.6]), k === 0 ? 4 : 2]; }],
   [.3, () => P.ring([0, -.6, 0], 1.6, .012, 2, 'y')()],
@@ -85,10 +94,10 @@ const seat = compose([
 const forms = [
   home[FORM_INDEX.mystnight], home[FORM_INDEX.contact],
   timeline, timeline, timeline, timeline,
-  fan, library, stage, lock, calendar, ladder, ops, seat,
+  fan, library, stage, lock, calendar, ladder, ops, table, seat,
   home[FORM_INDEX.bitez],
 ];
-const keys = [null, null, 'tl', 'tl', 'tl', 'tl', null, null, null, null, null, null, null, null, null];
+const keys = [null, null, 'tl', 'tl', 'tl', 'tl', null, null, null, null, null, null, null, null, null, null];
 const tlCam = k => [.08 * k - .12, .1, 5.3, 1.25 - TL_X(k), .1];
 const cams = [
   [2.50, .05, 6.5, 1.85, .25],    // hero — the homepage MystNight angle
@@ -101,6 +110,7 @@ const cams = [
   [2.90, .05, 7.2, 1.8, .4],      // habit
   [3.45, .20, 7.6, 1.8, .45],     // business
   [4.00, .18, 7.4, 1.7, .45],     // ops
+  [4.30, .22, 6.8, 1.7, .4],      // the wall — a human Keeper
   [4.55, .30, 7.4, 1.7, .5],      // learned
   [3.10 + TAU, .16, 6.2, 1.85, .25], // next → Bitez
 ];
@@ -108,7 +118,7 @@ const VIO = ['#B9A4FF', '#FF7C8A'];
 const pals = [
   VIO, ['#D4B86A', '#FFF4D6'],
   ...Array(4).fill(['#C9B8FF', '#D4B86A']),
-  ['#B9A4FF', '#FFD27A'], ['#B9A4FF', '#D4B86A'], ['#E6E0FF', '#FF7C8A'], ['#B9A4FF', '#FFFFFF'], ['#D4B86A', '#B9A4FF'], ['#57E08F', '#D4B86A'], ['#8FB0FF', '#B9A4FF'], ['#B9A4FF', '#FF7C8A'],
+  ['#B9A4FF', '#FFD27A'], ['#B9A4FF', '#D4B86A'], ['#E6E0FF', '#FF7C8A'], ['#B9A4FF', '#FFFFFF'], ['#D4B86A', '#B9A4FF'], ['#57E08F', '#D4B86A'], ['#8FB0FF', '#B9A4FF'], ['#D4B86A', '#E6E0FF'], ['#B9A4FF', '#FF7C8A'],
   ['#FFC772', '#FFFFFF'],
 ];
 const camFor = (i, c, small) => {

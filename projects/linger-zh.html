@@ -71,9 +71,8 @@
         </div>
       </div>
       <dl class="c-meta reveal" style="--d:5">
-        <div><dt>角色</dt><dd>产品设计师 &amp; 构建者（独立项目）。产品、交互、视觉、前端、后端、大模型编排、语音、支付、增长。</dd></div>
+        <div><dt>角色</dt><dd>产品设计师 &amp; 构建者（独立项目）。产品、交互、视觉、语音、支付和增长，用 AI 工具做出来。</dd></div>
         <div><dt>类型</dt><dd>自发起的消费级产品，有真实用户和付费方案。</dd></div>
-        <div><dt>技术栈</dt><dd>Next.js 14 · TypeScript · Supabase · Vercel 定时任务 · 结构化 JSON 大模型输出 · Fish Audio 语音合成 · 语音识别 · Stripe · iOS / Android</dd></div>
         <div><dt>形态</dt><dd>聊天 · 语音消息 · 语音通话 · 动态 · 一起听歌 · 小游戏 · 导师模式</dd></div>
       </dl>
     </div>
@@ -485,11 +484,55 @@
     </div>
   </section>
 
-  <!-- ============ 08 SCALING ============ -->
+  <!-- ============ 08 数据 · 我改了什么 ============ -->
+  <style>
+  .w3-ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:56px}
+  .w3-ba .ba p b{color:var(--text);font-weight:500}
+  .w3-trade{margin-top:16px;padding:24px 26px;display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start;border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+  .w3-trade__k{font:500 10px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .w3-trade p{margin:0;color:var(--text-2);line-height:1.65;font-size:clamp(15px,1.1vw,17px)}
+  .thread3{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:40px}
+  .thread3 span{font:500 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:6px}
+  .thread3 a{padding:10px 16px;border-radius:999px;border:1px solid var(--line-2);font-size:13px;color:var(--text-2);transition:border-color .3s,color .3s}
+  .thread3 a:hover,.thread3 a.is-here{border-color:var(--accent);color:var(--text)}
+  @media (max-width:860px){.w3-ba{grid-template-columns:1fr}.w3-trade{grid-template-columns:1fr;gap:12px}}
+  </style>
+
+  <section class="c-sec" id="data" data-stop data-chapter="数据">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>08</b> — 碰壁 · 2026 年 12 月</span>
+        <h2 class="sec-title split">数据显示她在追着人发消息。<em>我没选最省事的改法。</em></h2>
+      </div>
+      <p class="sec-lede reveal">Linger 的角色会主动给你发消息，这就是产品本身。12 月初，我把角色主动发出的每一条消息拉出来放在一起看。大部分是受欢迎的，但有个规律很明显：对方不回了，角色常常还会再发。最直接的改法，也是外部评审一直坚持的，是加一条硬规则：没回复就不准再发。</p>
+    </div>
+    <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
+      <div class="c-stat glass reveal" style="--d:0"><b>316</b><span>角色主动发出的消息 · 约 70 位用户</span></div>
+      <div class="c-stat glass reveal" style="--d:1"><b>25/33</b><span>盲测中被评为有用的真实时刻 · 2 条被嫌烦</span></div>
+      <div class="c-stat glass reveal" style="--d:2"><b>20%&rarr;6%</b><span>对方沉默一整天后还发消息 · 用真实记录回放</span></div>
+      <div class="c-stat glass reveal" style="--d:3"><b>39%&rarr;29%</b><span>对方没回时继续追发 · 用真实记录回放</span></div>
+    </div>
+    <div class="w3-ba">
+      <div class="ba ba--before glass reveal" style="--d:0"><span class="ba__k"><i></i>方案 A · 没选</span><p><b>一条硬规则。</b>可预测、安全、好解释。但它会让每个角色都一个样，而 Linger 最核心的承诺就是角色有自己的意志。盲测也显示她大部分消息是受欢迎的，一刀切会把好的和坏的一起砍掉。</p></div>
+      <div class="ba ba--after glass reveal" style="--d:1"><span class="ba__k"><i></i>方案 B · 选了</span><p><b>让她自己学会代价。</b>她仍然可以主动发消息，但被冷落会影响她下一次的决定，被说&ldquo;别发了&rdquo;影响最大。用真实对话回放，她自己学会了对方沉默一天后就安静下来，没有任何规则告诉她这么做。</p></div>
+    </div>
+    <div class="w3-trade glass reveal">
+      <span class="w3-trade__k">真实进度</span>
+      <p>还没到我想要的程度，我的目标是追发远低于 29%。所以它先只记录不发送：把她&ldquo;本来会发&rdquo;的消息和实际发出的放在一起比，对得上了才让她真正开口。增长那一面的故事，五十个博主、被封的账号、几乎不动的数字，写在<a href="../blog/shipped-and-nobody-came.html" style="text-decoration:underline">博客</a>里。</p>
+    </div>
+    <nav class="thread3 reveal" aria-label="另外两个产品里的同一个习惯">
+      <span>同一个习惯，三个产品</span>
+      <a href="lumifinch.html#walls" data-transition>光雀 · 账号那堵墙</a>
+      <a href="#data" class="is-here">Linger · 数据和直觉不一样时</a>
+      <a href="mystnight.html#keepers" data-transition>谜夜 · 玩家不要 AI 时</a>
+    </nav>
+  </section>
+
+  <!-- ============ 09 SCALING ============ -->
   <section class="c-sec" data-stop data-chapter="降低成本">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>08</b> — 工程 · 降低成本</span>
+        <span class="eyebrow reveal"><b>09</b> — 工程 · 降低成本</span>
         <h2 class="sec-title split">一段模拟的人生， <em>读一次很贵。</em></h2>
       </div>
       <p class="sec-lede reveal">上线两周后，数据库服务商提醒 Linger 已经用掉一个月的大部分流量——当时才几十个角色。解决办法不是升级套餐，而是找出哪些读取是浪费的，并证明删掉它们之后用户看到的一切都没变。</p>
@@ -515,9 +558,9 @@
     <p class="note reveal">~10× 是改动后根据请求日志预估的；我正在用完整一周的用量来确认。</p>
   </section>
 
-  <!-- ============ 09 LEARNED ============ -->
+  <!-- ============ 10 LEARNED ============ -->
   <section class="c-sec statement" data-stop data-chapter="我学到的">
-    <span class="eyebrow reveal"><b>09</b> — 我学到的</span>
+    <span class="eyebrow reveal"><b>10</b> — 我学到的</span>
     <p class="scrub">设计克制， <em>而不只是设计回应。</em> 最难的不是让角色多说话，而是决定它什么时候该什么都不说。</p>
     <p class="sec-lede reveal">一个人做 Linger，意味着每一层都归我负责：决定什么时候说话的系统、承载情绪的声音、止步于真实世界的安全规则，以及必须在五秒内讲清楚这一切的落地页。</p>
   </section>
@@ -549,7 +592,7 @@
 
 <noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
 <script src="../js/vendor/lenis.min.js"></script>
-<script type="module" src="../js/cases/linger.js?v=3"></script>
+<script type="module" src="../js/cases/linger.js?v=4"></script>
 <script defer src="../js/cases/linger-research.js?v=5"></script>
 </body>
 </html>

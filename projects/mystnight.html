@@ -54,7 +54,7 @@
   <header class="c-hero" data-stop="top" data-chapter="Overview">
     <div class="c-hero__eyebrow reveal" style="--d:0">
       <span class="chip"><span class="led"></span>Live · mystnight.com · 400+ players</span>
-      <span class="chip chip--ghost">Solo · product, design, full-stack, ops · Jun → Nov 2026</span>
+      <span class="chip chip--ghost">Solo · product, design, ops · Jun 2026 → now</span>
     </div>
     <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">MystNight</span></span></h1>
     <p class="c-hero__sub reveal" style="--d:3">An AI game night <em>that runs itself.</em></p>
@@ -67,9 +67,8 @@
         </div>
       </div>
       <dl class="c-meta reveal" style="--d:5">
-        <div><dt>Role</dt><dd>Solo founder — product, UX, visual + sound design, full-stack, LLM orchestration, voice, payments, growth, ops.</dd></div>
+        <div><dt>Role</dt><dd>Solo founder — product, UX, visual + sound design, voice, pricing, growth and ops, shipped with AI tools.</dd></div>
         <div><dt>Status</dt><dd>Live product with accounts, memberships and payments; bilingual (简 / 繁 / EN).</dd></div>
-        <div><dt>Stack</dt><dd>Next.js · Supabase (Postgres, RLS, Realtime) · DeepSeek / OpenAI · Fish Audio voices · Stripe + Alipay / WeChat Pay · Cloudflare R2 · Vercel cron</dd></div>
         <div><dt>Games</dt><dd>Lateral Soup · Cthulhu · Whodunit · Bloodbound · Cat Curse · Truth or Dare · Storyteller · The Market · D&amp;D</dd></div>
       </dl>
     </div>
@@ -286,11 +285,59 @@
     <p class="note reveal">Plus: a sign-in flow that merges anonymous play history into the real account, an operator analytics panel, a changelog panel inside the app, SEO pages for every puzzle, and a bilingual blog fed by a daily job.</p>
   </section>
 
-  <!-- ============ 09 LEARNED ============ -->
+  <!-- ============ 09 THE WALL · KEEPERS ============ -->
+  <style>
+  .w3-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:64px}
+  .w3-cards>div{padding:24px 24px 26px}
+  .w3-cards em{display:block;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-style:normal;margin-bottom:14px}
+  .w3-cards h3{font-size:clamp(18px,1.4vw,21px);font-weight:500;letter-spacing:-.02em;margin:0 0 10px}
+  .w3-cards p{margin:0;color:var(--text-2);font-size:14.5px;line-height:1.6}
+  .w3-ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+  .w3-ba .ba p b{color:var(--text);font-weight:500}
+  .w3-trade{margin-top:16px;padding:24px 26px;display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start;border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+  .w3-trade__k{font:500 10px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .w3-trade p{margin:0;color:var(--text-2);line-height:1.65;font-size:clamp(15px,1.1vw,17px)}
+  .thread3{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:40px}
+  .thread3 span{font:500 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:6px}
+  .thread3 a{padding:10px 16px;border-radius:999px;border:1px solid var(--line-2);font-size:13px;color:var(--text-2);transition:border-color .3s,color .3s}
+  .thread3 a:hover,.thread3 a.is-here{border-color:var(--accent);color:var(--text)}
+  @media (max-width:860px){.w3-cards,.w3-ba{grid-template-columns:1fr}.w3-trade{grid-template-columns:1fr;gap:12px}}
+  </style>
+  <section class="c-sec" id="keepers" data-stop data-chapter="The wall">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>09</b> — The wall · December 2026</span>
+        <h2 class="sec-title split">I thought AI could replace the Keeper. <em>The Keepers disagreed.</em></h2>
+      </div>
+      <p class="sec-lede reveal">MystNight started from a bet: an AI can run a tabletop night as well as a person. To find players, I went where they already play &mdash; tabletop RPG groups &mdash; and talked with Keepers (the person who runs a Call of Cthulhu game) and their players, in their groups and face to face. Many pushed back hard. Not because the AI played badly, but because of what it was replacing.</p>
+    </div>
+    <div class="w3-cards">
+      <div class="glass reveal" style="--d:0"><em>What I heard · 01</em><h3>&ldquo;AI writing feels generic.&rdquo;</h3><p>A game that lives on atmosphere can&rsquo;t afford clich&eacute;d, people-pleasing prose. They were worried the story itself would get worse.</p></div>
+      <div class="glass reveal" style="--d:1"><em>What I heard · 02</em><h3>&ldquo;Rolling the dice is the fun.&rdquo;</h3><p>Typing the roll and watching it land is a ritual, not friction. Automating it away felt like taking part of the game.</p></div>
+      <div class="glass reveal" style="--d:2"><em>What I heard · 03</em><h3>&ldquo;We already have tools that work.&rdquo;</h3><p>Groups run games with free dice bots everyone already knows. To them, switching cost more than it saved.</p></div>
+    </div>
+    <div class="w3-trade glass reveal" style="margin-top:56px">
+      <span class="w3-trade__k">The reframe</span>
+      <p>I stopped arguing for &ldquo;AI host&rdquo; and split it into two problems. <b>Telling the story</b> is the part people come for, so it stays human. <b>The bookkeeping</b> that slows every table down &mdash; dice math, sanity and HP, rule lookups, character sheets &mdash; is where AI can help quietly, without anyone having to trust it with the story.</p>
+    </div>
+    <div class="w3-ba">
+      <div class="ba ba--before glass reveal" style="--d:0"><span class="ba__k"><i></i>Before</span><p><b>The AI is the Keeper.</b> Every game is hosted by the AI; people join a table it runs. Great for two friends on a Tuesday night. A non-starter for groups that already have a Keeper they love.</p></div>
+      <div class="ba ba--after glass reveal" style="--d:1"><span class="ba__k"><i></i>After · Dec 11&ndash;12</span><p><b>You&rsquo;re the Keeper, and it&rsquo;s free.</b> A human-hosted mode for murder mysteries and Call of Cthulhu. The host gets the handbook; the table handles the rest: character creation under the Keeper&rsquo;s own rules, players rolling their own dice, secret rolls, private notes to the Keeper, clues sent into everyone&rsquo;s notebook, maps and handouts on the table. AI help is one small icon, used only when asked. Players can upload their own scenarios for others to run.</p></div>
+    </div>
+    <p class="note reveal">The human-hosted mode is free, and it shipped on December 12, so it&rsquo;s too early for numbers. The next test is the honest one: getting a skeptical Keeper to run a single session, because playing once explains it better than any pitch.</p>
+    <nav class="thread3 reveal" aria-label="The same habit in my other products">
+      <span>The same habit, three products</span>
+      <a href="lumifinch.html#walls" data-transition>Lumifinch · the account wall</a>
+      <a href="linger.html#data" data-transition>Linger · when the data disagreed</a>
+      <a href="#keepers" class="is-here">MystNight · when players said no to AI</a>
+    </nav>
+  </section>
+
+  <!-- ============ 10 LEARNED ============ -->
   <section class="c-sec statement" data-stop data-chapter="What I learned">
-    <span class="eyebrow reveal"><b>09</b> — What I learned</span>
+    <span class="eyebrow reveal"><b>10</b> — What I learned</span>
     <p class="scrub">The first version proved an AI could host a fair game. <em>Everything after was about why anyone would come back</em> — and making the night ready before they did.</p>
-    <p class="sec-lede reveal">Generation is the easy part now. The design work is in what you generate ahead of time, what you never let the model decide, and what makes tonight different from last night.</p>
+    <p class="sec-lede reveal">Generation is the easy part now. The design work is in what you generate ahead of time, what you never let the model decide, and what makes tonight different from last night &mdash; and in noticing when people don&rsquo;t want the AI in the room at all, then finding the part of the job they&rsquo;d gladly hand it.</p>
   </section>
 
   <!-- ============ NEXT ============ -->
@@ -321,7 +368,7 @@
 
 <noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
 <script src="../js/vendor/lenis.min.js"></script>
-<script type="module" src="../js/cases/mystnight.js?v=2"></script>
+<script type="module" src="../js/cases/mystnight.js?v=3"></script>
 <script>
 /* "▶ Listen" on a game card jumps to the voice chapter and plays it */
 document.querySelectorAll('[data-go-listen]').forEach(b => b.addEventListener('click', () => {

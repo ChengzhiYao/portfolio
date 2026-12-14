@@ -3,11 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Lumifinch 光雀 · Early version — Jestaz Yao</title>
-<meta name="description" content="Lumifinch 光雀 — an early-version product I named, branded and built. Brand preview and origin story; the full case study is locked until real families have used it." />
-<meta name="robots" content="noindex" />
+<title>Lumifinch 光雀 · Two walls in the first week — Jestaz Yao</title>
+<meta name="description" content="Lumifinch 光雀 — a bilingual learning product for families. How I found the first parents, the two walls I hit in week one, and the trade-offs I made to get past them." />
 <meta name="theme-color" content="#050507" />
-<meta property="og:title" content="Lumifinch 光雀 · Early version — Jestaz Yao" />
+<meta property="og:title" content="Lumifinch 光雀 · Two walls in the first week — Jestaz Yao" />
 <meta property="og:image" content="https://jestazyao.com/site-media/lumifinch/brand.jpg" />
 <meta property="og:image:width" content="1440" />
 <meta property="og:image:height" content="900" />
@@ -69,14 +68,25 @@
 .lf-steps em{display:block;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-style:normal;margin-bottom:14px}
 .lf-steps b{display:block;font-size:18px;font-weight:500;letter-spacing:-.02em;margin-bottom:8px}
 .lf-steps p{margin:0;color:var(--text-2);font-size:14.5px;line-height:1.55}
-.lf-locked{position:relative;margin-top:56px;border-radius:22px;overflow:hidden;border:1px solid var(--line-2)}
-.lf-locked img{width:100%;display:block;opacity:.55}
-.lf-locked__card{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(60% 70% at 50% 50%,rgba(5,5,7,.55),rgba(5,5,7,.2))}
-.lf-locked__inner{max-width:520px;text-align:center;padding:30px 30px 26px;border-radius:22px}
-.lf-locked__inner svg{color:var(--accent)}
-.lf-locked__inner h3{font-size:clamp(22px,2.2vw,30px);font-weight:500;letter-spacing:-.03em;margin:14px 0 10px}
-.lf-locked__inner p{color:var(--text-2);line-height:1.6;margin:0 0 18px}
-@media (max-width:860px){.lf-brand{grid-template-columns:1fr}.lf-steps{grid-template-columns:1fr 1fr}.lf-locked img{min-height:460px;object-fit:cover}}
+.lf-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:64px}
+.lf-cards--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lf-cards>div{padding:24px 24px 26px}
+.lf-cards em{display:block;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-style:normal;margin-bottom:14px}
+.lf-cards h3{font-size:clamp(18px,1.4vw,21px);font-weight:500;letter-spacing:-.02em;margin:0 0 10px}
+.lf-cards p{margin:0;color:var(--text-2);font-size:14.5px;line-height:1.6}
+.lf-ba{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:64px}
+.lf-ba .ba p b{color:var(--text);font-weight:500}
+.lf-trade{margin-top:16px;padding:24px 26px;display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start;border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.lf-trade__k{font:500 10px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.lf-trade p{margin:0;color:var(--text-2);line-height:1.65;font-size:clamp(15px,1.1vw,17px)}
+.thread3{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:40px}
+.thread3 span{font:500 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:6px}
+.thread3 a{padding:10px 16px;border-radius:999px;border:1px solid var(--line-2);font-size:13px;color:var(--text-2);transition:border-color .3s,color .3s}
+.thread3 a:hover,.thread3 a.is-here{border-color:var(--accent);color:var(--text)}
+@media (max-width:1100px){.lf-cards--4{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.lf-cards,.lf-ba{grid-template-columns:1fr}.lf-trade{grid-template-columns:1fr;gap:12px}}
+@media (max-width:520px){.lf-cards--4{grid-template-columns:1fr}}
+@media (max-width:860px){.lf-brand{grid-template-columns:1fr}.lf-steps{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.lf-steps{grid-template-columns:1fr}}
 </style>
 
@@ -85,22 +95,22 @@
   <!-- ============ HERO ============ -->
   <header class="c-hero" data-stop="top" data-chapter="Overview">
     <div class="c-hero__eyebrow reveal" style="--d:0">
-      <span class="chip"><span class="led"></span>Live · lumifinch.com · first version Dec 9, 2026</span>
-      <span class="chip chip--ghost">Early version · testing with parents</span>
+      <span class="chip"><span class="led"></span>Live · lumifinch.com · since Dec 9, 2026</span>
+      <span class="chip chip--ghost">Week one · real families, real walls</span>
     </div>
     <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Lumifinch</span></span></h1>
     <p class="c-hero__sub reveal" style="--d:3">光雀 — <em>a guiding light for every child&rsquo;s learning.</em></p>
     <div class="c-hero__grid">
       <div class="reveal" style="--d:4">
-        <p class="c-hero__lede">A parent I know asked me for help keeping her children&rsquo;s learning on track. I said yes — and used the months between jobs to build it properly. I named it, drew the bird, wrote the voice and built the product end to end. <strong>This page is a preview:</strong> the brand and where it came from. The full case study stays locked until real families have used it long enough to show something true.</p>
+        <p class="c-hero__lede">A parent I know asked me for help keeping her children&rsquo;s learning on track. I said yes, and built a bilingual learning product for families: I named it, drew the bird, wrote its voice and shipped it. <strong>Then real families used it, and I hit two walls in the first week.</strong> This is how I found the first parents, where they stopped, and what I changed &mdash; including what I gave up to get past each wall.</p>
         <div class="c-hero__ctas">
           <a class="btn btn--solid" href="https://lumifinch.com" target="_blank" rel="noopener">Visit lumifinch.com ↗</a>
-          <a class="btn" href="#locked">Why it&rsquo;s locked</a>
+          <a class="btn" href="#walls">Jump to the walls</a>
         </div>
       </div>
       <dl class="c-meta reveal" style="--d:5">
-        <div><dt>Role</dt><dd>Product Designer &amp; Builder (independent project) — naming, brand, illustration, voice, UX and the build, made with AI coding tools.</dd></div>
-        <div><dt>Status</dt><dd>Early version, live since December 9, 2026. Being tested with a small group of parents.</dd></div>
+        <div><dt>Role</dt><dd>Founder &amp; product designer (independent project) — naming, brand, illustration, voice, UX, partnerships, and shipping it with AI tools.</dd></div>
+        <div><dt>Status</dt><dd>Live since December 9, 2026. Four real families and two education partners in week one.</dd></div>
         <div><dt>Languages</dt><dd>English and 中文, one product.</dd></div>
         <div><dt>Principles</dt><dd>Private to the family you invite. No ads.</dd></div>
       </dl>
@@ -170,26 +180,87 @@
     </ol>
   </section>
 
-  <!-- ============ LOCKED ============ -->
-  <section class="c-sec" id="locked" data-stop data-chapter="Early version">
+  <!-- ============ FINDING USERS ============ -->
+  <section class="c-sec" id="users" data-stop data-chapter="Finding users">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>04</b> — Early version</span>
-        <h2 class="sec-title split">Shipped. <em>Not proven yet.</em></h2>
+        <span class="eyebrow reveal"><b>04</b> — Finding the first families</span>
+        <h2 class="sec-title split">No ad budget. <em>So I went where parents already trust someone.</em></h2>
       </div>
-      <p class="sec-lede reveal">The first version went live on December 9, 2026, and a small group of parents is using it now. I&rsquo;d rather show you real behaviour than a polished story about a product nobody has lived with — so the process, the decisions and the hard problems stay here, locked, until there&rsquo;s evidence.</p>
+      <p class="sec-lede reveal">Parents don&rsquo;t try a learning app because an ad told them to. They try what a teacher, or another parent, recommends. So instead of chasing sign-ups one at a time, I went looking for the people parents already listen to &mdash; and made every channel measurable, so I&rsquo;d know which one actually worked.</p>
     </div>
-    <div class="lf-locked reveal">
-      <img src="../site-media/lumifinch/peek.jpg" alt="" aria-hidden="true" />
-      <div class="lf-locked__card">
-        <div class="lf-locked__inner glass">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          <h3>Full case study — locked</h3>
-          <p>Opens once the first families have real weeks of use behind them. Want the walkthrough sooner? I&rsquo;m happy to show it live in an interview.</p>
-          <a class="btn btn--solid" href="mailto:yxhzdm@gmail.com?subject=Lumifinch%20walkthrough">Ask for a walkthrough</a>
-        </div>
+    <div class="lf-cards">
+      <div class="glass reveal" style="--d:0"><em>Partners</em><h3>A test-prep center and a nonprofit</h3><p>Two education partners agreed to recommend it. Each got its own sign-up link, so I could see exactly which families each one brought, plus a short subtitled video made to loop on the TV in their lobby.</p></div>
+      <div class="glass reveal" style="--d:1"><em>Communities</em><h3>Parent forums, content first</h3><p>Most parent communities ban promotion, and they should. I posted things worth reading on their own and kept the product out of the headline.</p></div>
+      <div class="glass reveal" style="--d:2"><em>Front door</em><h3>A free test instead of a pitch</h3><p>A 15-minute practice test with an honest diagnosis and a four-week plan, live since December 13. No made-up &ldquo;predicted score&rdquo;. Posters carry their own QR code, so even paper is tracked.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ WALL 1 · ACCOUNTS ============ -->
+  <section class="c-sec" id="walls" data-stop data-chapter="Wall · accounts">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>05</b> — The wall · the person who signs up isn&rsquo;t the one who learns</span>
+        <h2 class="sec-title split">Parents signed up. <em>Their children never arrived.</em></h2>
       </div>
+      <p class="sec-lede reveal">My first design followed the textbook: a parent account, and a separate account for each child, with proper consent for under-13s. It was clean on paper. In practice, most families stopped halfway &mdash; and their children&rsquo;s dashboards showed zero questions answered. The design asked a busy parent for five steps on two devices at the exact moment they were most curious.</p>
     </div>
+    <div class="lf-ba">
+      <div class="ba ba--before glass reveal" style="--d:0"><span class="ba__k"><i></i>Before · Dec 9</span><p><b>Two accounts, two devices.</b> Parent signs up &rarr; adds a child &rarr; confirms consent with a small refundable card check &rarr; child scans a code &rarr; child logs in on their own phone. Only then does anyone see a question.</p></div>
+      <div class="ba glass reveal" style="--d:1"><span class="ba__k"><i></i>First try · Dec 12</span><p><b>Small fixes.</b> A plain &ldquo;why a card?&rdquo; explanation, a preview of the first lesson, a reminder email the next day. They helped at the edges. The step itself was the problem.</p></div>
+      <div class="ba ba--after glass reveal" style="--d:2"><span class="ba__k"><i></i>After · Dec 14</span><p><b>Start right here.</b> One button on the parent&rsquo;s home screen: &ldquo;Let your child start now on this device.&rdquo; A banner shows whose progress is being saved and the way back. If a parent opens a lesson, it asks whether the child is the one doing it, so nothing lands in the wrong place.</p></div>
+    </div>
+    <div class="lf-trade glass reveal">
+      <span class="lf-trade__k">The trade-off</span>
+      <p>I gave up the tidy model where every child has their own login first. Shared devices are messier to design for &mdash; but a messy start beats a clean one nobody finishes. The child&rsquo;s own account still exists; it just isn&rsquo;t the first thing a family has to do.</p>
+    </div>
+  </section>
+
+  <!-- ============ WALL 2 · PARTNERS ============ -->
+  <section class="c-sec" data-stop data-chapter="Wall · tutoring centers">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>06</b> — The second wall · a partner isn&rsquo;t a big parent</span>
+        <h2 class="sec-title split">A tutoring center asks different questions. <em>So it got its own interface.</em></h2>
+      </div>
+      <p class="sec-lede reveal">When the test-prep center first opened Lumifinch, they hit a wall I had built myself: there was nothing to look at until you added a child. And their questions weren&rsquo;t a parent&rsquo;s. Teachers wanted to judge the content before recommending it. The owner wanted to know whether it was working &mdash; without seeing anyone&rsquo;s child. Before building anything, I asked what the real experience problem was under each request.</p>
+    </div>
+    <div class="lf-cards lf-cards--4">
+      <div class="glass reveal" style="--d:0"><em>Within a day</em><h3>Browse before you commit</h3><p>An exam catalog anyone can explore before signing up or adding a child &mdash; built from the center director&rsquo;s first feedback.</p></div>
+      <div class="glass reveal" style="--d:1"><em>For teachers</em><h3>Review accounts</h3><p>Teachers jump between grades 3&ndash;12 and flag a problem from the exact screen: wrong explanation, wrong answer, awkward translation, voice or animation, difficulty.</p></div>
+      <div class="glass reveal" style="--d:2"><em>For the owner</em><h3>A dashboard with no names</h3><p>Families referred, paying, active, children and questions answered &mdash; never a child&rsquo;s name or answers. Plus their own link and sponsorship codes.</p></div>
+      <div class="glass reveal" style="--d:3"><em>For me</em><h3>Honest counting</h3><p>Partner and test accounts are kept out of every number, so a partner trying the product never looks like growth.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ WHERE IT STANDS ============ -->
+  <section class="c-sec" data-stop data-chapter="Where it stands">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>07</b> — Where it stands · December 14, 2026</span>
+        <h2 class="sec-title split">Small, and <em>counted honestly.</em></h2>
+      </div>
+      <p class="sec-lede reveal">One week in, these are the real numbers, with my own test accounts removed. The account change shipped today, so it&rsquo;s too early to say whether it worked. The one number I&rsquo;m watching next: how many families get a child to answer a first question.</p>
+    </div>
+    <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
+      <div class="c-stat glass reveal" style="--d:0"><b>4</b><span>Real families · test accounts removed</span></div>
+      <div class="c-stat glass reveal" style="--d:1"><b>2</b><span>Partners · a test-prep center, a nonprofit</span></div>
+      <div class="c-stat glass reveal" style="--d:2"><b>3&ndash;12</b><span>Grades · English and 中文</span></div>
+      <div class="c-stat glass reveal" style="--d:3"><b>5<b>1&nbsp;wk</b><span>From first version to two redesigns</span>nbsp;days</b><span>From launch to the account redesign</span></div>
+    </div>
+  </section>
+
+  <!-- ============ LEARNED ============ -->
+  <section class="c-sec statement" data-stop data-chapter="What I learned">
+    <span class="eyebrow reveal"><b>08</b> — What I learned</span>
+    <p class="scrub">Every wall looked like a growth problem. <em>Each one turned out to be a design problem.</em></p>
+    <p class="sec-lede reveal">The person who signs up isn&rsquo;t always the person who uses it, and a partner isn&rsquo;t just a bigger customer. I&rsquo;d rather ship, watch where people stop, and redesign that step within days than polish a flow nobody finishes.</p>
+    <nav class="thread3 reveal" aria-label="The same habit in my other products">
+      <span>The same habit, three products</span>
+      <a href="#walls" class="is-here">Lumifinch · the account wall</a>
+      <a href="linger.html#data" data-transition>Linger · when the data disagreed</a>
+      <a href="mystnight.html#keepers" data-transition>MystNight · when players said no to AI</a>
+    </nav>
   </section>
 
   <!-- ============ NEXT ============ -->
@@ -218,6 +289,6 @@
 
 <noscript><style>.arrive,.curtain,.cursor{display:none!important}</style></noscript>
 <script src="../js/vendor/lenis.min.js"></script>
-<script type="module" src="../js/cases/lumifinch.js?v=1"></script>
+<script type="module" src="../js/cases/lumifinch.js?v=2"></script>
 </body>
 </html>

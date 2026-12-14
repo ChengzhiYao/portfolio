@@ -120,41 +120,60 @@ const restraint = compose([
 ]);
 
 /* ---- stops: 1 hero · 1 film · 6 system · 4 build log · engine · findings · growing · checked · scaling · learned · next ---- */
+/* 04 · would she lie? what she says (outer shell) vs what she feels (a lit core, off-centre) */
+const halo = (r = 2.8, m = 1) => () => [...onSphere(r + rnd() * .7), m];
+const mask = compose([
+  [.5, () => [...onSphere(1.35), 2]],
+  [.3, () => [...add(inBall(.5), [.45, .2, .3]), 4]],
+  [.2, halo(2.9)],
+]);
+
+/* 08 · the data: a field of messages, the ones sent into silence lit and fading */
+const field = compose([
+  [.62, () => { const x = -3 + rnd() * 6, y = -1.3 + rnd() * 2.6; return [x, y, gauss() * .15, x > 1.2 ? 4 : 2]; }],
+  [.14, () => [1.2 + gauss() * .01, -1.5 + rnd() * 3, 0, 1]],
+  [.12, () => { const t = rnd(); return [-3 + t * 6, -1.25 + .2 * Math.sin(t * 9), .1, 1]; }],
+  [.12, halo(3.1)],
+]);
+
 const forms = [
   home[FORM_INDEX.linger], helix,
+  engine, findings, twins, mask, population,
   pipeline, pipeline, pipeline, pipeline, pipeline, pipeline,
   quiet, voice, noAddress, shield,
-  engine, findings, twins, population, database, restraint,
+  field, database, restraint,
   home[FORM_INDEX.mystnight],
 ];
-const keys = [null, null, 'pipe', 'pipe', 'pipe', 'pipe', 'pipe', 'pipe', null, null, null, null, null, null, null, null, null, null, null];
+const keys = forms.map((_, i) => (i >= 7 && i <= 12 ? 'pipe' : null));
 const sysCam = k => [-.32 + k * .07, .1, 4.6, 1.35 - NODE_X(k), .05];
 const cams = [
   [1.30, .10, 6.4, 1.85, .25],   // hero — same angle the homepage used for Linger
   [1.75, .14, 7.0, 0, .2],       // film
-  sysCam(0), sysCam(1), sysCam(2), sysCam(3), sysCam(4), sysCam(5),
-  [0.30, .10, 7.0, 1.95, .35], [0.85, .06, 6.8, 1.95, .35], [1.40, .10, 7.0, 1.95, .35], [1.95, .08, 7.0, 1.95, .35],
-  [2.55, .3, 7.0, 1.6, .7],      // engine
-  [3.10, .08, 7.2, 0, .9],       // findings
-  [3.38, .16, 7.0, 1.7, .35],    // growing — twins
-  [3.62, .05, 7.0, 1.75, .3],    // checked against people
-  [3.90, .12, 7.2, 1.7, .45],    // scaling
-  [4.30, .06, 6.8, 1.8, .2],     // learned
-  [1.90 + TAU, .20, 7.3, 1.9, .25], // next → Meridian, from the homepage angle
+  [2.55, .3, 7.0, 1.6, .7],      // 01 engine
+  [3.10, .08, 7.2, 0, .9],       // 02 findings
+  [3.38, .16, 7.0, 1.7, .35],    // 03 growing — twins
+  [3.55, .10, 6.6, 1.7, .35],    // 04 would she lie?
+  [3.62, .05, 7.0, 1.75, .3],    // 05 checked against people
+  sysCam(0), sysCam(1), sysCam(2), sysCam(3), sysCam(4), sysCam(5), // 06 the system
+  [0.30, .10, 7.0, 1.95, .35], [0.85, .06, 6.8, 1.95, .35], [1.40, .10, 7.0, 1.95, .35], [1.95, .08, 7.0, 1.95, .35], // 07 build log
+  [2.30, .06, 7.6, 1.6, .4],     // 08 the data
+  [3.90, .12, 7.2, 1.7, .45],    // 09 scaling
+  [4.30, .06, 6.8, 1.8, .2],     // 10 learned
+  [1.90 + TAU, .20, 7.3, 1.9, .25], // next → MystNight
 ];
 const ROSE = ['#FFB5C8', '#FFE3C4'];
 const pals = [
   ROSE, ['#FFB5C8', '#B9A4FF'],
+  ['#D4B86A', '#FFB5C8'], ['#F1DEA4', '#FFB5C8'], ['#FFB5C8', '#8FB0FF'], ['#FFC9D6', '#B9A4FF'], ['#E6ECFF', '#FFB5C8'],
   ...Array(6).fill(['#FFD6E0', '#D4B86A']),
   ['#FFB5C8', '#FFFFFF'], ['#FFC9D6', '#D4B86A'], ['#FF8FA3', '#FFE3C4'], ['#FFB5C8', '#FFFFFF'],
-  ['#D4B86A', '#FFB5C8'], ['#F1DEA4', '#FFB5C8'], ['#FFB5C8', '#8FB0FF'], ['#E6ECFF', '#FFB5C8'], ['#FFB5C8', '#8FB0FF'], ROSE,
-  ['#8FB0FF', '#E6ECFF'],
+  ['#FFB5C8', '#D4B86A'], ['#FFB5C8', '#8FB0FF'], ROSE,
+  ['#B9A4FF', '#FF7C8A'],
 ];
 const camFor = (i, c, small) => {
   if (!small) return c;
-  if (i >= 2 && i <= 7) { c[2] = 5.6; c[3] = -NODE_X(i - 2); c[4] = .95; return c; }
+  if (i >= 7 && i <= 12) { c[2] = 5.6; c[3] = -NODE_X(i - 7); c[4] = .95; return c; }
   c[2] *= 1.45; c[3] *= .05; c[4] = 1.0; return c;
 };
 
-pals[pals.length - 1] = ['#B9A4FF', '#FF7C8A']; // next case
 runCase({ forms, keys, cams, pals, camFor });
