@@ -119,7 +119,7 @@ const restraint = compose([
   [.4, glyph(g => { const S = 384; [.32, .5, .68].forEach(x => { g.beginPath(); g.arc(S * x, S * .48, S * .05, 0, TAU); g.fill(); }); }, { scale: 3.4, depth: .1, edge: .4, mode: 4 })],
 ]);
 
-/* ---- stops: 1 hero · 1 film · 6 system · 4 build log · engine · findings · growing · checked · scaling · learned · next ---- */
+/* ---- stops: 1 hero · 1 film · 6 system · 4 build log · engine · findings · growing · checked · data · first yes · scaling · learned · next ---- */
 /* 04 · would she lie? what she says (outer shell) vs what she feels (a lit core, off-centre) */
 const halo = (r = 2.8, m = 1) => () => [...onSphere(r + rnd() * .7), m];
 const mask = compose([
@@ -136,12 +136,20 @@ const field = compose([
   [.12, halo(3.1)],
 ]);
 
+/* 09 · the first yes: forty messages climbing, the fortieth lit, and the one who stayed */
+const forty = compose([
+  [.55, () => { const k = (rnd() * 40) | 0, t = k / 39, x = -2.6 + t * 5.2, y = -1.1 + 1.9 * Math.pow(t, 1.6); return [...add(inBall(.05 + .02 * t), [x, y, 0]), k === 39 ? 4 : 2]; }],
+  [.2, () => [...add(inBall(.32), [2.6, .8, 0]), 4]],
+  [.13, () => { const t = rnd(); return [...jit([-2.6 + t * 5.2, -1.1 + 1.9 * Math.pow(t, 1.6), 0], .008), 0]; }],
+  [.12, halo(3.0)],
+]);
+
 const forms = [
   home[FORM_INDEX.linger], helix,
   engine, findings, twins, mask, population,
   pipeline, pipeline, pipeline, pipeline, pipeline, pipeline,
   quiet, voice, noAddress, shield,
-  field, database, restraint,
+  field, forty, database, restraint,
   home[FORM_INDEX.mystnight],
 ];
 const keys = forms.map((_, i) => (i >= 7 && i <= 12 ? 'pipe' : null));
@@ -157,8 +165,9 @@ const cams = [
   sysCam(0), sysCam(1), sysCam(2), sysCam(3), sysCam(4), sysCam(5), // 06 the system
   [0.30, .10, 7.0, 1.95, .35], [0.85, .06, 6.8, 1.95, .35], [1.40, .10, 7.0, 1.95, .35], [1.95, .08, 7.0, 1.95, .35], // 07 build log
   [2.30, .06, 7.6, 1.6, .4],     // 08 the data
-  [3.90, .12, 7.2, 1.7, .45],    // 09 scaling
-  [4.30, .06, 6.8, 1.8, .2],     // 10 learned
+  [3.05, .10, 7.0, 1.5, .4],     // 09 the first yes
+  [3.90, .12, 7.2, 1.7, .45],    // 10 scaling
+  [4.30, .06, 6.8, 1.8, .2],     // 11 learned
   [1.90 + TAU, .20, 7.3, 1.9, .25], // next → MystNight
 ];
 const ROSE = ['#FFB5C8', '#FFE3C4'];
@@ -167,7 +176,7 @@ const pals = [
   ['#D4B86A', '#FFB5C8'], ['#F1DEA4', '#FFB5C8'], ['#FFB5C8', '#8FB0FF'], ['#FFC9D6', '#B9A4FF'], ['#E6ECFF', '#FFB5C8'],
   ...Array(6).fill(['#FFD6E0', '#D4B86A']),
   ['#FFB5C8', '#FFFFFF'], ['#FFC9D6', '#D4B86A'], ['#FF8FA3', '#FFE3C4'], ['#FFB5C8', '#FFFFFF'],
-  ['#FFB5C8', '#D4B86A'], ['#FFB5C8', '#8FB0FF'], ROSE,
+  ['#FFB5C8', '#D4B86A'], ['#FFE3C4', '#FFB5C8'], ['#FFB5C8', '#8FB0FF'], ROSE,
   ['#B9A4FF', '#FF7C8A'],
 ];
 const camFor = (i, c, small) => {
