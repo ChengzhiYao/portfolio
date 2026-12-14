@@ -70,6 +70,10 @@
 .lf-steps p{margin:0;color:var(--text-2);font-size:14.5px;line-height:1.55}
 .lf-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:64px}
 .lf-cards--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lf-cards--5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lf-steps--loop{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px}
+@media (max-width:1100px){.lf-cards--5{grid-template-columns:repeat(3,minmax(0,1fr))}.lf-steps--loop{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.lf-cards--5,.lf-steps--loop{grid-template-columns:1fr}}
 .lf-log{margin:64px 0 0;padding:0;display:grid;gap:10px}
 .lf-log li{list-style:none;display:grid;grid-template-columns:120px 170px minmax(0,1fr);gap:24px;align-items:center;padding:18px 22px;border-radius:16px}
 .lf-log time{font:500 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
@@ -217,11 +221,36 @@
     </ol>
   </section>
 
+  <!-- ============ ARCHITECTURE ============ -->
+  <section class="c-sec" id="system" data-stop data-chapter="How it fits">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>05</b> — Product architecture</span>
+        <h2 class="sec-title split">Five kinds of people, one product. <em>Each sees only what they need.</em></h2>
+      </div>
+      <p class="sec-lede reveal">The hardest design work wasn&rsquo;t a screen. It was deciding who the product is for, what each of them is allowed to see, and how one family&rsquo;s week flows through it. Everything else hangs off that map.</p>
+    </div>
+    <div class="lf-cards lf-cards--5">
+      <div class="glass reveal" style="--d:0"><em>Parent</em><h3>Sees the whole family</h3><p>Each child&rsquo;s progress, the plan, what needs them this week, the membership.</p></div>
+      <div class="glass reveal" style="--d:1"><em>Child</em><h3>Sees today</h3><p>Today&rsquo;s lesson and practice, and a bird that grows as they learn.</p></div>
+      <div class="glass reveal" style="--d:2"><em>Teacher</em><h3>Sees the content</h3><p>Every grade, with a button to flag a problem from the exact screen.</p></div>
+      <div class="glass reveal" style="--d:3"><em>Partner</em><h3>Sees results, not children</h3><p>Families referred, active and paying. Never a child&rsquo;s name or answers.</p></div>
+      <div class="glass reveal" style="--d:4"><em>Me</em><h3>Sees what&rsquo;s real</h3><p>Real families only, learning outcomes over time, errors and parents&rsquo; suggestions.</p></div>
+    </div>
+    <ol class="lf-steps lf-steps--loop">
+      <li class="glass reveal"><em>Find</em><b>Trusted first</b><p>A partner&rsquo;s link, the free test, a poster&rsquo;s QR code &mdash; each one counted separately.</p></li>
+      <li class="glass reveal"><em>Start</em><b>One device is enough</b><p>The parent signs up; the child can start right there.</p></li>
+      <li class="glass reveal"><em>Learn</em><b>Lessons, practice, tests</b><p>The plan only ever points inside the product.</p></li>
+      <li class="glass reveal"><em>See</em><b>Progress the parent can read</b><p>Reports in the app and a short weekly email.</p></li>
+      <li class="glass reveal"><em>Stay</em><b>A reason to continue</b><p>Membership for harder work, and invites that reward both families.</p></li>
+    </ol>
+  </section>
+
   <!-- ============ FINDING USERS ============ -->
   <section class="c-sec" id="users" data-stop data-chapter="Finding users">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>05</b> — Finding the first families</span>
+        <span class="eyebrow reveal"><b>06</b> — Finding the first families</span>
         <h2 class="sec-title split">No ad budget. <em>So I went where parents already trust someone.</em></h2>
       </div>
       <p class="sec-lede reveal">Parents don&rsquo;t try a learning app because an ad told them to. They try what a teacher, or another parent, recommends. So instead of chasing sign-ups one at a time, I went looking for the people parents already listen to &mdash; and made every channel measurable, so I&rsquo;d know which one actually worked.</p>
@@ -237,7 +266,7 @@
   <section class="c-sec" id="walls" data-stop data-chapter="Wall · accounts">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>06</b> — The wall · the person who signs up isn&rsquo;t the one who learns</span>
+        <span class="eyebrow reveal"><b>07</b> — The wall · the person who signs up isn&rsquo;t the one who learns</span>
         <h2 class="sec-title split">Parents signed up. <em>Their children never arrived.</em></h2>
       </div>
       <p class="sec-lede reveal">My first design followed the textbook: a parent account, and a separate account for each child, with proper consent for under-13s. It was clean on paper. In practice, most families stopped halfway &mdash; and their children&rsquo;s dashboards showed zero questions answered. The design asked a busy parent for five steps on two devices at the exact moment they were most curious.</p>
@@ -257,7 +286,7 @@
   <section class="c-sec" data-stop data-chapter="Wall · tutoring centers">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>07</b> — The second wall · a partner isn&rsquo;t a big parent</span>
+        <span class="eyebrow reveal"><b>08</b> — The second wall · a partner isn&rsquo;t a big parent</span>
         <h2 class="sec-title split">A tutoring center asks different questions. <em>So it got its own interface.</em></h2>
       </div>
       <p class="sec-lede reveal">When the test-prep center first opened Lumifinch, they hit a wall I had built myself: there was nothing to look at until you added a child. And their questions weren&rsquo;t a parent&rsquo;s. Teachers wanted to judge the content before recommending it. The owner wanted to know whether it was working &mdash; without seeing anyone&rsquo;s child. Before building anything, I asked what the real experience problem was under each request.</p>
@@ -274,7 +303,7 @@
   <section class="c-sec" data-stop data-chapter="Wide, then deep">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>08</b> — The third wall · a wide catalog with thin pages</span>
+        <span class="eyebrow reveal"><b>09</b> — The third wall · a wide catalog with thin pages</span>
         <h2 class="sec-title split">I stopped adding exams. <em>And made the ones I had worth coming back to.</em></h2>
       </div>
       <p class="sec-lede reveal">By day four, Lumifinch covered almost every test a New York family meets, from grade 3 state tests to AP. That looks great on a landing page. But a skill with only a handful of questions repeats itself by the second session, and a parent notices fast. So on day five I paused new subjects and turned to depth.</p>
@@ -295,7 +324,7 @@
   <section class="c-sec" data-stop data-chapter="Free vs paid">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>09</b> — The direction · December 13</span>
+        <span class="eyebrow reveal"><b>10</b> — The direction · December 13</span>
         <h2 class="sec-title split">Free to start. <em>Worth paying for to go further.</em></h2>
       </div>
       <p class="sec-lede reveal">I wanted Lumifinch to work for every family, including the ones who can&rsquo;t pay. A product that can&rsquo;t pay for itself won&rsquo;t be around for any of them. There had been a free tier and a membership since day three; on day six I decided clearly what each one is for, and aimed the paid side at one goal: helping a child reach the top score on the exam that matters to them.</p>
@@ -307,11 +336,32 @@
     </div>
   </section>
 
+  <!-- ============ RUNNING IT ============ -->
+  <section class="c-sec" data-stop data-chapter="Running it">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>11</b> — Running it after launch</span>
+        <h2 class="sec-title split">Shipping is day one. <em>Keeping it right is every day after.</em></h2>
+      </div>
+      <p class="sec-lede reveal">A product with real children in it can&rsquo;t quietly break. So from the first week I set up habits that run on their own and tell me where to look next, instead of waiting for a parent to complain.</p>
+    </div>
+    <div class="lf-cards lf-cards--4">
+      <div class="glass reveal" style="--d:0"><em>Watch</em><h3>Where real families get stuck</h3><p>Errors, slow screens and the same button tapped again and again are recorded, with names hidden. That is how I find the step to redesign.</p></div>
+      <div class="glass reveal" style="--d:1"><em>Check</em><h3>Before every release</h3><p>Every screen checked for readable contrast in both languages on phone and computer, and a check that no lesson ever becomes unreachable.</p></div>
+      <div class="glass reveal" style="--d:2"><em>Listen</em><h3>Two-way with parents</h3><p>A suggestion button in the app, honest parent reviews rewarded with free days, and teachers who flag problems from the screen.</p></div>
+      <div class="glass reveal" style="--d:3"><em>Follow up</em><h3>A few emails, each sent once</h3><p>A next-day nudge if a child hasn&rsquo;t started, a note before a trial ends, and a Sunday summary. Never more than the family needs.</p></div>
+    </div>
+    <div class="lf-trade glass reveal">
+      <span class="lf-trade__k">Cost and trust</span>
+      <p>Lumi&rsquo;s voice lines are made once and reused, so a replay costs nothing. No ads, no selling data, no tracking. Both are product decisions: a learning product for children has to stay cheap to run and easy to trust.</p>
+    </div>
+  </section>
+
   <!-- ============ WHERE IT STANDS ============ -->
   <section class="c-sec" data-stop data-chapter="Where it stands">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>10</b> — Where it stands · December 14, 2026</span>
+        <span class="eyebrow reveal"><b>12</b> — Where it stands · December 14, 2026</span>
         <h2 class="sec-title split">Small, and <em>counted honestly.</em></h2>
       </div>
       <p class="sec-lede reveal">One week in, these are the real numbers, with my own test accounts removed. The account change shipped today, so it&rsquo;s too early to say whether it worked. The one number I&rsquo;m watching next: how many families get a child to answer a first question.</p>
@@ -326,7 +376,7 @@
 
   <!-- ============ LEARNED ============ -->
   <section class="c-sec statement" data-stop data-chapter="What I learned">
-    <span class="eyebrow reveal"><b>11</b> — What I learned</span>
+    <span class="eyebrow reveal"><b>13</b> — What I learned</span>
     <p class="scrub">Every wall looked like a growth problem. <em>Each one turned out to be a design problem.</em></p>
     <p class="sec-lede reveal">Seven days taught me more than any brief could have. I&rsquo;d rather ship, watch where people stop, and redesign that step within days than polish a flow nobody finishes.</p>
     <div class="lf-cards lf-cards--4" style="text-align:left">
