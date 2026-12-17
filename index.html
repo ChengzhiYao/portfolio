@@ -18,19 +18,26 @@ dialog{color:#151515;background:#faf8f2;border:none;border-radius:6px;max-height
 @media(max-width:940px){#role{display:none}.in #card{bottom:100px;width:min(440px,93vw)}}
 @media(max-width:680px){header{top:16px}#home{font-size:18px;gap:4px}#home svg{width:26px}nav{gap:10px;font-size:12px;padding:4px}nav button:first-child{padding-left:6px}nav .black{padding:10px}nav button:nth-child(2){display:none}
 footer{bottom:17px}.bar #enter{width:117px}.bar button{padding:0 9px}.sound,#back{padding:14px 11px;font-size:12px}#tip{bottom:70px;font-size:11px}.pin{padding:9px;font-size:12px}#role{position:absolute;display:block;top:43px;left:4px;border:0;padding:0;font-size:12px}#role br,#role span{display:none}.in #card{padding:16px;bottom:90px}#desc{font-size:13px}#title{font-size:23px}#caption{font-size:9px}.links{gap:10px}dialog{padding:20px}}
-.fallback canvas,.fallback footer{display:none}.fallback{background:linear-gradient(130deg,lightblue,ivory);min-height:100vh} .fallback nav{pointer-events:auto} @media(max-height:520px){.in #card{bottom:10px;padding:10px;width:40vw}.in #desc{display:none}.in #title{font-size:18px}.in .bar{display:none}.in footer{justify-content:end}.pin{font-size:10px;padding:6px}header{top:10px}footer{bottom:9px}} </style></head><body>
+.fallback canvas,.fallback footer{display:none}.fallback{background:linear-gradient(130deg,lightblue,ivory);min-height:100vh} .fallback nav{pointer-events:auto} @media(max-height:520px){.in #card{bottom:10px;padding:10px;width:40vw}.in #desc{display:none}.in #title{font-size:18px}.in .bar{display:none}.in footer{justify-content:end}.pin{font-size:10px;padding:6px}header{top:10px}footer{bottom:9px}} 
+#artbtn,#inspectbar{pointer-events:auto;background:#fffdf8ee;border-radius:3px;padding:14px 16px;box-shadow:0 3px 12px #0002}#artbtn{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#inspectbar,.in #artbtn,.inspect #artbtn,.inspect footer .bar,.inspect .sound{display:none}
+.inspect #inspectbar{display:flex;gap:20px;margin:auto}
+.inspect #stage{cursor:grab}
+@media(max-width:795px){#artbtn{bottom:67px;font-size:12px;padding:11px 12px}}
+header .line{padding:6px 11px;background:#fffdf8ec;border-radius:3px} @media(max-width:680px){header .line{padding:4px 6px}#role{padding:3px 5px;background:#fffdf8ec;top:36px;left:0}}</style></head><body>
 <canvas id="stage" aria-label="An open-air exhibition of eight works. Use the arrow buttons to move between them."></canvas><div id="pins"></div>
 <header><div class="line"><button id="home" aria-label="Jestaz Yao home"><svg viewBox="0 0 40 38" fill="#ed3b0e"><path d="M2 3H15V22L4 35H0V25L6 19V9H2ZM17 3H26L29 11L34 3H40L30 21V35H22V21Z"/></svg>Jestaz Yao</button><div id="role">AI Product Designer<br><span>Queens, NY</span></div></div>
 <nav><button onclick="work()">Work index</button><button onclick="about()">About</button><a class="black" href="Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">Résumé ↗︎</a></nav></header>
 <footer><div class="bar"><button class="arr" id="prev" aria-label="Previous exhibit">←</button><button id="enter"><span id="count">01 / 08</span><span id="now">Linger</span></button><button class="arr" id="next" aria-label="Next exhibit">→</button></div>
-<div id="tip">↔ &nbsp; Drag to explore · Select a work</div>
+<button id="artbtn">00 &nbsp; The Unfinished Self &nbsp; ↗︎</button>
+<div id="inspectbar"><button id="exit">← Back</button><button id="detail">Detail +</button><button onclick="statement()">Artist note</button></div>
 <button class="sound" onclick="music()"><span>ılıllı</span><b id="track">Play Orphius</b></button><button id="back">× &nbsp; Courtyard</button></footer>
 <section id="card" aria-live="polite"><a id="case" class="black"></a><div class="mono" id="caption"></div><h1 id="title"></h1><p id="desc"></p></section>
 <dialog id="panel" aria-labelledby="heading"><button class="close" aria-label="Close" onclick="panel.close()">×</button><div id="content"></div></dialog>
 <audio id="audio" preload="none" src="https://media.orphiusmusic.com/orphius/songs/29/audio.m4a?r=1"></audio>
 <script>
 const panel=document.querySelector('dialog'),$=s=>document.querySelector(s),audio=$('#audio')
-function statement(){show('Courtyard · 00','One thread','<p>Three strands pass over and under each other. I move between product design, games and music in much the same way.</p><p>In Linger I decide how long a character waits before speaking. In MystNight it’s when to reveal a clue. In music I get to make the same decision in silence.</p><button class="primary" onclick="about()">About me →</button>')}
+function statement(){show('Sculpture · 00','The Unfinished Self','<p>I kept one side of this portrait rough. Each time I finish something, I can see a little more of what I still want to learn.</p><p>The red line is a nod to the music I make as Orphius. The same question follows me from music into design. When should the next note, the next clue, or the next message arrive?</p><button class="primary" onclick="about()">About me →</button>')}
 const projects=[
 ['Linger','AI companions','linger'],
 ['Lumifinch','Family learning','lumifinch'],

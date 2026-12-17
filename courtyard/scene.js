@@ -1,3 +1,4 @@
+import {portrait} from './plaster.mjs'
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 const $=id=>document.getElementById(id),PI=Math.PI,V=T.Vector3
@@ -36,14 +37,16 @@ for(let i=-8;i<=8;i++){box(scene,seam,i*2,.002,0,.009,.003,35,false);box(scene,s
 for(let r of [2.35,2.4,5.25]){let ring=mesh(scene,new T.RingGeometry(r,r+.023,140),ink,0,.007,0,false);ring.rotation.x=-PI/2}
 const hub=new T.Group();scene.add(hub)
 radial(hub,0,.012,0,5.2,5.2,.75)
-cyl(hub,ink,0,.095,0,1.84,.19)
-cyl(hub,cement,0,.315,0,1.96,.34)
-cyl(hub,metal,0,.508,0,1.77,.05)
-const red=mat(0xe52c0b,.235,.42)
-const knot=mesh(hub,new T.TorusKnotGeometry(1.04,.225,230,24,2,3),red,0,2.03,0)
-knot.rotation.set(.5,.45,-.32);knot.scale.set(1,1.02,1)
-hub.scale.setScalar(.725)
-radial(hub,0,.54,0,3.4,2.7,.5)
+cyl(hub,ink,0,.16,0,1.96,.32)
+cyl(hub,metal,0,.328,0,1.92,.016)
+const self=portrait()
+self.position.y=.337
+self.rotation.y=-.41
+hub.add(self);hub.scale.setScalar(.80)
+radial(hub,0,.34,0,3.9,3.6,.7)
+const bust=self.children[0]
+bust.material.color.set(0xd6ccbb)
+bust.material.envMapIntensity=.06
 const names=['Linger','MystNight','Demon Rising','ZERO','Orphius','Meridian','Director','Lumifinch']
 const subs=['AI COMPANIONS','INTERACTIVE FICTION','STRATEGY GAME','MOTION STUDY','ORIGINAL MUSIC','DESIGN SYSTEM','SUPPLY CHAIN AI','EDUCATION']
 const urls=['projects/linger.html','projects/mystnight.html','demon-rising/index.html','#zero','https://www.orphiusmusic.com','projects/meridian.html','projects/director.html','projects/lumifinch.html']
@@ -109,9 +112,11 @@ for(const m of [cement,ink,seam]){
  batch.castShadow=shadow;batch.receiveShadow=true;scene.add(batch)
  }}
 const stage=$('stage'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let examining=false,orbit=0,desired=0,tilt=0,dist=0
 let angle=0,goal=0,zoom=0,tz=0,drag=null,raf=0,prev=0,px=0,py=0,mx=0,my=0
 const mod=a=>(a%8+8)%8,active=()=>mod(Math.round(goal/step))
 function focus(i){
+ if(examining)leave()
  goal+=(((i-goal/step+12)%8+8)%8-4)*step
  tz=1;document.body.classList.add('in')
  $('caption').textContent='0'+(i+1)+'   /   '+subs[i];$('title').textContent=names[i];$('desc').textContent=descriptions[i]
@@ -119,25 +124,30 @@ function focus(i){
  draw()
 }
 $('case').onclick=e=>{if(active()===3){e.preventDefault();window.zero()}}
-function reset(){tz=0;goal=Math.round(goal/step)*step;document.body.classList.remove('in');draw()}
+function reset(){if(examining)leave();tz=0;goal=Math.round(goal/step)*step;document.body.classList.remove('in');draw()}
 $('back').onclick=reset
-function turn(d){if(tz)focus(mod(active()+d));else{goal=(Math.round(goal/step)+d)*step;draw()}}
+function turn(d){if(examining){desired+=d*.5;draw();return}if(tz)focus(mod(active()+d));else{goal=(Math.round(goal/step)+d)*step;draw()}}
 $('next').onclick=()=>turn(1);$('prev').onclick=()=>turn(-1)
 $('enter').onclick=()=>focus(active())
 $('home').onclick=()=>{reset();goal=Math.round(goal/PI/2)*2*PI;draw()}
 window.addEventListener('keydown',e=>{if($('panel').open)return;if(e.key==='Escape')reset();if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1)})
 const ray=new T.Raycaster()
-function pick(e){if(tz)return;ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),cam);return ray.intersectObjects([...targets,knot],false)[0]?.object}
-stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a:angle};stage.style.cursor='grabbing'}
+function pick(e){if(tz||examining)return;ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),cam);return ray.intersectObjects([...targets,bust],false)[0]?.object}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a:angle,orb:desired,ty:tilt};stage.style.cursor='grabbing'}
 stage.onpointermove=e=>{
+ if(examining&&drag){desired=drag.orb+(drag.x-e.clientX)*.009;tilt=Math.max(-.33,Math.min(.55,drag.ty+(e.clientY-drag.y)*.005));draw();return}
  if(drag){let dx=drag.x-e.clientX;if(Math.abs(dx)>7){if(tz)reset();goal=drag.a+dx/Math.max(300,innerWidth)*1.78;draw()}}
- else if(!reduced.matches&&e.pointerType==='mouse'){mx=(e.clientX/innerWidth-.5)*.52;my=(e.clientY/innerHeight-.5)*.26;draw();stage.style.cursor=pick(e)?'pointer':'grab'}
+ else if(!examining&&!reduced.matches&&e.pointerType==='mouse'){mx=(e.clientX/innerWidth-.5)*.52;my=(e.clientY/innerHeight-.5)*.26;draw();stage.style.cursor='grab'}
 }
-stage.onpointerup=e=>{if(!drag)return;let dx=drag.x-e.clientX,dragStart=drag.a;drag=null;stage.style.cursor='grab'
- if(Math.abs(dx)<8){let what=pick(e);if(what===knot)window.statement();else if(what)focus(what.userData.id);else if(tz)reset()}
+stage.onpointerup=e=>{if(!drag)return;if(examining){drag=null;stage.style.cursor='grab';return}let dx=drag.x-e.clientX,dragStart=drag.a;drag=null;stage.style.cursor='grab'
+ if(Math.abs(dx)<8){let what=pick(e);if(what===bust)inspect();else if(what)focus(what.userData.id);else if(tz)reset()}
  else{goal=(Math.abs(dx)>innerWidth*.12&&Math.round(goal/step)===Math.round(dragStart/step)?Math.round(dragStart/step)+Math.sign(dx):Math.round(goal/step))*step;draw()}}
 stage.onpointercancel=()=>{drag=null;goal=Math.round(goal/step)*step;draw()}
-function size(){cam.aspect=innerWidth/innerHeight;renderer.setPixelRatio(Math.min(1.5,devicePixelRatio,Math.sqrt(2600000/innerWidth/innerHeight)));renderer.setSize(innerWidth,innerHeight);draw()}
+function leave(){examining=false;document.body.classList.remove('inspect');$('detail').textContent='Detail +'}
+function inspect(){tz=0;examining=true;orbit=desired=tilt=dist=0;document.body.classList.remove('in');document.body.classList.add('inspect');draw()}
+$('artbtn').onclick=inspect;$('exit').onclick=reset
+$('detail').onclick=()=>{dist=dist?0:1;$('detail').textContent=dist?'Full view':'Detail +';draw()}
+function size(){cam.aspect=innerWidth/innerHeight;if(examining){dist=0;$('detail').textContent='Detail +'}renderer.setPixelRatio(Math.min(1.5,devicePixelRatio,Math.sqrt(2600000/innerWidth/innerHeight)));renderer.setSize(innerWidth,innerHeight);draw()}
 function draw(){if(!raf)raf=requestAnimationFrame(frame)}
 let slow=false,continuous=false
 function frame(t){
@@ -148,18 +158,28 @@ function frame(t){
  const small=cam.aspect<1,dir=new V(0,1,0),r=-angle
  const mix=(a,b)=>a+(b-a)*zoom
  cam.fov=mix(small?69:Math.min(70,Math.max(43,89/cam.aspect)),small?Math.max(73,Math.atan(.44/cam.aspect)*360/PI):51)
- cam.position.set(mix((small?2.35:3.25)+px,.28)+Math.sin(zoom*PI)*1.55,mix(2.7+py,2.7),mix(small?8.55:6.85,small?-1.64:-2.42)).applyAxisAngle(dir,r)
- cam.lookAt(new V(mix(small?.44:1.46,0),mix(small?2.1:3.34,small?1.74:2.59),mix(-6,-9.5)).applyAxisAngle(dir,r))
+ cam.position.set(mix((small?-1.28:-3.18)+px,.28)+Math.sin(zoom*PI)*-1.55,mix(2.7+py,2.7),mix(small?8.55:6.85,small?-1.64:-2.42)).applyAxisAngle(dir,r)
+ cam.lookAt(new V(mix(small?-.69:-1.42,0),mix(small?2.16:2.89,small?1.74:2.59),mix(-6,-9.5)).applyAxisAngle(dir,r))
+ if(examining){
+ orbit+=(desired-orbit)*s
+ const a=orbit-.48
+ const distance=dist?(small?Math.max(3.15,1.06/cam.aspect):2.64):(small?Math.max(5.35,3.66/cam.aspect):5.62)
+ cam.fov=small?52:46
+ const y=dist?2.21:1.49
+ const x=dist?-.405:0,z=dist?.09:0
+ cam.position.set(x+distance*Math.sin(a)*Math.cos(tilt),y+distance*Math.sin(tilt),z+distance*Math.cos(a)*Math.cos(tilt))
+ cam.lookAt(x,y,z)
+ }
  cam.updateProjectionMatrix();cam.updateMatrixWorld()
  labels.forEach((el,i)=>{
  let p=new V(.99,1.0,-9.35).applyAxisAngle(dir,-i*step).project(cam)
  const delta=Math.abs(Math.atan2(Math.sin(i*step-angle),Math.cos(i*step-angle)))
- el.hidden=tz||zoom>.12||delta>1.19||p.z>1||Math.abs(p.x)>(small?.69:.85)
- if(!el.hidden){el.style.left=(p.x*.5+.5)*100+'%';el.style.top=((.5-p.y*.5)*100-(small?0:Math.min(38,50/cam.aspect)))+'%'}
+ el.hidden=examining||tz||zoom>.12||delta>1.19||p.z>1||Math.abs(p.x)>(small?.69:.85)
+ if(!el.hidden){el.style.left=(p.x*.5+.5)*100+'%';el.style.top=((.5-p.y*.5)*100-(small?26:Math.min(38,50/cam.aspect)))+'%'}
  })
  $('count').textContent='0'+(active()+1)+' / 08';$('now').textContent=names[active()]
  renderer.render(scene,cam)
- continuous=Math.abs(goal-angle)+Math.abs(zoom-tz)+Math.abs(px-mx)+Math.abs(py-my)>.001;if(continuous)draw()
+ continuous=(examining?Math.abs(desired-orbit):0)+Math.abs(goal-angle)+Math.abs(zoom-tz)+Math.abs(px-mx)+Math.abs(py-my)>.001;if(continuous)draw()
 }
 window.addEventListener('resize',size);size()
 window.galleryReady=true
