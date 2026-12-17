@@ -58,14 +58,18 @@ dialog{padding:23px}
 }
 @media(max-height:570px) and (orientation:landscape){header{top:9px}main{min-height:365px}.logo span,nav button{display:none}nav{font-size:12px}.tabs button,.sound,#intro .pill{font-size:11px;padding:7px 11px}h1{margin:9px 0;font-size:12vh}#intro p{font-size:12px;margin-bottom:10px}.kicker{font-size:9px}.tag{font-size:10px;padding:4px 7px}footer{bottom:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#world{transform:none}}
+@media(min-aspect-ratio:11/10){#intro p{max-width:17.8vw;text-wrap:pretty}}
+#dust{position:absolute;left:60%;top:21%;width:31%;height:32%;pointer-events:none;transform:translate(calc(var(--x,0px)*2),calc(var(--y,0px)*2));transition:transform .6s}
+#dust i{position:absolute;background:#ffe1a5;border-radius:50%;width:2px;height:2px;animation:drift 8s infinite ease-in-out;opacity:0}
+@keyframes drift{0%{transform:translate(0,18px)}45%{opacity:.64}100%{transform:translate(12px,-32px);opacity:0}}
 </style></head>
 <body><main>
 <div id="pan"><div id="scene"><div id="world">
-<img id="art" src="room.webp" fetchpriority="high" alt="My desk in Queens, with my black toy poodle under a pool of lamplight."><div id="glow"></div><span id="heart">♥</span>
+<img id="art" src="room.webp" fetchpriority="high" alt="My desk in Queens, with my black toy poodle under a pool of lamplight."><div id="glow"></div><div id="dust" aria-hidden="true"></div><span id="heart">♥</span>
 </div></div></div>
 <header><button class="logo" onclick="about()" aria-label="About Jestaz"><svg viewBox="0 0 66 48"><path d="M5 16Q18 6 35 6M26 7C23 24 12 48 4 40S18 24 32 22M33 11Q35 38 50 10C45 31 38 48 29 43S44 28 57 25"/><path fill="#ffda94" stroke="none" d="M58 0Q59 9 66 10Q59 11 58 20Q57 11 50 10Q57 9 58 0"/></svg></button>
 <div class="tabs"><button onclick="room()" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 20V10l9-7 9 7v10h-6v-6H9v6Z"/></svg>Room</button><button onclick="work()"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Work index</button></div>
-<nav><button onclick="about()">About</button><a href="Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">Résumé ↗︎</a></nav></header>
+<nav><button onclick="about()">About</button><a href="Jestaz_Yao_Resume_2026.pdf" target="_blank" rel="noopener">Résumé <svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a></nav></header>
 <section id="intro"><div class="kicker">AI product designer</div><h1>Jestaz <em>Yao<b>.</b></em></h1><p>I build AI products in Queens, New York. After hours, I make games and music as Orphius.</p>
 <button class="pill primary" onclick="work()">View work <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></section>
 <span id="swipe">Swipe to explore ↔</span>
@@ -127,6 +131,11 @@ spot(music,81.3,41,5.5,11,'Orphius','minor')
 spot(zero,92.5,22,9,16,'ZERO','minor')
 spot(pet,40,86,16,15,'Pet the poodle','minor pet')
 spot(()=>show('Desk neighbor','The quiet one','<p>Yes, that’s a tarantula. I keep a clear acrylic enclosure next to my laptop. My other desk companion is usually down on the floor.</p><button class="pill primary" onclick="panel.close();pet()">Say hi to the dog</button>'),35,41,11,12,'My tarantula','minor')
+for(let i=1;i<21;i++){
+ const d=document.createElement('i')
+ d.style.cssText='left:'+((37*i)%100)+'%;top:'+((29*i)%100)+'%;animation-delay:-'+i*.73+'s'
+ $('#dust').append(d)
+}
 const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})
 function tick(){$('time').textContent=clock.format(new Date())}tick();setInterval(tick,15000)
 function centerScene(){pan.scrollLeft=pan.scrollWidth*.57-pan.clientWidth/2}
