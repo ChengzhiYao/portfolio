@@ -112,6 +112,36 @@
     </div>
     <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Lumifinch</span></span></h1>
     <p class="c-hero__sub reveal" style="--d:3">光雀 — <em>a guiding light for every child&rsquo;s learning.</em></p>
+      <style>
+        .c-hero__film{position:absolute;z-index:3;right:calc(var(--pad) + 64px);top:calc(var(--nav-h) + 120px);width:min(40%,760px);margin:0;border-radius:14px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:#0b0c14;box-shadow:0 50px 100px -30px #000,0 0 70px -14px color-mix(in srgb,var(--accent) 45%,transparent);aspect-ratio:16/10;cursor:pointer}
+        .c-hero__film video{width:100%;height:100%;display:block;object-fit:cover}
+        .c-hero__film .cinema__sound{left:14px;bottom:14px}
+        .c-hero__film.has-sound .cinema__sound{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,rgba(14,14,20,.6))}
+        .c-hero__film.has-sound .cinema__eq i{animation:eq .9s ease-in-out infinite}
+        .c-hero__film.has-sound .cinema__eq i:nth-child(2){animation-delay:-.3s}.c-hero__film.has-sound .cinema__eq i:nth-child(3){animation-delay:-.6s}.c-hero__film.has-sound .cinema__eq i:nth-child(4){animation-delay:-.15s}
+        .c-hero__film-tag{position:absolute;right:14px;top:12px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);background:rgba(8,8,12,.6);padding:5px 9px;border-radius:99px}
+        @media (min-width:901px){.c-hero__title{font-size:min(11vw,205px)}}
+        @media (max-width:900px){.c-hero__film{position:relative;right:auto;top:auto;width:100%;margin:28px 0 0}}
+      </style>
+      <figure class="c-hero__film" data-cursor="Sound">
+        <video src="../site-media/lumifinch/lumifinch-story.mp4" poster="../site-media/lumifinch/lumifinch-story-poster.jpg" muted autoplay loop playsinline preload="metadata" aria-label="Lumifinch in two and a half minutes: seven days of building, 14 families and the one child who answered, how children are protected, and the redesign around parents' trust. Narrated by Jestaz, with subtitles."></video>
+        <span class="c-hero__film-tag">2.5 min · the story</span>
+        <button class="cinema__sound" type="button" aria-pressed="false"><span class="cinema__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="cinema__sound-label">Play with sound</span></button>
+      </figure>
+      <script>
+        (function(){var f=document.currentScript.previousElementSibling,v=f.querySelector('video'),l=f.querySelector('.cinema__sound-label');
+          function sync(){var on=!v.muted;f.classList.toggle('has-sound',on);l.textContent=on?'Mute':'Play with sound';}
+          f.addEventListener('click',function(){if(v.muted&&!v.dataset.heard){v.currentTime=0;v.dataset.heard='1';}v.muted=!v.muted;v.volume=1;v.play().catch(function(){});sync();});
+          v.addEventListener('volumechange',sync);
+          new IntersectionObserver(function(e){if(e[0].isIntersecting)v.play().catch(function(){});else v.pause();},{threshold:.25}).observe(f);
+          /* keep the facts below the film on wide screens */
+          /* the film sits top-right and never runs into the facts below it: on short screens it gets narrower instead */
+          function fit(){var m=document.querySelector('.c-hero .c-meta'),cs=document.querySelectorAll('.c-hero__eyebrow .chip');f.style.width='';if(cs.length>1)cs[cs.length-1].style.visibility='';if(!m||innerWidth<=900)return;
+            var room=m.getBoundingClientRect().top-f.getBoundingClientRect().top-32,w=f.offsetWidth;if(room>0&&w/1.6>room)f.style.width=Math.max(320,room*1.6)+'px';
+            /* the second chip repeats the lede (486 changes); hide it when the film would cover it */
+            var ch=document.querySelectorAll('.c-hero__eyebrow .chip'),k=ch[ch.length-1];if(ch.length>1){k.style.visibility='';var a=k.getBoundingClientRect(),c=f.getBoundingClientRect();if(a.right>c.left-12&&a.bottom>c.top)k.style.visibility='hidden';}}
+          addEventListener('load',fit);addEventListener('resize',fit);setTimeout(fit,50);setTimeout(fit,2500);})();
+      </script>
     <div class="c-hero__grid">
       <div class="reveal" style="--d:4">
         <p class="c-hero__lede">A parent I know asked me for help keeping her children&rsquo;s learning on track. It started as a family organizer, became a bilingual learning platform the next day, and shipped 486 changes in its first seven days. <strong>Then real families used it, and I hit walls I hadn&rsquo;t planned for.</strong> This is the whole path: what I built first, what made me change direction, what I gave up each time, and what I learned.</p>
@@ -127,7 +157,6 @@
         <div><dt>Principles</dt><dd>Private to the family you invite. No ads.</dd></div>
       </dl>
     </div>
-    <figure class="lf-shot glass reveal"><img src="../site-media/lumifinch/brand.jpg" alt="Lumifinch landing page — a night-blue sky, the headline 'A guiding light for every child's learning', and the finch carrying a star" /></figure>
   </header>
 
   <!-- ============ ORIGIN ============ -->

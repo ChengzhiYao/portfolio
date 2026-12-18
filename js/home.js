@@ -168,6 +168,16 @@ work.style.setProperty('--accent', ACCENT[0]);
 projs.forEach((p, i) => { if (i > 0) p.classList.add('is-after'); });
 frames.forEach((f, i) => { if (i > 0) f.classList.add('is-after'); });
 navBtns.forEach((b, i) => b.addEventListener('click', () => scrollToY(pinTop + i * vh + 2, 1.6)));
+/* Chrome can miss the front card when hit-testing a turned 3D ring (a click lands on the stage instead):
+   hand such clicks to the front card ourselves, its sound toggle first, else the card's case study */
+$('.work__stage').addEventListener('click', e => {
+  if (e.target.closest('.rcard,.btn,a,button,.work__nav,.proj')) return;
+  const f = frames[curProj]; if (!f) return;
+  const inside = el => { const r = el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+  if (!inside(f)) return;
+  const snd = f.querySelector('.rcard__sound');
+  if (snd && inside(snd)) snd.click(); else f.click();
+});
 frames.forEach((f, i) => f.addEventListener('click', e => {
   if (i === curProj) return;            // the front card opens its case study
   e.preventDefault(); e.stopImmediatePropagation();
