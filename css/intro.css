@@ -184,3 +184,18 @@ html .hero__inner{transition:opacity .9s}
   .i2-st{top:84px;left:0;right:0}.i2-st p{display:none}
   .i2-q b{font-size:14px}.i2-q li{padding:8px 10px;font-size:13px}
 }
+
+/* MystNight: the YouTube review floats over the live scene */
+.i2-yt{top:auto;bottom:178px;transform:translateY(0) rotateY(calc(-16deg + var(--mx,0) * 10deg)) rotateX(calc(4deg - var(--my,0) * 6deg));width:min(420px,30vw)}
+.i2-yt.is-on{pointer-events:auto}
+.i2-yt__card{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid rgba(185,164,255,.5);box-shadow:0 50px 100px -30px #000,0 0 60px -16px rgba(185,164,255,.5);cursor:pointer;background:#000}
+.i2-yt__card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s,filter .4s}
+.i2-yt__card:hover img{transform:scale(1.03);filter:brightness(1.1)}
+.i2-yt__card iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.i2-yt__card.is-playing .i2-yt__cap,.i2-yt__card.is-playing .i2-yt__play{display:none}
+.i2-yt__play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(10,10,14,.65);border:1px solid rgba(255,255,255,.4);display:grid;place-items:center}
+.i2-yt__play::after{content:"";margin-left:4px;border-left:17px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent}
+.i2-yt__cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;flex-direction:column;gap:2px;font-size:14px;color:#fff}
+.i2-yt__cap span{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#C9B8FF}
+.i2-yt__note{margin:10px 4px 0;font-size:12.5px;line-height:1.45;color:var(--text-2);text-shadow:0 1px 8px #000}
+@media (max-width:900px){.i2-yt{bottom:96px;left:auto;right:5vw;width:52vw}.i2-yt__note{display:none}}

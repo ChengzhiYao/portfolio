@@ -53,6 +53,13 @@
         <div class="i2-msg i2-msg--me" style="--d:2"><span>wait you remembered??</span></div>
         <div class="i2-msg" style="--d:3"><b>mira</b><span>you told me tuesday. i was waiting to ask</span><small>Linger · 00:14</small></div>
       </div>
+      <div class="i2-fl i2-yt" data-k="mystnight">
+        <div class="i2-yt__card" data-yt="HWAg5Y_Zowo" role="button" tabindex="0" aria-label="Play the MystNight review on YouTube">
+          <img src="${M}mystnight/yt-van.jpg" alt=""><span class="i2-yt__play"></span>
+          <div class="i2-yt__cap"><b>Reviewed on YouTube</b><span>大範的怪談酒館 · 47K subscribers · Dec 18</span></div>
+        </div>
+        <p class="i2-yt__note">A creator partnership: flat fee + revenue share, tracked on a dashboard I built for him.</p>
+      </div>
       <div class="i2-fl i2-path" data-k="lumifinch">
         <div class="i2-nodes"><svg class="i2-thread" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M2 16 C 25 16, 30 4, 50 9 S 80 3, 98 3"/></svg>
           <button type="button" data-s="0" style="--x:2%;--y:80%"><i></i>Learn</button><button type="button" data-s="1" style="--x:30%;--y:42%"><i></i>Practice</button><button type="button" data-s="2" style="--x:62%;--y:38%"><i></i>Exam readiness</button><button type="button" data-s="3" style="--x:92%;--y:15%"><i></i>School fit</button></div>
@@ -157,6 +164,7 @@
     Object.entries(frames).forEach(([k, f]) => f.classList.toggle('is-on', k === x.k));
     Object.entries(floats).forEach(([k, f]) => f.classList.toggle('is-on', k === x.k));
     hintEl.textContent = x.hint;
+    if (x.k !== 'mystnight') { const yf = el.querySelector('.i2-yt__card iframe'); if (yf) { yf.remove(); el.querySelector('.i2-yt__card').classList.remove('is-playing'); } }
     pT = x.p;
     clearInterval(pathT);
     if (x.k === 'lumifinch') {
@@ -259,6 +267,10 @@
     if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) step(dy); else if (Math.abs(dx) > 50) step(dx);
   }, { passive: true });
 
+  const ytc = el.querySelector('.i2-yt__card');
+  const ytGo = e => { e.stopPropagation(); if (ytc.querySelector('iframe')) return; audio.pause(); clearTimeout(autoT); const f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + ytc.dataset.yt + '?autoplay=1&rel=0'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = 'MystNight review on YouTube'; ytc.appendChild(f); ytc.classList.add('is-playing'); };
+  ytc.addEventListener('click', ytGo); ytc.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') ytGo(e); });
+  ytc.addEventListener('pointerdown', e => e.stopPropagation());
   requestAnimationFrame(() => show(0));
 
   function addReplay() {

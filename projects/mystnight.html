@@ -263,6 +263,43 @@
     </div>
   </section>
 
+  <!-- ============ 07b GROWTH · A CREATOR PARTNERSHIP ============ -->
+  <style>
+  .yt{position:relative;margin-top:56px;border-radius:18px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);aspect-ratio:16/9;background:#000;cursor:pointer;box-shadow:0 60px 120px -40px #000}
+  .yt img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s var(--out,ease),filter .5s}
+  .yt:hover img{transform:scale(1.02);filter:brightness(1.08)}
+  .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .yt__play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;background:rgba(10,10,14,.7);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .yt__play::after{content:"";margin-left:6px;border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent}
+  .yt__cap{position:absolute;left:0;right:0;bottom:0;padding:40px 22px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;justify-content:space-between;align-items:flex-end;gap:16px;font-size:14px;color:#fff}
+  .yt__cap span{font:500 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .yt__cap a{color:#fff;font-size:13px;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.4)}
+  </style>
+  <section class="c-sec" data-stop data-chapter="Creators">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>07b</b> — Growth · a creator partnership</span>
+        <h2 class="sec-title split">Paid once. <em>Measured for 90 days.</em></h2>
+      </div>
+      <p class="sec-lede reveal">MystNight grew to 400+ sign-ups on search alone. To test paid reach, I went looking for creators whose audience already loves this genre, and pitched a 47K-subscriber Chinese horror-story channel, 大範的怪談酒館, whose viewers come for ghost stories and Cthulhu &mdash; exactly the people the Keeper games are for. He reviewed MystNight in a dedicated video.</p>
+    </div>
+    <div class="yt reveal" data-yt="HWAg5Y_Zowo" role="button" tabindex="0" aria-label="Play the MystNight review by 大範的怪談酒館 on YouTube">
+      <img src="../site-media/mystnight/yt-van.jpg" alt="YouTube review of MystNight by 大範的怪談酒館" loading="lazy">
+      <span class="yt__play" aria-hidden="true"></span>
+      <div class="yt__cap"><div><span>YouTube · 大範的怪談酒館 · 47K subscribers · Dec 18, 2026</span><br>&ldquo;Which AI game site lets you customise Cthulhu horror? Exploring MystNight&rdquo;</div><a href="https://youtu.be/HWAg5Y_Zowo" target="_blank" rel="noopener" onclick="event.stopPropagation()">Watch on YouTube &nearr;</a></div>
+    </div>
+    <div class="dec" style="grid-template-columns:repeat(3,1fr);margin-top:16px">
+      <article class="dec__c glass reveal" style="--d:0"><span class="dec__k">The deal</span><h3>Aligned, not just paid.</h3><div class="dec__row"><span>Terms</span>A flat fee for the video, plus 40% of every payment a referred player makes in their first 6 months, tracked through his own link.</div></article>
+      <article class="dec__c glass reveal" style="--d:1"><span class="dec__k">Guardrail</span><h3>No bonus bigger than the sale.</h3><div class="dec__row"><span>Rule</span>Milestone bonuses (50 and 100 players) count only players who have paid $10 or more. A $1 single game can&rsquo;t trigger a payout larger than the revenue it brought.</div></article>
+      <article class="dec__c glass reveal" style="--d:2"><span class="dec__k">Self-serve</span><h3>A dashboard, not a spreadsheet.</h3><div class="dec__row"><span>Built</span>/partner shows the creator his clicks, sign-ups, paying players, revenue share and bonus progress live, and emails him when a milestone is hit.</div></article>
+    </div>
+    <p class="note reveal">The video went live on Dec 18, 2026; the 90-day window runs to Mar 18, 2027. I&rsquo;ll publish the results here either way &mdash; including if paid reach turns out not to beat search.</p>
+    <script>
+      document.querySelectorAll('.yt[data-yt]').forEach(function(y){function go(){if(y.querySelector('iframe'))return;var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+y.dataset.yt+'?autoplay=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title='MystNight review on YouTube';y.appendChild(f);}
+        y.addEventListener('click',go);y.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
+    </script>
+  </section>
+
   <!-- ============ 08 RUNNING IT ALONE ============ -->
   <section class="c-sec" data-stop data-chapter="Running it">
     <div class="c-two">
