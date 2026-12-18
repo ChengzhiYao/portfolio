@@ -199,7 +199,7 @@
             </a>
             <a class="rcard" style="--i:1" href="projects/linger.html" data-transition aria-label="Open Linger case study">
               <span class="rcard__bar" aria-hidden="true"><i></i><i></i><i></i><em>lingers.app</em><b>02</b></span>
-              <span class="rcard__media "><video src="site-media/linger/linger-life-engine.mp4" poster="site-media/linger/life-engine-poster.jpg" muted loop playsinline preload="none"></video></span>
+              <span class="rcard__media "><video src="site-media/linger/linger-story-card.mp4" poster="site-media/linger/linger-story-poster.jpg" muted loop playsinline preload="none" aria-label="Linger: the first month in two minutes, narrated by Jestaz, with subtitles"></video><span class="rcard__sound" role="button" tabindex="0" aria-pressed="false"><span class="rcard__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="rcard__sound-label">Play with sound</span></span></span>
             </a>
             <a class="rcard" style="--i:2" href="projects/mystnight.html" data-transition aria-label="Open MystNight case study">
               <span class="rcard__bar" aria-hidden="true"><i></i><i></i><i></i><em>mystnight.com</em><b>03</b></span>
@@ -796,6 +796,25 @@
 
 <noscript><style>.intro,.curtain,.cursor{display:none!important}</style></noscript>
 <script src="js/vendor/lenis.min.js"></script>
+<style>
+.rcard__sound{position:absolute;left:12px;bottom:12px;z-index:3;display:inline-flex;align-items:center;gap:9px;padding:8px 13px 8px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(10,8,12,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:12px;color:#fff;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s,border-color .3s}
+.rcard.is-front .rcard__sound{opacity:1;pointer-events:auto}
+.rcard__sound:hover,.rcard__sound.on{border-color:#f4a3c0}
+.rcard__eq{display:flex;align-items:flex-end;gap:2px;height:12px}
+.rcard__eq i{width:2px;height:4px;background:#f4a3c0;border-radius:1px}
+.rcard__sound.on .rcard__eq i{animation:rceq .9s ease-in-out infinite}
+.rcard__sound.on .rcard__eq i:nth-child(2){animation-delay:-.3s}.rcard__sound.on .rcard__eq i:nth-child(3){animation-delay:-.6s}.rcard__sound.on .rcard__eq i:nth-child(4){animation-delay:-.15s}
+@keyframes rceq{0%,100%{height:3px}50%{height:12px}}
+</style>
+<script>
+document.querySelectorAll('.rcard__sound').forEach(function(b){
+  var v=b.closest('.rcard').querySelector('video'),l=b.querySelector('.rcard__sound-label');
+  function sync(){var on=!v.muted;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));l.textContent=on?'Mute':'Play with sound';}
+  function go(e){e.preventDefault();e.stopPropagation();if(v.muted&&!v.dataset.heard){v.currentTime=0;v.dataset.heard='1';}v.muted=!v.muted;v.volume=1;v.play().catch(function(){});sync();}
+  b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')go(e);});
+  v.addEventListener('volumechange',sync);v.addEventListener('pause',function(){if(!v.muted){v.muted=true;}});
+});
+</script>
 <script type="module" src="js/home.js?v=8"></script>
 </body>
 </html>
