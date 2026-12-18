@@ -62,6 +62,29 @@
     </div>
     <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Linger</span></span></h1>
     <p class="c-hero__sub reveal" style="--d:3">A life engine for AI characters — <em>personality that grows instead of being written.</em></p>
+      <style>
+        .c-hero__film{position:absolute;z-index:3;right:var(--pad);top:calc(var(--nav-h) + 120px);width:min(46%,900px);margin:0;border-radius:14px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:#0e0a0f;box-shadow:0 50px 100px -30px #000,0 0 70px -14px color-mix(in srgb,var(--accent) 45%,transparent);aspect-ratio:16/9;cursor:pointer}
+        .c-hero__film video{width:100%;height:100%;display:block;object-fit:cover}
+        .c-hero__film .cinema__sound{left:14px;bottom:14px}
+        .c-hero__film.has-sound .cinema__sound{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,rgba(14,14,20,.6))}
+        .c-hero__film.has-sound .cinema__eq i{animation:eq .9s ease-in-out infinite}
+        .c-hero__film.has-sound .cinema__eq i:nth-child(2){animation-delay:-.3s}.c-hero__film.has-sound .cinema__eq i:nth-child(3){animation-delay:-.6s}.c-hero__film.has-sound .cinema__eq i:nth-child(4){animation-delay:-.15s}
+        .c-hero__film-tag{position:absolute;right:14px;top:12px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);background:rgba(8,8,12,.6);padding:5px 9px;border-radius:99px}
+        @media (max-width:900px){.c-hero__film{position:relative;right:auto;top:auto;width:100%;margin:28px 0 0}}
+      </style>
+      <figure class="c-hero__film" data-cursor="Sound">
+        <video src="../site-media/linger/linger-story.mp4" poster="../site-media/linger/linger-story-poster.jpg" muted autoplay loop playsinline preload="metadata" aria-label="Linger, the first month in two minutes: about 200 sign-ups, two paying users, two mistakes and what changed, and the safety rules for minors. Narrated by Jestaz, with subtitles."></video>
+        <span class="c-hero__film-tag">2 min · the first month</span>
+        <button class="cinema__sound" type="button" aria-pressed="false"><span class="cinema__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="cinema__sound-label">Play with sound</span></button>
+      </figure>
+      <script>
+        (function(){var f=document.currentScript.previousElementSibling,v=f.querySelector('video'),l=f.querySelector('.cinema__sound-label');
+          function sync(){var on=!v.muted;f.classList.toggle('has-sound',on);l.textContent=on?'Mute':'Play with sound';}
+          f.addEventListener('click',function(){if(v.muted&&!v.dataset.heard){v.currentTime=0;v.dataset.heard='1';}v.muted=!v.muted;v.volume=1;v.play().catch(function(){});sync();});
+          v.addEventListener('volumechange',sync);
+          new IntersectionObserver(function(e){if(e[0].isIntersecting)v.play().catch(function(){});else v.pause();},{threshold:.25}).observe(f);})();
+      </script>
+
     <div class="c-hero__grid">
       <div class="reveal" style="--d:4">
         <p class="c-hero__lede">Most AI companions are a persona prompt and a chat window. Under each Linger character runs a simulated inner life: a body clock, memory that fades and consolidates in sleep, appraisal, values, attachment and core wounds. The model only turns that state into words. Personalities grow from what happens to them, and every rate is checked against published data on real people. It ships as a live product on web, iOS and Android, in English and Chinese, which I designed and built alone.</p>
@@ -70,28 +93,15 @@
           <a class="btn" href="https://apps.apple.com/us/app/id6837471629" target="_blank" rel="noopener">App Store ↗</a>
         </div>
       </div>
-      <dl class="c-meta reveal" style="--d:5">
+      <div class="reveal" style="--d:5">
+      <dl class="c-meta">
         <div><dt>Role</dt><dd>Product Designer &amp; Builder (independent project). Product, UX, visual, voice, payments and growth, shipped with AI tools.</dd></div>
         <div><dt>Type</dt><dd>Self-initiated consumer product, live with real users and paid plans.</dd></div>
         <div><dt>Surfaces</dt><dd>Chat · voice notes · voice calls · posts · listen-together · mini games · tutor mode</dd></div>
       </dl>
+      </div>
     </div>
   </header>
-
-  <section class="cinema" data-stop data-chapter="Story">
-    <div class="cinema__sticky">
-      <div class="cinema__cap">
-        <span class="eyebrow"><b>▶</b> Film · 2 minutes · my own voice</span>
-        <h2 class="sec-title split">The first month, <em>honestly.</em></h2>
-        <p class="sec-lede">Two mistakes, the real numbers, the story of my first two paying users, and how Linger keeps minors out. Subtitled, so it works on mute.</p>
-      </div>
-      <div class="cinema__frame" data-cursor="Sound">
-        <video src="../site-media/linger/linger-story.mp4" poster="../site-media/linger/linger-story-poster.jpg" muted loop playsinline preload="metadata" style="object-fit:contain;background:#0e0a0f" aria-label="Linger, the first month: about 200 sign-ups, two paying users, two mistakes and what changed, and the safety rules for minors. Narrated by Jestaz, with subtitles."></video>
-      </div>
-      <button class="cinema__sound" type="button" aria-pressed="false"><span class="cinema__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="cinema__sound-label">Play with sound</span></button>
-      <span class="cinema__hint">Keep scrolling</span>
-    </div>
-  </section>
 
   <div class="c-stats" style="--cols:5">
     <div class="c-stat glass reveal" style="--d:0"><b>5</b><span>Simulated layers: body, memory, beliefs, attention, world</span></div>
