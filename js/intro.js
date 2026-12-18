@@ -11,7 +11,10 @@
    Skipped when the page opens on a #hash, with ?nointro, or again in the same tab session; ?intro forces it. */
 (() => {
   const q = new URLSearchParams(location.search);
-  if (!q.has('intro') && (q.has('nointro') || location.hash || sessionStorage.getItem('intro2') === 'done')) { addReplay(); return; }
+  const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+  let fromSite = false; try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+  // shown on a fresh visit and on reload; skipped when coming back from a case study (in-site link or Back), on a #hash, or with ?nointro
+  if (!q.has('intro') && (q.has('nointro') || location.hash || nav === 'back_forward' || (fromSite && nav !== 'reload'))) { addReplay(); return; }
 
   const M = 'site-media/';
   /* p = particle-world stop: 0 hero · 1 capabilities · 2 linger · 3 mystnight · 4 demon · 5 lumifinch · 6 archive */
@@ -26,7 +29,7 @@
     { k: 'linger', a: '04', p: 2, name: 'Linger', tag: 'AI companion · live on web, iOS, Android', line: 'An AI companion with a life of its own: a job, a sleep schedule, friends. She texts you first.', stats: [['~200', 'sign-ups · month one'], ['2', 'paying users']], href: 'projects/linger.html', hint: 'Move the mouse through her' },
     { k: 'mystnight', a: '05', p: 3, name: 'MystNight', tag: 'AI game host · live', line: 'An AI that hosts murder mysteries, Cthulhu nights and lateral-thinking soups for friends on one link.', stats: [['400+', 'sign-ups'], ['9', 'games · one AI engine']], href: 'projects/mystnight.html', frame: 'https://www.mystnight.com/bg3d/halloween.html', orbit: true, hint: 'Drag to look around · a scene from the game' },
     { k: 'demon', a: '08', p: 4, name: 'Demon Rising', tag: 'Game on Steam · rebuilding in voxels', line: 'You play the Demon Lord; a local AI runs your court, and the game still plays without it.', stats: [['Steam', 'demo live'], ['3D', 'voxel remake in progress']], href: 'demon-rising/index.html', frame: 'demon-rising/battle.html?embed', native: true, hint: 'Live battle prototype · drag to orbit, scroll to zoom' },
-    { k: 'lumifinch', a: '09', p: 5, name: 'Lumifinch', tag: 'Learning for families · live since Dec 9', line: 'Lessons, practice and deadlines for every child in one calm place, with an AI helper that tells parents what matters today.', stats: [['K-12', 'and test prep'], ['EN · 中文', 'bilingual']], href: 'projects/lumifinch.html', hint: 'Move the mouse to tilt' },
+    { k: 'lumifinch', a: '09', p: 5, name: 'Lumifinch', tag: 'Learning for families · live since Dec 9', line: 'One path from today&rsquo;s lesson to the school a child is aiming for: lessons, practice tests, exam readiness and school fit, in one place.', stats: [['4 → 1', 'learn · test · exam · school'], ['K-12', 'to SAT, AP, SHSAT']], href: 'projects/lumifinch.html', hint: 'The lesson is live · drag the year' },
   ];
 
   const tok = h => {
@@ -50,7 +53,32 @@
         <div class="i2-msg i2-msg--me" style="--d:2"><span>wait you remembered??</span></div>
         <div class="i2-msg" style="--d:3"><b>mira</b><span>you told me tuesday. i was waiting to ask</span><small>Linger · 00:14</small></div>
       </div>
-      <div class="i2-fl" data-k="lumifinch"><img src="${M}lumifinch/brand.jpg" alt=""></div>
+      <div class="i2-fl i2-path" data-k="lumifinch">
+        <div class="i2-nodes"><svg class="i2-thread" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M2 16 C 25 16, 30 4, 50 9 S 80 3, 98 3"/></svg>
+          <button type="button" data-s="0" style="--x:2%;--y:80%"><i></i>Learn</button><button type="button" data-s="1" style="--x:30%;--y:42%"><i></i>Practice</button><button type="button" data-s="2" style="--x:62%;--y:38%"><i></i>Exam readiness</button><button type="button" data-s="3" style="--x:92%;--y:15%"><i></i>School fit</button></div>
+        <div class="i2-st" style="--n:0"><span class="i2-st__k">01 · Learn</span>
+          <div class="i2-st__body i2-st__live"><iframe data-src="lumifinch-3d/learn.html?s=seasons" title="A Lumifinch 3D lesson: why New York has seasons" tabindex="-1"></iframe></div>
+          <p>3D lessons a child can drag &mdash; here, why New York has seasons.</p></div>
+        <div class="i2-st" style="--n:1"><span class="i2-st__k">02 · Practice</span>
+          <div class="i2-st__body i2-q"><small>SHSAT · math practice</small><b>A train goes 180 miles in 3 hours. At the same speed, how far does it go in 5 hours?</b>
+            <ol><li>240 mi</li><li class="ok">300 mi</li><li>320 mi</li><li>360 mi</li></ol></div>
+          <p>Original practice for NYS tests, SHSAT, SAT, AP and more.</p></div>
+        <div class="i2-st" style="--n:2"><span class="i2-st__k">03 · Exam readiness</span>
+          <div class="i2-st__body i2-rd"><small>SHSAT practice accuracy vs. our practice goals</small>
+            <div class="i2-bar"><span>Tier 1 schools</span><i style="--v:.72;--t:.85"></i></div>
+            <div class="i2-bar"><span>Tier 2</span><i style="--v:.72;--t:.75"></i></div>
+            <div class="i2-bar"><span>Tier 3</span><i style="--v:.72;--t:.62"></i></div>
+            <em>Practice goals, not a predicted score &middot; example student</em></div>
+          <p>Where a child stands for the exam that matters next.</p></div>
+        <div class="i2-st" style="--n:3"><span class="i2-st__k">04 · School fit</span>
+          <div class="i2-st__body i2-fit"><small>SAT vs. colleges&rsquo; middle 50% (College Scorecard)</small>
+            <div class="i2-band"><span>Most selective</span><i style="--a:.78;--b:.95"></i></div>
+            <div class="i2-band"><span>Very selective</span><i style="--a:.62;--b:.88"></i></div>
+            <div class="i2-band"><span>Selective</span><i style="--a:.42;--b:.72"></i></div>
+            <s style="--m:.7"><b>your SAT</b></s>
+            <em>Illustration &middot; the product uses each college&rsquo;s real ranges</em></div>
+          <p>Which schools fit, from real admissions data.</p></div>
+      </div>
     </div>
     <div class="intro2__top"><b>Jestaz Yao</b>
       <button class="intro2__sound" type="button" aria-pressed="false"><span class="intro2__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lab">Sound off</span></button></div>
@@ -91,7 +119,7 @@
   const floats = Object.fromEntries($$('.i2-fl').map(f => [f.dataset.k, f]));
   const soundBtn = $('.intro2__sound'), hintEl = $('.i2-prod__hint');
   const audio = new Audio(); audio.preload = 'auto';
-  let cur = -1, sub = 0, sound = false, autoT = null, closed = false, lock = 0, bridged = false, onEnd = null;
+  let pathT = null, cur = -1, sub = 0, sound = false, autoT = null, closed = false, lock = 0, bridged = false, onEnd = null;
 
   /* particle world: glide towards the stop of the current line */
   let pT = 0; window.__introP = 0;
@@ -112,7 +140,7 @@
       if (was !== STAGE) bridged = false;
       pick(s);
     } else {
-      el.classList.remove('is-stage'); el.dataset.k = '';
+      el.classList.remove('is-stage'); el.dataset.k = ''; clearInterval(pathT);
       Object.values(frames).forEach(f => f.classList.remove('is-on'));
       Object.values(floats).forEach(f => f.classList.remove('is-on'));
       pT = BEATS[i].p;
@@ -130,6 +158,15 @@
     Object.entries(floats).forEach(([k, f]) => f.classList.toggle('is-on', k === x.k));
     hintEl.textContent = x.hint;
     pT = x.p;
+    clearInterval(pathT);
+    if (x.k === 'lumifinch') {
+      const lf = el.querySelector('.i2-st__live iframe'); if (lf && !lf.src) lf.src = lf.dataset.src;
+      const sts = $$('.i2-st'); let n = 0;
+      const nodes = $$('.i2-nodes button');
+      const on = () => { sts.forEach((t, k) => t.classList.toggle('is-on', k === n)); nodes.forEach((b, k) => { b.classList.toggle('is-on', k === n); b.classList.toggle('is-done', k < n); }); };
+      on(); pathT = setInterval(() => { n = (n + 1) % sts.length; on(); }, 3200);
+      nodes.forEach((b, k) => b.onclick = ev => { ev.stopPropagation(); clearInterval(pathT); n = k; on(); });
+    }
     paintBars(sound ? 0 : 1);
     clearTimeout(autoT);
     if (sound) { if (!bridged && sub === 0) { bridged = true; play('03', () => play(x.a)); } else { bridged = true; play(x.a); } }
@@ -163,8 +200,7 @@
   }
   function close() {
     if (closed) return; closed = true;
-    audio.pause(); clearTimeout(autoT);
-    sessionStorage.setItem('intro2', 'done');
+    audio.pause(); clearTimeout(autoT); clearInterval(pathT);
     el.classList.add('is-out');
     document.documentElement.classList.remove('intro2-on');
     setTimeout(() => {

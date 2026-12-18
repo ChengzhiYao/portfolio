@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumifinch · a 3D lesson</title>
+<!-- One real Lumifinch lesson scene (k3d.js from the product), shown on its own for the portfolio. ?s=solar|cell|seasons|plates|wave -->
+<style>html,body{margin:0;height:100%;background:#0d1130;overflow:hidden;font-family:system-ui,sans-serif}.k3d{position:absolute!important;inset:0;width:100%!important;height:100%!important;border-radius:0!important}</style>
+</head><body>
+<script>window.K8_LANG='en';</script>
+<div class="k3d" id="sc"></div>
+<script>document.getElementById('sc').dataset.k3d=(new URLSearchParams(location.search).get('s')||'solar');</script>
+<script src="k3d.js"></script>
+</body></html>
