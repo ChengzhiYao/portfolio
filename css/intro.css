@@ -199,3 +199,37 @@ html .hero__inner{transition:opacity .9s}
 .i2-yt__cap span{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#C9B8FF}
 .i2-yt__note{margin:10px 4px 0;font-size:12.5px;line-height:1.45;color:var(--text-2);text-shadow:0 1px 8px #000}
 @media (max-width:900px){.i2-yt{bottom:96px;left:auto;right:5vw;width:52vw}.i2-yt__note{display:none}}
+
+/* Phone: split the stage — compact copy on top, the 3D piece in its own band below; nothing overlaps */
+@media (max-width:900px){
+  .intro2.is-stage .i2-kicker{display:none}
+  .i2-prod__copy{top:72px;left:20px;right:20px}
+  .i2-pc__n{font-size:10px}
+  .i2-pc__name{margin-top:4px;font-size:clamp(38px,11vw,52px)}
+  .i2-pc__tag{margin-top:8px;font-size:9.5px;letter-spacing:.12em}
+  .i2-pc__line{margin-top:10px;font-size:14px;line-height:1.45;max-width:none}
+  .i2-pc .intro2__stats{margin-top:12px;gap:22px}
+  .i2-pc .intro2__stats b,.i2-pc .intro2__stats strong{font-size:26px}
+  .i2-pc .intro2__stats span,.i2-pc .intro2__stats small{font-size:9px}
+  .i2-pc__open{margin-top:10px;font-size:13px}
+  /* the band for 3D pieces */
+  .i2-fl{left:16px;right:16px;width:auto;top:auto;bottom:calc(150px + env(safe-area-inset-bottom));transform:none}
+  .i2-fl .i2-msg:nth-child(n+3){display:none}
+  .i2-yt{bottom:calc(150px + env(safe-area-inset-bottom));width:auto;left:16px;right:16px;transform:none}
+  .i2-fl .i2-msg{transform:none;margin-bottom:10px;padding:10px 14px;font-size:14px}
+  .i2-fl .i2-msg small{font-size:9px}
+  .i2-path{left:16px;right:16px;width:auto;top:auto;height:236px;bottom:calc(138px + env(safe-area-inset-bottom));transform:none;perspective:none}
+  .i2-nodes{display:none}
+  .i2-st{top:0}
+  .i2-st .i2-q li{padding:7px 10px}
+  .intro2.is-stage .i2-pc[data-k="lumifinch"] .intro2__stats{display:none}
+}
+@media (max-width:900px) and (max-height:700px){
+  .i2-pc__tag{display:none}
+  .i2-prod__copy{top:64px}
+  .i2-fl .i2-msg:nth-child(n+2){display:none}
+  .i2-path{height:206px;bottom:calc(128px + env(safe-area-inset-bottom))}
+  .i2-st .i2-q b{font-size:13px}.i2-st .i2-q li{padding:5px 10px;font-size:12px}
+  .i2-yt{bottom:calc(132px + env(safe-area-inset-bottom));left:48px;right:48px}
+  .i2-st .i2-q ol{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.i2-st .i2-q li{padding:6px 4px;text-align:center}
+}
