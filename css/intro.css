@@ -79,3 +79,64 @@ html.intro2-on,html.intro2-on body{overflow:hidden}
 html.intro2-on .hero__inner,html.intro2-on .hero__scroll{opacity:0!important;transition:none}
 html .hero__inner{transition:opacity .9s}
 .intro2{background:radial-gradient(120% 90% at 70% 40%,rgba(8,8,10,.55),rgba(8,8,10,.9) 70%)}
+
+/* ---------- product stage (one interactive 3D segment) ---------- */
+.intro2{transition:opacity .9s var(--expo),visibility 0s linear 0s,background .9s}
+.intro2.is-stage{background:transparent}
+.i2-frames{position:absolute;inset:0;z-index:0}
+.i2-frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity 1s var(--expo);background:#050507}
+.i2-frames iframe.is-on{opacity:1}
+.i2-frames iframe[data-k="demon"].is-on{pointer-events:auto}
+.intro2__top,.intro2__stage,.intro2__bottom{position:relative;z-index:2}
+.intro2.is-stage .intro2__stage,.intro2.is-stage .intro2__beat{pointer-events:none}
+.intro2.is-stage .intro2__stage a,.intro2.is-stage .intro2__stage button{pointer-events:auto}
+/* a soft scrim behind the copy so it reads over any scene */
+.intro2.is-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(6,6,8,.92) 0%,rgba(6,6,8,.7) 30%,rgba(6,6,8,0) 58%),linear-gradient(0deg,rgba(6,6,8,.85),transparent 22%)}
+
+.i2-prod{display:block;padding:0 var(--pad,48px)}
+.i2-prod__copy{position:absolute;left:var(--pad,48px);top:50%;transform:translateY(-54%);width:min(520px,40vw)}
+.i2-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 26px;opacity:0;transition:opacity .8s .2s}
+.intro2__beat.is-on .i2-kicker{opacity:1}
+.i2-pc{position:absolute;left:0;right:0;top:44px;opacity:0;transform:translateX(-24px);filter:blur(6px);transition:opacity .5s,transform .7s var(--expo),filter .5s;pointer-events:none}
+.i2-pc.is-on{position:relative;top:0;opacity:1;transform:none;filter:none;transition:opacity .7s .25s,transform 1s var(--expo) .25s,filter .7s .25s}
+.intro2.is-stage .i2-pc.is-on a{pointer-events:auto}
+.i2-pc__n{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--mute)}
+.i2-pc__name{margin:10px 0 0;font-family:var(--sans);font-weight:400;letter-spacing:-.05em;line-height:.95;font-size:clamp(56px,7.4vw,128px);background:linear-gradient(100deg,#F3E2A8,#D4B86A 60%,#BFA050);-webkit-background-clip:text;background-clip:text;color:transparent}
+.i2-pc__tag{margin:16px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-2)}
+.i2-pc__line{margin:18px 0 0;font-size:clamp(16px,1.3vw,20px);line-height:1.5;color:var(--text);max-width:34ch}
+.i2-pc .intro2__stats{opacity:1;transform:none;margin-top:26px}
+.i2-pc__open{display:inline-block;margin-top:28px;font-size:14px;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(212,184,106,.4);padding-bottom:3px}
+.i2-pc__open:hover{border-color:var(--gold)}
+.i2-prod__hint{position:absolute;right:var(--pad,48px);bottom:86px;margin:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-2);text-shadow:0 1px 8px #000}
+.i2-dock{position:absolute;left:var(--pad,48px);bottom:20px;display:flex;gap:8px;pointer-events:auto}
+.i2-dock button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(10,10,14,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--text-2);font:500 13px var(--sans);cursor:pointer;transition:all .3s}
+.i2-dock button i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--mute)}
+.i2-dock button:hover{color:var(--text);border-color:rgba(212,184,106,.6)}
+.i2-dock button.is-on{color:#0A0A0E;background:linear-gradient(100deg,#F3E2A8,#D4B86A);border-color:transparent}
+.i2-dock button.is-on i{color:#3a3020}
+
+/* floating 3D pieces in front of the particle world */
+.i2-float{position:absolute;inset:0;z-index:1;pointer-events:none;perspective:1400px}
+.i2-fl{position:absolute;right:calc(var(--pad,48px) + 2vw);top:50%;width:min(460px,34vw);transform-style:preserve-3d;
+  transform:translateY(-50%) rotateY(calc(-14deg + var(--mx,0) * 12deg)) rotateX(calc(6deg - var(--my,0) * 9deg));transition:transform .5s var(--out);opacity:0;visibility:hidden}
+.i2-fl.is-on{opacity:1;visibility:visible;transition:transform .5s var(--out),opacity .9s .3s}
+.i2-msg{position:relative;margin:0 0 16px;padding:14px 18px;border-radius:18px;background:rgba(30,32,48,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,181,200,.22);border-left:3px solid #FFB5C8;color:#f1eef6;font-size:16px;display:flex;flex-direction:column;gap:3px;box-shadow:0 30px 60px -20px #000,0 0 40px -10px rgba(255,181,200,.35);
+  transform:translateZ(calc(var(--d) * 46px)) translateX(calc(var(--d) * -14px));opacity:0}
+.i2-msg b{font-weight:600}.i2-msg small{margin-top:5px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#9a93ad}
+.i2-msg--me{align-self:flex-end;margin-left:30%;border-left:0;border-right:3px solid #D4B86A;background:rgba(48,42,30,.78);border-color:rgba(212,184,106,.3)}
+.i2-fl.is-on .i2-msg{animation:i2msg .8s var(--expo) forwards;animation-delay:calc(.9s + var(--d) * 1.4s)}
+@keyframes i2msg{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+.i2-fl[data-k="lumifinch"] img{width:100%;border-radius:18px;border:1px solid rgba(245,192,79,.4);box-shadow:0 60px 120px -30px #000,0 0 80px -20px rgba(245,192,79,.45);transform:translateZ(60px)}
+
+@media (max-width:900px){
+  .i2-prod__copy{top:16%;transform:none;width:auto;right:var(--pad,20px)}
+  .i2-pc__name{font-size:clamp(46px,14vw,72px)}
+  .i2-pc__line{font-size:15px}
+  .i2-fl{right:6vw;left:6vw;width:auto;top:auto;bottom:120px;transform:rotateX(8deg)}
+  .i2-fl .i2-msg{font-size:13px;padding:10px 14px}
+  .i2-fl .i2-msg:nth-child(n+3){display:none}
+  .i2-dock{left:12px;right:12px;overflow-x:auto;bottom:16px}
+  .i2-dock button{padding:8px 12px;font-size:12px;white-space:nowrap}
+  .i2-prod__hint{display:none}
+  .intro2.is-stage::before{background:linear-gradient(180deg,rgba(6,6,8,.9) 0%,rgba(6,6,8,.55) 45%,rgba(6,6,8,.2) 70%,rgba(6,6,8,.85))}
+}

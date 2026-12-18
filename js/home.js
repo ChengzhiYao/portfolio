@@ -372,7 +372,9 @@ function frame(now) {
   const iE = 1 - Math.pow(1 - intro01, 3);
 
   // scene state
-  const st = sceneAt(s);
+  // the homepage intro (js/intro.js) can drive the particle world through window.__introP, a float stop index
+  const ip = window.__introP;
+  const st = ip != null ? (() => { const i = Math.min(Math.floor(ip), stops.length - 2), u = clamp(ip - i, 0, 1); return { i, u, mt: smooth(.04, .96, u) }; })() : sceneAt(s);
   const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
   hudProg.style.transform = `scaleX(${clamp(s / max, 0, 1)})`;
 
