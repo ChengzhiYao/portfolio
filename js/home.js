@@ -89,7 +89,7 @@ function measure() {
   ];
 }
 
-const STOP_NAMES = ['INDEX', 'CAPABILITIES', 'LUMIFINCH', 'LINGER', 'MYSTNIGHT', 'DEMON RISING', 'ARCHIVE', 'ABOUT', 'CONTACT'];
+const STOP_NAMES = ['INDEX', 'CAPABILITIES', 'LINGER', 'MYSTNIGHT', 'DEMON RISING', 'LUMIFINCH', 'ARCHIVE', 'ABOUT', 'CONTACT'];
 
 function sceneAt(s) {
   let i = 0;
@@ -106,26 +106,26 @@ function sceneAt(s) {
 const CAM = [
   [0.00, .06, 6.6, 1.95, .15],   // hero
   [0.70, .18, 8.2, 2.35, -.55],  // capabilities
-  [0.95, .12, 6.8, .72, .55],    // lumifinch
   [1.30, .10, 6.8, .72, .55],    // linger
   [2.50, .05, 6.8, .72, .55],    // mystnight
   [3.70, .12, 7.2, .72, .55],    // demon rising — same view as its case page
-  [6.05, .46, 7.0, 0.00, .20],   // archive
-  [6.60, .14, 6.6, 1.90, .55],   // about
-  [7.15, .00, 6.9, 2.05, .10],   // contact
+  [0.95 + TAU, .12, 6.8, .72, .55], // lumifinch
+  [6.05 + TAU, .46, 7.0, 0.00, .20],   // archive
+  [6.60 + TAU, .14, 6.6, 1.90, .55],   // about
+  [7.15 + TAU, .00, 6.9, 2.05, .10],   // contact
 ];
 const PAL = [
-  ['#EDE6D6', '#D4B86A'], ['#C9D6FF', '#D4B86A'], ['#F5C04F', '#FFF1D6'], ['#FFB5C8', '#FFE3C4'],
-  ['#B9A4FF', '#FF7C8A'], ['#FF7A5C', '#FFD27A'], ['#A7B0C6', '#D4B86A'], ['#EDE6D6', '#D4B86A'],
+  ['#EDE6D6', '#D4B86A'], ['#C9D6FF', '#D4B86A'], ['#FFB5C8', '#FFE3C4'], ['#B9A4FF', '#FF7C8A'],
+  ['#FF7A5C', '#FFD27A'], ['#F5C04F', '#FFF1D6'], ['#A7B0C6', '#D4B86A'], ['#EDE6D6', '#D4B86A'],
   ['#D4B86A', '#FFF4D6'],
 ];
-const ACCENT = ['#F5C04F', '#FFB5C8', '#B9A4FF', '#FF7A5C'];
+const ACCENT = ['#FFB5C8', '#B9A4FF', '#FF7A5C', '#F5C04F'];
 
 let gl = null;
 /* the homepage's own order of forms (Meridian lives in the archive now) */
 function homeForms() {
   const f = buildForms();
-  return ['hero', 'caps', 'lumifinch', 'linger', 'mystnight', 'demon', 'archive', 'about', 'contact'].map(k => f[FORM_INDEX[k]]);
+  return ['hero', 'caps', 'linger', 'mystnight', 'demon', 'lumifinch', 'archive', 'about', 'contact'].map(k => f[FORM_INDEX[k]]);
 }
 function camForHome(i, c, small) {
   if (small) { c[2] *= (i === 6 ? 1.25 : 1.42); c[3] *= .08; c[4] = i === 6 ? 0 : (i >= 2 && i <= 5 ? 1.05 : .95); }
