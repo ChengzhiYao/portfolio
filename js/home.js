@@ -89,7 +89,7 @@ function measure() {
   ];
 }
 
-const STOP_NAMES = ['INDEX', 'CAPABILITIES', 'LUMIFINCH', 'LINGER', 'MYSTNIGHT', 'BITEZ', 'DIRECTOR', 'TRANSLATOR', 'DEMON RISING', 'VISUAL RAG', 'ARCHIVE', 'ABOUT', 'CONTACT'];
+const STOP_NAMES = ['INDEX', 'CAPABILITIES', 'LUMIFINCH', 'LINGER', 'MYSTNIGHT', 'DEMON RISING', 'ARCHIVE', 'ABOUT', 'CONTACT'];
 
 function sceneAt(s) {
   let i = 0;
@@ -109,31 +109,26 @@ const CAM = [
   [0.95, .12, 6.8, .72, .55],    // lumifinch
   [1.30, .10, 6.8, .72, .55],    // linger
   [2.50, .05, 6.8, .72, .55],    // mystnight
-  [3.10, .16, 6.6, .72, .55],    // bitez
-  [4.30, .24, 7.0, .72, .55],    // director
-  [5.50, .10, 7.6, .72, .55],    // translator
-  [3.70 + TAU, .12, 7.2, .72, .55], // demon rising — one more lap round, same view as its case page
-  [4.90 + TAU, .05, 7.2, .72, .55], // rag
-  [6.05 + TAU, .46, 7.0, 0.00, .20],  // archive
-  [6.60 + TAU, .14, 6.6, 1.90, .55],  // about
-  [7.15 + TAU, .00, 6.9, 2.05, .10],  // contact
+  [3.70, .12, 7.2, .72, .55],    // demon rising — same view as its case page
+  [6.05, .46, 7.0, 0.00, .20],   // archive
+  [6.60, .14, 6.6, 1.90, .55],   // about
+  [7.15, .00, 6.9, 2.05, .10],   // contact
 ];
 const PAL = [
   ['#EDE6D6', '#D4B86A'], ['#C9D6FF', '#D4B86A'], ['#F5C04F', '#FFF1D6'], ['#FFB5C8', '#FFE3C4'],
-  ['#B9A4FF', '#FF7C8A'], ['#FFC772', '#FFFFFF'], ['#7FE3FF', '#D4B86A'], ['#D4B86A', '#FFFFFF'],
-  ['#FF7A5C', '#FFD27A'], ['#9CF5C8', '#CFE3FF'], ['#A7B0C6', '#D4B86A'], ['#EDE6D6', '#D4B86A'],
+  ['#B9A4FF', '#FF7C8A'], ['#FF7A5C', '#FFD27A'], ['#A7B0C6', '#D4B86A'], ['#EDE6D6', '#D4B86A'],
   ['#D4B86A', '#FFF4D6'],
 ];
-const ACCENT = ['#F5C04F', '#FFB5C8', '#B9A4FF', '#FFC772', '#7FE3FF', '#D4B86A', '#FF7A5C', '#9CF5C8'];
+const ACCENT = ['#F5C04F', '#FFB5C8', '#B9A4FF', '#FF7A5C'];
 
 let gl = null;
 /* the homepage's own order of forms (Meridian lives in the archive now) */
 function homeForms() {
   const f = buildForms();
-  return ['hero', 'caps', 'lumifinch', 'linger', 'mystnight', 'bitez', 'director', 'translator', 'demon', 'rag', 'archive', 'about', 'contact'].map(k => f[FORM_INDEX[k]]);
+  return ['hero', 'caps', 'lumifinch', 'linger', 'mystnight', 'demon', 'archive', 'about', 'contact'].map(k => f[FORM_INDEX[k]]);
 }
 function camForHome(i, c, small) {
-  if (small) { c[2] *= (i === 10 ? 1.25 : 1.42); c[3] *= .08; c[4] = i === 10 ? 0 : (i >= 2 && i <= 9 ? 1.05 : .95); }
+  if (small) { c[2] *= (i === 6 ? 1.25 : 1.42); c[3] *= .08; c[4] = i === 6 ? 0 : (i >= 2 && i <= 5 ? 1.05 : .95); }
   return c;
 }
 
@@ -229,6 +224,40 @@ if (!fine) {
   }, { passive: true });
   addEventListener('touchend', () => { touching = false; }, { passive: true });
   addEventListener('scroll', () => { if (!touching) armSettle(); }, { passive: true });
+}
+
+/* desktop: drag the stage sideways with the mouse to turn the ring, release to settle on a project */
+if (fine) {
+  const stage = $('.work__stage');
+  let down = false, dragging = false, sx = 0, startS = 0, dragK = 0, moved = false;
+  const inPin = s => s >= pinTop - 4 && s <= pinTop + (N_WORK - 1) * vh + 4;
+  const jumpTo = y => { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); };
+  stage.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.btn,.rcard__sound,.work__nav,.proj a')) return;
+    startS = getScroll(); if (!inPin(startS)) return;
+    down = true; dragging = false; moved = false; sx = e.clientX; dragK = (startS - pinTop) / vh;
+  });
+  addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (!dragging && Math.abs(dx) > 8) { dragging = true; moved = true; document.body.classList.add('is-dragging'); }
+    if (!dragging) return;
+    e.preventDefault();
+    dragK = clamp((startS - pinTop) / vh - dx / (stage.clientWidth * .45), 0, N_WORK - 1);
+    jumpTo(pinTop + dragK * vh + 2);
+  });
+  addEventListener('pointerup', e => {
+    if (!down) return; down = false;
+    document.body.classList.remove('is-dragging');
+    if (!dragging) return; dragging = false;
+    const dx = e.clientX - sx, k0 = Math.round((startS - pinTop) / vh);
+    let k = Math.round(dragK);
+    if (k === k0 && Math.abs(dx) > 40) k = k0 + (dx < 0 ? 1 : -1);   // a quick flick always moves one card
+    scrollToY(pinTop + clamp(k, 0, N_WORK - 1) * vh + 2, .7);
+  });
+  // a drag must not also open the card under the mouse
+  stage.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
+  stage.addEventListener('dragstart', e => e.preventDefault());
 }
 
 /* ring: every card's depth, light and focus come from its angle to the viewer */
