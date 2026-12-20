@@ -86,7 +86,6 @@ html .hero__inner{transition:opacity .9s}
 .i2-frames{position:absolute;inset:0;z-index:0}
 .i2-frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity 1s var(--expo);background:#050507}
 .i2-frames iframe.is-on{opacity:1}
-.i2-frames iframe[data-k="demon"].is-on{pointer-events:auto}
 .intro2__top,.intro2__stage,.intro2__bottom{position:relative;z-index:2}
 .intro2.is-stage .intro2__stage,.intro2.is-stage .intro2__beat{pointer-events:none}
 .intro2.is-stage .intro2__stage a,.intro2.is-stage .intro2__stage button{pointer-events:auto}

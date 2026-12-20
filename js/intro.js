@@ -35,8 +35,8 @@
   ];
   const PRODUCTS = [
     { k: 'linger', a: '04', p: 2, name: 'Linger', tag: 'AI companion · live on web, iOS, Android', line: 'An AI companion with a life of its own: a job, a sleep schedule, friends. She texts you first.', stats: [['~200', 'sign-ups · month one'], ['2', 'paying users']], href: 'projects/linger.html', hint: 'Move the mouse through her' },
-    { k: 'mystnight', a: '05', p: 3, name: 'MystNight', tag: 'AI game host · live', line: 'An AI that hosts murder mysteries, Cthulhu nights and lateral-thinking soups for friends on one link.', stats: [['400+', 'sign-ups'], ['9', 'games · one AI engine']], href: 'projects/mystnight.html', frame: 'https://www.mystnight.com/bg3d/halloween.html', orbit: true, hint: 'Drag to look around · a scene from the game' },
-    { k: 'demon', a: '08', p: 4, name: 'Demon Rising', tag: 'Game on Steam · rebuilding in voxels', line: 'You play the Demon Lord; a local AI runs your court, and the game still plays without it.', stats: [['Steam', 'demo live'], ['3D', 'voxel remake in progress']], href: 'demon-rising/index.html', frame: 'demon-rising/battle.html?embed', native: true, hint: 'Live battle prototype · drag to orbit, scroll to zoom' },
+    { k: 'mystnight', a: '05', p: 3, name: 'MystNight', tag: 'AI game host · live', line: 'An AI that hosts murder mysteries, Cthulhu nights and lateral-thinking soups for friends on one link.', stats: [['400+', 'sign-ups'], ['9', 'games · one AI engine']], href: 'projects/mystnight.html', frame: 'https://www.mystnight.com/bg3d/halloween.html', orbit: true, hint: 'Move the mouse to look around · a scene from the game' },
+    { k: 'demon', a: '08', p: 4, name: 'Demon Rising', tag: 'Game on Steam · free demo out now', line: 'Demons that lie in job interviews, haggle over pay and remember what you did, with the AI running on the player&rsquo;s own computer.', stats: [['20&times;', 'faster AI replies'], ['Feb 26', 'full release, 2027']], href: 'demon-rising/index.html', frame: 'demon-rising/battle.html?embed', hint: 'A live battle from the game' },
     { k: 'lumifinch', a: '09', p: 5, name: 'Lumifinch', tag: 'Learning for families · live since Dec 9', line: 'One path from today&rsquo;s lesson to the school a child is aiming for: lessons, practice tests, exam readiness and school fit, in one place.', stats: [['4 → 1', 'learn · test · exam · school'], ['Early', 'the bottleneck: getting families to start']], href: 'projects/lumifinch.html', hint: 'The lesson is live · drag the year' },
   ];
 
@@ -268,15 +268,14 @@
     if (cur !== STAGE) return;
     const x = PRODUCTS[sub], f = frames[x.k];
     if (x.orbit && f && f.contentWindow) {
-      if (dn) f.contentWindow.postMessage({ type: 'orbit', yaw: (e.clientX - dn.x) / innerWidth * -2.2, pitch: (e.clientY - dn.y) / innerHeight * -.8 }, '*');
-      else f.contentWindow.postMessage({ type: 'tilt', x: nx * .6, y: -ny * .4 }, '*');
+      if (!dn) f.contentWindow.postMessage({ type: 'tilt', x: nx * .6, y: -ny * .4 }, '*');
     }
   });
   addEventListener('pointerup', e => {
     if (!dn) return;
     const dx = e.clientX - dn.x, x = PRODUCTS[sub], f = frames[x.k];
     if (cur === STAGE && x.orbit && f && f.contentWindow) f.contentWindow.postMessage({ type: 'orbit', yaw: 0, pitch: 0 }, '*');
-    else if (Math.abs(dx) > 80) dx < 0 ? next() : prev();
+    if (Math.abs(dx) > 80) dx < 0 ? next() : prev();
     dn = null; setTimeout(() => { moved = false; }, 0);
   });
   let tt = null;
@@ -288,9 +287,9 @@
   }, { passive: true });
 
   const ytc = el.querySelector('.i2-yt__card');
-  const ytGo = e => { e.stopPropagation(); if (ytc.querySelector('iframe')) return; audio.pause(); clearTimeout(autoT); const f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + ytc.dataset.yt + '?autoplay=1&rel=0'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = 'MystNight review on YouTube'; ytc.appendChild(f); ytc.classList.add('is-playing'); };
+  const ytGo = e => { e.stopPropagation(); if (moved || ytc.querySelector('iframe')) return; audio.pause(); clearTimeout(autoT); const f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + ytc.dataset.yt + '?autoplay=1&rel=0'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = 'MystNight review on YouTube'; ytc.appendChild(f); ytc.classList.add('is-playing'); };
   ytc.addEventListener('click', ytGo); ytc.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') ytGo(e); });
-  ytc.addEventListener('pointerdown', e => e.stopPropagation());
+  el.addEventListener('dragstart', e => e.preventDefault());   /* images must not start a native drag, or swipes stop working */
   requestAnimationFrame(() => show(0));
 
   function addReplay() {
