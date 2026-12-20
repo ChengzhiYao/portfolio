@@ -236,17 +236,30 @@
   <section class="c-sec" data-stop data-chapter="Balance">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>06</b> — Balancing a solo game</span>
-        <h2 class="sec-title split">Four fake players <em>play it thousands of times.</em></h2>
+        <span class="eyebrow reveal"><b>06</b> — Testing without a test lab</span>
+        <h2 class="sec-title split">Real playtests are slow and expensive. <em>So I added pretend players.</em></h2>
       </div>
-      <p class="sec-lede reveal">One person can’t playtest a game thousands of times. So I wrote down how each moment should feel, then set up four pretend players to play it over and over and tell me where it felt wrong.</p>
+      <p class="sec-lede reveal">The usual way to tune a game is to recruit real players, watch them play, collect the data and repeat. For a roguelike that means hundreds of full runs per change, and every round takes weeks of recruiting, scheduling and reviewing. As a solo designer I couldn’t afford that for every small change. So I wrote down how each moment should feel, then had four pretend players play the game thousands of times.</p>
     </div>
     <div class="flow" style="grid-template-columns:repeat(4,1fr)">
-      <div class="flow__s glass reveal" style="--d:0"><span class="flow__k">01 · TARGETS</span><b>A table of feelings</b><p>“An average player beats the first boss on the first try about 60% of the time.” “Almost nobody dies in the first three fights.”</p></div>
-      <div class="flow__s glass reveal" style="--d:1"><span class="flow__k">02 · PLAYERS</span><b>Four kinds of player</b><p>A newcomer who clicks anything, an average player, a greedy risk-taker, and a veteran who builds carefully.</p></div>
-      <div class="flow__s glass reveal" style="--d:2"><span class="flow__k">03 · RUN</span><b>Thousands of runs</b><p>Before: bosses fell in seconds and most players beat the whole game on their first try. After 10 small changes, the first boss wins about one time in three.</p></div>
-      <div class="flow__s glass reveal" style="--d:3"><span class="flow__k">04 · DOUBLE-CHECK</span><b>New games, same result</b><p>I checked the result on over 5,000 fresh games that weren’t used for tuning, so it holds for real players, not just one lucky batch.</p></div>
+      <div class="flow__s glass reveal" style="--d:0"><span class="flow__k">01 · GOALS</span><b>A table of feelings</b><p>“An average player beats the first boss on the first try about 60% of the time.” “Almost nobody dies in the first three fights.”</p></div>
+      <div class="flow__s glass reveal" style="--d:1"><span class="flow__k">02 · PLAYERS</span><b>Four kinds of player</b><p>A newcomer who clicks anything, an average player, a greedy risk-taker, and a careful veteran.</p></div>
+      <div class="flow__s glass reveal" style="--d:2"><span class="flow__k">03 · PLAY</span><b>Thousands of games</b><p>Before: bosses fell in seconds and most players beat the whole game on the first try. After 10 small changes, the first boss wins about one time in three.</p></div>
+      <div class="flow__s glass reveal" style="--d:3"><span class="flow__k">04 · DOUBLE-CHECK</span><b>New games, same result</b><p>Checked again on over 5,000 fresh games that weren’t used for tuning, so the result isn’t just one lucky batch.</p></div>
     </div>
+    <div class="dec" style="margin-top:28px">
+      <article class="dec__c glass reveal" style="--d:0"><span class="dec__k">What it saved</span><h3>Weeks become hours. Free.</h3>
+        <div class="dec__row"><span>Time</span>A full round of testing runs in hours on one computer, not weeks of recruiting and scheduling.</div>
+        <div class="dec__row"><span>Cost</span>No testers to pay, no sessions to run. I can re-test after every change, not once a month.</div>
+        <div class="dec__row"><span>Scale</span>Thousands of runs per round, where real testing might give me a few dozen.</div>
+        <div class="dec__row"><span>Fairness</span>Every change is tested on the same games, so I see what the change did, not who happened to play.</div></article>
+      <article class="dec__c glass reveal" style="--d:1"><span class="dec__k">What it can’t do</span><h3>Pretend players don’t have feelings.</h3>
+        <div class="dec__row"><span>Fun</span>They can tell me a boss wins one time in three. They can’t tell me if losing to it felt fair or annoying.</div>
+        <div class="dec__row"><span>Confusion</span>They never get lost, skip a tutorial or misread a button. Real people do.</div>
+        <div class="dec__row"><span>Quitting</span>They never get bored and close the game. When players quit is exactly what I most need to know.</div>
+        <div class="dec__row"><span>Accuracy</span>They only act like real players as well as I describe them, and some parts, like hiring, are rough guesses.</div></article>
+    </div>
+    <p class="note reveal"><strong style="color:var(--text)">My trade-off:</strong> pretend players handle the numbers (how hard, how long, how lucky), so real players’ time goes to what only people can judge: is it fun, is it clear, where do they quit. When real data comes in from the Steam playtest, I’ll use four numbers (first-boss win rate, runs needed to clear chapter one, when people quit, and run length) to make the pretend players behave more like real ones, then test again.</p>
   </section>
 
   <!-- ============ 07 SPEED ============ -->
