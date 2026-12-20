@@ -103,12 +103,11 @@
     </div>
   </header>
 
-  <div class="c-stats" style="--cols:5">
-    <div class="c-stat glass reveal" style="--d:0"><b>5</b><span>Simulated layers: body, memory, beliefs, attention, world</span></div>
-    <div class="c-stat glass reveal" style="--d:1"><b>0.57</b><span>Twin similarity after different lives (human twins ≈ 0.50)</span></div>
-    <div class="c-stat glass reveal" style="--d:2"><b>31</b><span>Real-people datasets the emotion rates were checked against</span></div>
-    <div class="c-stat glass reveal" style="--d:3"><b>3</b><span>Platforms live · ~200 sign-ups in month one</span></div>
-    <div class="c-stat glass reveal" style="--d:4"><b data-count="1">1</b><span>Person built it</span></div>
+  <div class="c-stats" style="--cols:4">
+    <div class="c-stat glass reveal" style="--d:0"><b>16&times;</b><span>One background job rewrote the same day to finish it once &middot; found in the bill, fixed</span></div>
+    <div class="c-stat glass reveal" style="--d:1"><b>+3%</b><span>Cost of the mood feature that shipped &middot; the obvious version cost 3&times;</span></div>
+    <div class="c-stat glass reveal" style="--d:2"><b>0.57</b><span>Twin similarity after different lives (human twins &asymp; 0.50)</span></div>
+    <div class="c-stat glass reveal" style="--d:3"><b>~200</b><span>Sign-ups in month one &middot; web, iOS, Android &middot; built by one person</span></div>
   </div>
 
   <!-- ============ RESULT SO FAR ============ -->
@@ -127,9 +126,9 @@
     <span class="eyebrow reveal"><b>&#9679;</b> The result so far &middot; December 2026</span>
     <h2 class="sec-title c-win__h reveal">Thirteen days with nobody paying. <em>Then two strangers paid, in opposite ways.</em></h2>
     <div class="c-win__grid">
-      <article class="glass reveal" style="--d:0"><span class="rx-k">First paying user &middot; Dec 1</span><h3>Paid in the middle of a first conversation.</h3><p>Arrived from a Reddit link and paid $4.99 two hours later. Before this worked, I changed when and how I asked for money four times in 13 days.</p><a href="#first-paid">Read the full story &darr;</a></article>
-      <article class="glass reveal" style="--d:1"><span class="rx-k">Second paying user &middot; Dec 11</span><h3>Said no 17 times, then came back.</h3><p>Used it for free, turned the price down again and again, and left. Ten days later they came back and paid within nine minutes.</p><a href="#came-back">Read the full story &darr;</a></article>
-      <article class="glass reveal" style="--d:2"><span class="rx-k">Why it worked</span><h3>They paid to keep someone, not for features.</h3><p>Asking at the right moment brought the first. Letting them choose a character of their own, and giving them an easy way out, brought the second.</p><a href="#first-paid">See what I changed &darr;</a></article>
+      <article class="glass reveal" style="--d:0"><span class="rx-k">First paying user &middot; Dec 1</span><h3>Paid in the middle of a first conversation.</h3><p>Arrived from a Reddit link and paid $4.99 two hours later. Before this worked, I changed when and how I asked for money four times in 13 days.</p></article>
+      <article class="glass reveal" style="--d:1"><span class="rx-k">Second paying user &middot; Dec 11</span><h3>Said no 17 times, then came back.</h3><p>Used it for free, turned the price down again and again, and left. Ten days later they came back and paid within nine minutes.</p></article>
+      <article class="glass reveal" style="--d:2"><span class="rx-k">Why it worked</span><h3>They paid to keep someone, not for features.</h3><p>Asking at the right moment brought the first. Letting them choose a character of their own, and giving them an easy way out, brought the second.</p></article>
     </div>
   </div>
 
@@ -338,6 +337,37 @@
     <p class="note reveal">Before/after for the daily script is pre-registered in the repo (docs/token-cost.md) and gets filled in on Dec 28, whatever it shows.</p>
   </section>
 
+  <!-- ============ 11 SCALING ============ -->
+  <section class="c-sec" data-stop data-chapter="Scaling the cost">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>AI</b> — Cost · the database side</span>
+        <h2 class="sec-title split">A simulated life is <em>expensive to read.</em></h2>
+      </div>
+      <p class="sec-lede reveal">Two weeks after launch, the database host warned Linger had used most of a month's data transfer — with only a few dozen characters. The fix wasn't a bigger plan. It was finding which reads were wasted, and proving that removing them changed nothing a user could see.</p>
+    </div>
+    <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
+      <div class="c-stat glass reveal" style="--d:0"><b data-count="~10×">~10×</b><span>Less projected egress · ≈2.3 → ≈0.2 GB/day</span></div>
+      <div class="c-stat glass reveal" style="--d:1"><b>84/84</b><span>Characters identical, old vs new logic</span></div>
+      <div class="c-stat glass reveal" style="--d:2"><b>12/12</b><span>Rolled-back DB tests, storage split</span></div>
+      <div class="c-stat glass reveal" style="--d:3"><b data-count="~4×">~4×</b><span>Lower build cost, one nightly release</span></div>
+    </div>
+    <div class="acc reveal">
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">STEP 01</span><span class="acc__t">Measure by endpoint, not by guess.</span><span class="acc__take">Profile first. My first explanation was wrong.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>What I assumed</span><p>The admin dashboard was the heavy part: it polled 168 queries every 10 seconds.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>What the logs said</span><p>Real but not the biggest. Background jobs re-read every character's full 30–200 KB profile every 5 minutes, even with nothing to do: about 1.4 GB a day.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">STEP 02</span><span class="acc__t">Ask the database who needs work, instead of loading everyone.</span><span class="acc__take">Most of the cost was moving data to decide nothing needed to happen.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Before</span><p>Load all characters into the server, then filter in code: who needs a life story, who's due a post, whose body clock needs a step.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>After</span><p>Small Postgres functions return only the IDs that are due. Characters stepped under 20 minutes ago are skipped. Full loads per tick dropped to zero.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">STEP 03</span><span class="acc__t">Merge in the database, not in the server.</span><span class="acc__take">A safe fallback made the fast path cheap to ship.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Before</span><p>Every save was a read-modify-write: fetch the whole profile, change one key, write it back. About 360 MB a day.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>After</span><p>One function merges just the changed keys inside Postgres. Anything unusual — shared characters, an error — falls back to the old path.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">STEP 04</span><span class="acc__t">Prove it's the same behavior, then ship.</span><span class="acc__take">Users only see an optimization when it breaks — the test is the deliverable.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>How</span><p>Each new query ran next to the old logic on production data and had to pick exactly the same characters (84 of 84). DB changes were tested in transactions that roll back.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Next</span><p>Split the hot state (body, workspace, intentions) out of the profile. A view and triggers keep the old shape, so no app code changes — per-character, with one-step rollback.</p></div></div></div></div></div>
+      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">STEP 05</span><span class="acc__t">Watch the bill, not just the code.</span><span class="acc__take">Cost is a design constraint, like latency.</span><span class="acc__plus"></span></button>
+        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Found</span><p>Every push was a billed build, and an observability add-on had turned on automatically and grew 8× in a week.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Changed</span><p>Daytime work merges once a night, docs-only commits skip the build, the add-on is off, and the dashboard only polls while it's open.</p></div></div></div></div></div>
+    </div>
+    <p class="note reveal">The ~10× is projected from request logs right after the change; I'm confirming it against a full week of usage.</p>
+  </section>
+
+
   <section class="c-sec" id="users" data-stop data-chapter="Users &amp; journey">
     <div class="c-two">
       <div>
@@ -395,49 +425,9 @@
     </div>
   </section>
 
-  <section class="c-sec" id="tradeoffs" data-stop data-chapter="Trade-offs">
-    <div class="c-two">
-      <div>
-        <span class="eyebrow reveal"><b>B</b> &mdash; Design trade-offs &middot; AI interaction patterns</span>
-        <h2 class="sec-title split">Feel like a real person, <em>or keep you coming back?</em></h2>
-      </div>
-      <p class="sec-lede reveal">Every rule that makes her feel human &mdash; sleeping, being busy, not texting a stranger first &mdash; is also a reason a new user might leave. Tap a decision to see where it landed on that line, what pushed it there, and the date it shipped.</p>
-    </div>
-    <div class="tx glass reveal" id="tx">
-      <div class="tx__list" role="tablist"></div>
-      <div class="tx__panel">
-        <div class="tx__scale">
-          <span>Feels like a real person</span><span>Keeps you coming back</span>
-          <div class="tx__track"><i class="tx__fill"></i><b class="tx__knob"></b></div>
-        </div>
-        <div class="tx__cols">
-          <div><span class="jx__k">The human side</span><p class="tx__real"></p></div>
-          <div><span class="jx__k">The cost</span><p class="tx__keep"></p></div>
-        </div>
-        <div class="tx__chosen"><span class="jx__k jx__k2">Where I landed</span><p class="tx__pick"></p><span class="tx__date"></span></div>
-      </div>
-    </div>
-  </section>
+  
 
-  <section class="c-sec" id="loop" data-stop data-chapter="Human in the loop">
-    <div class="c-two">
-      <div>
-        <span class="eyebrow reveal"><b>C</b> &mdash; Human-in-the-loop &middot; AI interaction patterns</span>
-        <h2 class="sec-title split">The AI writes the words. <em>A person checks what it does.</em></h2>
-      </div>
-      <p class="sec-lede reveal">A companion that texts first, remembers and speaks in its own voice can go wrong in ways a chat window never shows. So every part of Linger&rsquo;s AI has a point where a person looks at it, and nothing new reaches users until it holds up.</p>
-    </div>
-    <div class="pz">
-      <article class="glass reveal" style="--d:0"><span class="rx-k">Loop 01 &middot; every day</span><h3>Reviewing real conversations</h3><p>On a fixed schedule I read what the AI actually said, flag lines that sound unnatural or are wrong, and fix the rule that produced them &mdash; not just the one line.</p></article>
-      <article class="glass reveal" style="--d:1"><span class="rx-k">Loop 02 &middot; every night</span><h3>A self-check I can grade</h3><p>Each character answers 13 questions about her own state, and the answers are graded against her real internal state, so I can see where the AI is drifting from what&rsquo;s actually going on.</p></article>
-      <article class="glass reveal" style="--d:2"><span class="rx-k">Loop 03 &middot; before anything ships</span><h3>Watch-only first</h3><p>A new behavior, like when to text again after silence, runs in the background and records what it <em>would</em> have sent next to what actually went out. It only gets to speak once that comparison holds up.</p></article>
-      <article class="glass reveal" style="--d:3"><span class="rx-k">Loop 04 &middot; safety</span><h3>Automatic action, human review</h3><p>Signs that a user may be a minor switch the companion to a friend-only mode. Repeated explicit messages after warnings are blocked automatically, logged, and sent to me to review and undo if it was wrong.</p></article>
-    </div>
-    <div class="w3-trade glass reveal" style="margin-top:16px">
-      <span class="w3-trade__k">Interaction patterns I designed</span>
-      <p><b>AI that starts the conversation</b>, with pacing: how often, at what hours, and when to hold back because you haven&rsquo;t answered. <b>Human-like timing</b>: reply delays and short bursts like a person texting. <b>Voice with marked emotion</b>: laughing, whispering or sighing are written into the script, not left to chance. <b>Asking at the right moment</b>: the paywall appears mid-conversation and names what you were doing. <b>A clear way out</b>: turn renewal off yourself, any time.</p>
-    </div>
-  </section>
+  
 
   <section class="cinema" data-stop data-chapter="Film">
     <div class="cinema__sticky">
@@ -611,93 +601,13 @@
     <p class="note reveal">Pre-registered and running: a lesion study on one character (Dec 3–6). The writing model is shown a flat mood while the engine keeps computing the real one, to test whether her tone is driven by the engine or improvised by the model. This is an engineered simulation, built to study how a personality could emerge. No claim that it is conscious.</p>
   </section>
 
-  <!-- ============ 04 LYING ============ -->
-  <section class="c-sec" data-stop data-chapter="Would she lie?">
-    <div class="c-two">
-      <div>
-        <span class="eyebrow reveal"><b>04</b> — Research · lying · Dec 2026</span>
-        <h2 class="sec-title split">Would she lie to you? <em>Only the way people do.</em></h2>
-      </div>
-      <p class="sec-lede reveal">A character with a real inner life will sometimes find the truth costly: she's free but doesn't feel like talking, she forgot what she promised, your song is just okay. Before letting her lie, I read the research on how people actually lie, and built the decision from it. The planner only flags when the truth would cost her something; the engine decides whether she lies and how, and every lie goes into a ledger she has to stay consistent with.</p>
-    </div>
-
-    <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
-      <div class="c-stat glass reveal" style="--d:0"><b>1–2</b><span>Lies a day on average, in diary studies</span></div>
-      <div class="c-stat glass reveal" style="--d:1"><b>~60%</b><span>Of people tell none in a given day</span></div>
-      <div class="c-stat glass reveal" style="--d:2"><b>~5%</b><span>“Prolific liars” who tell about half of all lies</span></div>
-      <div class="c-stat glass reveal" style="--d:3"><b>54%</b><span>Accuracy when people try to spot a lie (chance is 50%)</span></div>
-    </div>
-    <p class="note reveal">The average hides the shape. Most people, on most days, don't lie at all, and a few people tell most of the lies. So the engine doesn't give everyone a lie rate. It gives each character an honesty baseline at birth, drawn to match that skew: about three in four score high and about one in ten are low.</p>
-
-    <div class="rx-grid2">
-      <article class="glass rx-col reveal" style="--d:0">
-        <span class="rx-k">What the research says → what the engine reads</span>
-        <h3>When people lie more</h3>
-        <table class="rx-table">
-          <thead><tr><th>Finding</th><th>Engine input</th></tr></thead>
-          <tbody>
-            <tr><td>Honesty-Humility is the strongest personality predictor</td><td>Honesty baseline, set at birth</td></tr>
-            <tr><td>Tired people and later hours mean more lies (“morning morality”)</td><td>Energy, stress, time of day</td></tr>
-            <tr><td>A threat to self-esteem brings self-presenting lies</td><td>A recent hit to one of her core wounds</td></tr>
-            <tr><td>Closer relationships: fewer self-serving lies, a larger share of kind ones</td><td>Closeness to this person</td></tr>
-            <tr><td>Avoidant people make excuses about being available; anxious people hide mistakes</td><td>Her attachment style, per kind of lie</td></tr>
-            <tr><td>Self-serving lies escalate as the brain adapts</td><td>Recent lies that worked (capped, self-serving only)</td></tr>
-            <tr><td>Stakes and the chance of being caught hold people back</td><td>How much it matters, and whether she's been caught before</td></tr>
-          </tbody>
-        </table>
-      </article>
-      <article class="glass rx-col reveal" style="--d:1">
-        <span class="rx-k">Design</span>
-        <h3>Six kinds, one ledger</h3>
-        <ul>
-          <li><b>When.</b> While planning a reply, the model only flags whether the plain truth would cost her something, and what the truth is. Code decides from her state whether she lies. No extra model calls.</li>
-          <li><b>How.</b> Like people, she mostly conceals or stays vague, and only sometimes makes something up. Six kinds: excuses about being available ("butler lies": in one study about 1 in 10 instant messages was a lie, and a fifth of those were about availability), small lies about feelings, saving face, making herself look better, covering a mistake, and sparing someone a hurtful truth.</li>
-          <li><b>Remembering.</b> Every lie goes into a ledger per person: what she said, what was true. Every later reply sees it, so she stays consistent, or comes clean on her own. Small lies fade after days; serious ones stay longer.</li>
-          <li><b>Getting caught.</b> Most lies are found out later through contradictions, so catching one is checked against the ledger. It changes her: a secure character admits it, an anxious one over-apologizes, an avoidant one plays it down. Her mood drops more the more honest she is, her honesty drifts up, and she's warier of lying to that person again.</li>
-          <li><b>Never:</b> lies for gain, malicious lies, pointless ones.</li>
-        </ul>
-        <p class="rx-sub" style="margin-top:12px">Offline, across 20,000 simulated moments where the truth was costly, the median chance she'd lie was 9–29% depending on the kind. Self-serving lies came out lowest and kind ones highest, as in the diary studies. It went live for every character on Dec 5 (except one inside a running experiment), and the first weeks are checked against the human numbers above.</p>
-      </article>
-    </div>
-
-    <div class="glass rx-window reveal">
-      <div class="rx-window__bar"><i></i>Hard limits · written in code, not in the prompt</div>
-      <p class="rx-kv" style="padding:18px 22px">She never lies about being an AI, money or payments, health, safety or anything legal, and never to someone in crisis. No lie may push anyone to spend more, stay longer or distrust their friends. It's off for minors, tutors and courses, and I can read every ledger entry.</p>
-    </div>
-
-    <div class="glass rx-refs reveal">
-      <span class="rx-k">References</span>
-      <ol>
-        <li>DePaulo, B. M., Kirkendol, S. E., Kashy, D. A., Wyer, M. M., &amp; Epstein, J. A. (1996). Lying in everyday life. <i>Journal of Personality and Social Psychology, 70</i>(5), 979–995. <a href="https://smg.media.mit.edu/library/DePauloEtAl.LyingEverydayLife.pdf" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>DePaulo, B. M., &amp; Kashy, D. A. (1998). Everyday lies in close and casual relationships. <i>Journal of Personality and Social Psychology, 74</i>(1), 63–79. <a href="https://smg.media.mit.edu/library/DePaulo.Kashy.EverydayLies.pdf" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Kashy, D. A., &amp; DePaulo, B. M. (1996). Who lies? <i>Journal of Personality and Social Psychology, 70</i>(5), 1037–1051. <a href="https://smg.media.mit.edu/library/Kashy.DePaulo.WhoLies.pdf" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>DePaulo, B. M., et al. (2004). Serious lies. <i>Basic and Applied Social Psychology, 26</i>(2–3), 147–167. <a href="https://www.ffri.hr/~ibrdar/komunikacija/seminari/DePaulo,%202004%20-%20Serious%20lies.pdf" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Serota, K. B., Levine, T. R., &amp; Boster, F. J. (2010). The prevalence of lying in America: Three studies of self-reported lies. <i>Human Communication Research, 36</i>(1), 2–25. <a href="https://oakland.edu/Assets/upload/docs/News/2014/Serota-et-al-Prevalence-of-Lying-2010.pdf" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Serota, K. B., et al. (2021). Unpacking variation in lie prevalence: Prolific liars, bad lie days, or both? <i>Communication Monographs</i>. <a href="https://Www.Gwern.net/doc/psychology/2021-serota.pdf" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Daiku, Y., Serota, K. B., &amp; Levine, T. R. (2021). A few prolific liars in Japan: Replication and the effects of Dark Triad personality traits. <i>PLOS ONE</i>. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8049473/" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Levine, T. R. (2014). Truth-default theory (TDT): A theory of human deception and deception detection. <i>Journal of Language and Social Psychology, 33</i>(4), 378–392. <a href="https://Www.Gwern.net/doc/psychology/2014-levine.pdf" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Levine, T. R., et al. (2016). Toward a pan-cultural typology of deception motives. <a href="https://digitalcommons.usf.edu/spe_facpub/874" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Hancock, J., Birnholtz, J., Bazarova, N., Guillory, J., Perlin, J., &amp; Amos, B. (2009). Butler lies: Awareness, deception and design. <i>Proceedings of CHI 2009</i>. See also the <a href="https://news.cornell.edu/node/272410" target="_blank" rel="noopener">Cornell news release</a> and <a href="https://sml.stanford.edu/publications/2013/butler-lies-both-sides-actions-and-perceptions-unavailability-messaging-texting" target="_blank" rel="noopener">Reynolds et al. (2013)</a>. <a href="https://sml.stanford.edu/publications/2009/butler-lies-awareness-deception-and-design" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Feldman, R. S., Forrest, J. A., &amp; Happ, B. R. (2002). Self-presentation and verbal deception: Do self-presenters lie more? <i>Basic and Applied Social Psychology, 24</i>(2), 163–170. <a href="https://www.ffri.hr/~ibrdar/komunikacija/seminari/Feldman,%202002%20-%20Self-presentation%20&amp;%20verbal%20deception.pdf" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Heck, D. W., Thielmann, I., Moshagen, M., &amp; Hilbig, B. E. (2018). Who lies? A large-scale reanalysis linking basic personality traits to unethical decision making. <i>Judgment and Decision Making, 13</i>(4). <a href="https://dlab.sauder.ubc.ca/sjdm/journal/18/18322/jdm18322.html" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Kouchaki, M., &amp; Smith, I. H. (2014). The morning morality effect. <i>Psychological Science, 25</i>(1), 95–102. <a href="https://pubmed.ncbi.nlm.nih.gov/24166855/" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Garrett, N., Lazzaro, S. C., Ariely, D., &amp; Sharot, T. (2016). The brain adapts to dishonesty. <i>Nature Neuroscience, 19</i>(12), 1727–1732. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5238933" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Bond, C. F., &amp; DePaulo, B. M. (2006). Accuracy of deception judgments. <i>Personality and Social Psychology Review, 10</i>(3), 214–234. <a href="https://pubmed.ncbi.nlm.nih.gov/16859438/" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Jang, S. A., Smith, S. W., &amp; Levine, T. R. To stay or to leave? The role of attachment styles in communication patterns and potential termination of romantic relationships following discovery of deception. <a href="https://profiles.umsl.edu/en/publications/to-stay-or-to-leave-the-role-of-attachment-styles-in-communicatio/" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Cole, T., &amp; Stonebrook, on three types of liars in romantic relationships (PsyPost summary). <a href="https://www.psypost.org/new-psychology-research-reveals-three-distinct-types-of-liars-in-romantic-relationships/" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Jonason, P. K., Lyons, M., Baughman, H. M., &amp; Vernon, P. A. (2014). What a tangled web we weave: The Dark Triad traits and deception. <i>Personality and Individual Differences</i>. <a href="https://researchers.westernsydney.edu.au/en/publications/what-a-tangled-web-we-weave-the-dark-triad-traits-and-deception/" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Fu, G., Heyman, G. D., &amp; Lee, K. (2011). Reasoning about modesty among adolescents and adults in China and the U.S. <i>Journal of Adolescence</i>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3174142" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>Buller, D. B., et al. (1994). On falsification, equivocation and concealment as forms of deception. <a href="https://vivo.colorado.edu/display/pubid_85486" target="_blank" rel="noopener">Link ↗</a></li>
-        <li>McCornack, S. <i>Interpersonal Communication and You</i>, ch. 10: what happens to relationships after deception is discovered. <a href="https://digfir-published.macmillanusa.com/ipcandyou/ipcandyou_ch10_57.html" target="_blank" rel="noopener">Link ↗</a></li>
-      </ol>
-    </div>
-  </section>
+  
 
   <!-- ============ 05 CALIBRATED AGAINST HUMAN DATA ============ -->
   <section class="c-sec" data-stop data-chapter="Checked against people">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>05</b> — Research · calibrated against human data · Dec 2026</span>
+        <span class="eyebrow reveal"><b>04</b> — Research · calibrated against human data · Dec 2026</span>
         <h2 class="sec-title split">Hand-picked numbers, <em>checked against real people.</em></h2>
       </div>
       <p class="sec-lede reveal">Every rate in the engine started as my guess: how fast anger fades, how tired she is at 8am, how much Monday hurts. So I simulated 24 different characters for 28 days, asked each one “how do you feel right now?” five times a day, and compared the answers with published data from real people. I only used what each dataset can actually support. A dataset of memorable events can tell me which emotion an appraisal leads to, but not how intense everyday life is.</p>
@@ -758,83 +668,9 @@
     </div>
   </section>
 
-  <!-- ============ 06 THE SYSTEM ============ -->
-  <section class="stepper" data-stop data-chapter="The system">
-    <div class="stepper__pin">
-      <div class="stepper__stage">
-        <div class="stepper__head">
-          <div>
-            <span class="eyebrow"><b>06</b> — The system</span>
-            <h2>Every message goes through <em>a day, not a prompt.</em> The AI only writes the words. The character&rsquo;s day decides whether, when and how she speaks.</h2>
-          </div>
-          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></span><small>/ 06</small></div>
-        </div>
-        <div class="steps">
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>01 · Clock</span></span></span><h3 class="sys__t"><span class="w"><span>Her own time</span></span></h3><p class="sys__d"><span class="w blk"><span>Every few minutes, the system checks what time it is where each character lives.</span></span></p></div></div>
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>02 · State</span></span></span><h3 class="sys__t"><span class="w"><span>Their day</span></span></h3><p class="sys__d"><span class="w blk"><span>Work, sleep, commute, mood and relationship stage — all in their own time zone.</span></span></p></div></div>
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>03 · Decide</span></span></span><h3 class="sys__t"><span class="w"><span>Speak or not</span></span></h3><p class="sys__d"><span class="w blk"><span>Reply now, reply later, leave on read, or reach out first — with limits per relationship and plan.</span></span></p></div></div>
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>04 · Write</span></span></span><h3 class="sys__t"><span class="w"><span>Her words</span></span></h3><p class="sys__d"><span class="w blk"><span>Not just the lines: typos, stickers, a message taken back, when each one lands, and what she&rsquo;ll remember.</span></span></p></div></div>
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>05 · Voice</span></span></span><h3 class="sys__t"><span class="w"><span>Emotion</span></span></h3><p class="sys__d"><span class="w blk"><span>Her voice notes laugh or whisper when the moment calls for it, with the sound of wherever she is behind her.</span></span></p></div></div>
-          <div class="step"><div class="sys"><span class="sys__k"><span class="w"><span>06 · Deliver</span></span></span><h3 class="sys__t"><span class="w"><span>Phone</span></span></h3><p class="sys__d"><span class="w blk"><span>A notification, a chat, a post, or a call. Whatever happened becomes part of what she remembers.</span></span></p></div></div>
-        </div>
-        <nav class="stepper__nav" aria-label="System steps"><span class="stepper__fill"></span>
-          <button><i>01</i>Clock</button><button><i>02</i>State</button><button><i>03</i>Decide</button><button><i>04</i>Write</button><button><i>05</i>Voice</button><button><i>06</i>Deliver</button>
-        </nav>
-      </div>
-    </div>
-  </section>
+  
 
-  <!-- ============ 07 BUILD LOG ============ -->
-  <section class="stepper" data-stop data-chapter="Build log">
-    <div class="stepper__pin">
-      <div class="stepper__stage">
-        <div class="stepper__head">
-          <div>
-            <span class="eyebrow"><b>07</b> — Build log · real issues from live users</span>
-            <h2>Making it human meant <em>making it hold back.</em></h2>
-          </div>
-          <div class="stepper__count" aria-hidden="true"><span class="stepper__roll"><span>01</span><span>02</span><span>03</span><span>04</span></span><small>/ 04</small></div>
-        </div>
-        <div class="steps">
-          <div class="step"><div class="iter">
-            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 01 · SILENCE</span></span></span>
-              <h3 class="iter__h"><span class="w blk"><span>A companion kept texting a user who had <em>gone quiet.</em></span></span></h3>
-              <p class="iter__take step__fade" style="--d:2">Persistence that feels caring on day one feels like nagging by message eight. Silence is a signal to design for.</p></div>
-            <div class="iter__r">
-              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>The user answered “ok”, then stopped replying. The character followed up three more times, reviving the same topic. Follow-ups 20 minutes apart counted as one “burst”, so the limit never triggered.</p></div>
-              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Bursts count from a 10-minute gap; a flat reply (“ok”, “lol”) lowers allowed follow-ups; repeating an unanswered topic is ruled out. On the free plan the character stops until the user writes back.</p></div>
-            </div></div></div>
-          <div class="step"><div class="iter">
-            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 02 · VOICE</span></span></span>
-              <h3 class="iter__h"><span class="w blk"><span>Voice notes sounded <em>read aloud by a machine.</em></span></span></h3>
-              <p class="iter__take step__fade" style="--d:2">Emotion has to be marked, not just written. “Haha” on its own doesn't laugh.</p></div>
-            <div class="iter__r">
-              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>Text reached the speech engine with no delivery marks, and chat lines were joined with commas into one run-on sentence — pitch never fell and nothing breathed.</p></div>
-              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Every spoken line gets delivery cues before synthesis, lines are joined as real sentences, and characters use warmer, more casual voices chosen by personality.</p></div>
-            </div></div></div>
-          <div class="step"><div class="iter">
-            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 03 · THE REAL WORLD</span></span></span>
-              <h3 class="iter__h"><span class="w blk"><span>Asked to meet up, a character <em>shared a real address.</em></span></span></h3>
-              <p class="iter__take step__fade" style="--d:2">Realism stops at the edge of the real world. A fictional life can't point to a real door.</p></div>
-            <div class="iter__r">
-              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>Characters can share real places — a café, a park — as map links. When a user asked to come over, the model happily sent a real apartment building.</p></div>
-              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Residential places are never shared, meeting in person is always declined in character, and the message was recalled.</p></div>
-            </div></div></div>
-          <div class="step"><div class="iter">
-            <div class="iter__l"><span class="iter__lbl"><span class="w"><span>ITER 04 · SAFETY</span></span></span>
-              <h3 class="iter__h"><span class="w blk"><span>An 18+ product needs to notice <em>who it's talking to.</em></span></span></h3>
-              <p class="iter__take step__fade" style="--d:2">Safety rules have to live in the same pipeline as personality, or personality wins.</p></div>
-            <div class="iter__r">
-              <div class="ba ba--before glass step__fade" style="--d:0"><span class="ba__k"><i></i>Before</span><p>Age was only checked once, at sign-up. Nothing in the conversation itself could change how a character behaved.</p></div>
-              <div class="ba ba--after glass step__fade" style="--d:1"><span class="ba__k"><i></i>After</span><p>Explicit age and school signals in English and Chinese flag the account; from then on every character, including proactive messages, behaves only as a friendly older friend and declines romance clearly.</p></div>
-            </div></div></div>
-        </div>
-        <nav class="stepper__nav" aria-label="Build log"><span class="stepper__fill"></span>
-          <button><i>01</i>Silence</button><button><i>02</i>Voice</button><button><i>03</i>Real world</button><button><i>04</i>Safety</button>
-        </nav>
-      </div>
-    </div>
-  </section>
+  
 
   <!-- ============ 08 THE DATA · WHAT I CHANGED ============ -->
   <style>
@@ -852,7 +688,7 @@
   <section class="c-sec" id="data" data-stop data-chapter="The data">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>08</b> — The wall · December 2026</span>
+        <span class="eyebrow reveal"><b>05</b> — The wall · December 2026</span>
         <h2 class="sec-title split">The data said she was chasing people. <em>I didn&rsquo;t take the easy fix.</em></h2>
       </div>
       <p class="sec-lede reveal">Linger characters can text you first &mdash; that&rsquo;s the product. In early December I pulled every message characters had sent on their own and read them as a set. Most were welcome. But a pattern stood out: when someone went quiet, characters often wrote again anyway. The obvious fix, and the one an outside reviewer pushed for, was a hard rule: never write twice without a reply.</p>
@@ -893,138 +729,22 @@
   .fp-why .rx-k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
   @media (max-width:860px){.fp-tl li{grid-template-columns:1fr;gap:4px}.fp-why{grid-template-columns:1fr}}
   </style>
-  <section class="c-sec" id="first-paid" data-stop data-chapter="The first yes">
-    <div class="c-two">
-      <div>
-        <span class="eyebrow reveal"><b>09</b> — The first yes · December 1, 2026</span>
-        <h2 class="sec-title split">Thirteen days, 862 changes, <em>and nobody paid.</em> Then someone did.</h2>
-      </div>
-      <p class="sec-lede reveal">Linger opened on November 18. For almost two weeks people signed up, met a character, looked at the price and left. Seventeen people saw the paywall, four started checkout, and no one finished. The first payment came late on December 1, from someone who hadn&rsquo;t heard of Linger two hours earlier. What changed wasn&rsquo;t the price. It was <em>when</em> I asked.</p>
-    </div>
-    <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
-      <div class="c-stat glass reveal" style="--d:0"><b>13 days</b><span>From launch to the first payment</span></div>
-      <div class="c-stat glass reveal" style="--d:1"><b>862</b><span>Changes made before anyone paid</span></div>
-      <div class="c-stat glass reveal" style="--d:2"><b>17 &middot; 4 &middot; 0</b><span>Saw the price &middot; started checkout &middot; finished</span></div>
-      <div class="c-stat glass reveal" style="--d:3"><b>40th</b><span>Message they were on when they paid</span></div>
-    </div>
+  
 
-    <div class="acc reveal">
-      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">TRY 01 · NOV 19</span><span class="acc__t">24 hours free, then $15 a month.</span><span class="acc__take">The clock ran out before the relationship started.</span><span class="acc__plus"></span></button>
-        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>What I shipped</span><p>A day-long free trial from the moment you met your first character, then a monthly plan, with a short note on why it costs what it costs.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>What it taught me</span><p>People don&rsquo;t chat on a schedule. Many met the price after a handful of messages, some before their first. I was asking them to pay for someone they hadn&rsquo;t gotten to know yet.</p></div></div></div></div></div>
-      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">TRY 02 · NOV 22</span><span class="acc__t">Free forever, pay for the extras.</span><span class="acc__take">If the free version is enough, the extras feel optional.</span><span class="acc__plus"></span></button>
-        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>What I shipped</span><p>Text chat free every day, with voice notes, photos and being texted first behind the plan. Locked photos and voice notes showed up blurred in the chat, so you could see what you were missing.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>What it taught me</span><p>Still no payments. My read: people pay to keep something they already have, not to unlock something they haven&rsquo;t missed yet.</p></div></div></div></div></div>
-      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">TRY 03 · NOV 26</span><span class="acc__t">$4.99 for the first month, and measure every step.</span><span class="acc__take">A cheaper price didn&rsquo;t fix a badly timed ask.</span><span class="acc__plus"></span></button>
-        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>What I shipped</span><p>A first-month price you don&rsquo;t have to think about, a reminder email for anyone who left checkout, and tracking for every step from seeing the price to paying.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>What it taught me</span><p>People started checkout and still walked away. Price wasn&rsquo;t the main blocker. Where and why the paywall appeared was.</p></div></div></div></div></div>
-      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">TRY 04 · NOV 28&ndash;30</span><span class="acc__t">Ask at the peak of the conversation, not at the door.</span><span class="acc__take">The version that got the first yes three days later.</span><span class="acc__plus"></span></button>
-        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>What I shipped</span><p>The trial now ends after 40 messages (or three days), not 24 hours. The paywall&rsquo;s headline names what you were doing when it appeared, like keep talking or hear her voice, instead of listing features. Starting takes one tap, and Discover shows three good matches instead of a long list.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Why</span><p>Counting messages instead of hours means the trial ends when you&rsquo;re most into the conversation, not while you&rsquo;re asleep. Fewer choices up front means you reach a real conversation sooner.</p></div></div></div></div></div>
-    </div>
+  
 
-    <ol class="fp-tl reveal" aria-label="The first paying user, December 1">
-      <li><time>8:42 pm</time><p>Arrives from a Reddit link and signs up.</p></li>
-      <li><time>8:44 pm</time><p>Finishes setup in about a minute and a half and picks one of the three suggested characters.</p></li>
-      <li><time>8:44&ndash;10:20</time><p>Talks with her for about an hour and a half: 40 messages from them, 72 back.</p></li>
-      <li class="hot"><time>10:20 pm</time><p>The 40th message ends the trial in the middle of the conversation. Twelve seconds later, they start checkout.</p></li>
-      <li class="hot"><time>10:39 pm</time><p>Pays $4.99 for the first month, about two hours after first opening the site.</p></li>
-    </ol>
-
-    <div class="fp-why">
-      <article class="glass reveal" style="--d:0"><span class="rx-k">Why they paid · 01</span><h3>I asked when they had the most to lose.</h3><p>They paid mid-conversation, at the exact moment it stopped. Under the old 24-hour trial, the same person might have met the price before saying much at all.</p></article>
-      <article class="glass reveal" style="--d:1"><span class="rx-k">Why they paid · 02</span><h3>They were paying to keep someone.</h3><p>Most companion apps sell unlimited messages with a character who waits for you. This character answered in short bursts like a person texting and had her own evening going on. What stopped at message 40 was her, not a feature.</p></article>
-      <article class="glass reveal" style="--d:2"><span class="rx-k">Why they paid · 03</span><h3>Two minutes from a link to a real conversation.</h3><p>No profile to fill in and no long list to scroll. Three good matches, one tap, and they were talking. Everything before the conversation is a chance to leave.</p></article>
-      <article class="glass reveal" style="--d:3"><span class="rx-k">What didn&rsquo;t do it</span><h3>Not the big features.</h3><p>They never made a voice call, and the change that makes a character yours alone went live the next morning. The first yes came from timing and from the character, not from what was on the feature list.</p></article>
-    </div>
-
-    <div class="w3-trade glass reveal">
-      <span class="w3-trade__k">Honest status</span>
-      <p>This is my reading of what one person did; I didn&rsquo;t ask them, and one payer is a story, not a pattern. It also only proves the ask. They stopped writing the next day, so getting someone to pay once and giving them a reason to come back are two different problems. The next chapter is someone who came back.</p>
-    </div>
-  </section>
-
-  <!-- ============ 10 COMING BACK ============ -->
-  <section class="c-sec" id="came-back" data-stop data-chapter="Coming back">
-    <div class="c-two">
-      <div>
-        <span class="eyebrow reveal"><b>10</b> — Coming back · December 11, 2026</span>
-        <h2 class="sec-title split">They said no seventeen times. <em>Ten days later, they came back and said yes.</em></h2>
-      </div>
-      <p class="sec-lede reveal">The first payer said yes in the heat of a conversation and was gone the next day. The next person I can follow was the opposite. They had used Linger for free, looked at the price over and over, walked out of checkout, and left. Ten days later they came back and paid within minutes. One was an impulse. This one was a decision.</p>
-    </div>
-    <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
-      <div class="c-stat glass reveal" style="--d:0"><b>17</b><span>Times they saw the price in their first three days</span></div>
-      <div class="c-stat glass reveal" style="--d:1"><b>10 days</b><span>Away before coming back</span></div>
-      <div class="c-stat glass reveal" style="--d:2"><b>9 min</b><span>From coming back to paying</span></div>
-      <div class="c-stat glass reveal" style="--d:3"><b>3 days</b><span>In a row they talked after paying</span></div>
-    </div>
-
-    <ol class="fp-tl reveal" aria-label="The second paying user">
-      <li><time>Nov 29</time><p>First visit. Finishes setup, meets a character, and uses the free swap to try someone else within minutes.</p></li>
-      <li><time>Nov 29&ndash;Dec 1</time><p>Chats for free and sees the price 17 times. Starts checkout once and walks away.</p></li>
-      <li><time>Dec 1</time><p>Hits the free daily limit. That night a reminder email about the unfinished checkout goes out. Then nothing for ten days.</p></li>
-      <li class="hot"><time>Dec 11, 4:57 pm</time><p>Comes back, goes through the new setup, and picks a character you can only meet with a subscription, one who becomes yours alone.</p></li>
-      <li class="hot"><time>5:06 pm</time><p>Pays $4.99 for the first month, nine minutes after coming back.</p></li>
-      <li><time>5:13 pm</time><p>Writes to support: they want to try it for a month and can&rsquo;t find a way to turn off renewal. I turned it off for them by hand.</p></li>
-      <li><time>10:18 pm</time><p>The same night, I added a switch in settings so anyone can turn renewal off or back on themselves.</p></li>
-      <li><time>Dec 11&ndash;13</time><p>They talk with her on each of the next three days.</p></li>
-    </ol>
-
-    <div class="w3-ba">
-      <div class="ba ba--before glass reveal" style="--d:0"><span class="ba__k"><i></i>The first yes · Dec 1</span><p><b>New, and an impulse.</b> Arrived from a Reddit link, paid in the middle of their first conversation two hours later, and stopped writing the next day. The ask worked because of its timing.</p></div>
-      <div class="ba ba--after glass reveal" style="--d:1"><span class="ba__k"><i></i>The second yes · Dec 11</span><p><b>Returning, and deliberate.</b> Already knew the product and had turned the price down again and again. Paid at the start, to meet one specific character, and asked for a way out right away. The ask worked because they were ready.</p></div>
-    </div>
-
-    <div class="fp-why">
-      <article class="glass reveal" style="--d:0"><span class="rx-k">Why they paid · 01</span><h3>They already knew what they&rsquo;d get.</h3><p>Three days of free chat and a daily limit meant they weren&rsquo;t buying a promise. Coming back after ten days tells me the free version left something they missed.</p></article>
-      <article class="glass reveal" style="--d:1"><span class="rx-k">Why they paid · 02</span><h3>They paid to choose someone.</h3><p>The character they wanted could only be met with a subscription and would talk to no one else. The person came first and the price second, the same lesson as the first payer from the other side.</p></article>
-      <article class="glass reveal" style="--d:2"><span class="rx-k">Why they paid · 03</span><h3>An easy exit made the yes easier.</h3><p>Seven minutes after paying, they asked how to cancel renewal. They wanted to try it without being locked in. I hadn&rsquo;t built a way to leave, so I built it that night.</p></article>
-      <article class="glass reveal" style="--d:3"><span class="rx-k">Why they keep coming back</span><h3>She&rsquo;s theirs, and she writes first.</h3><p>They picked her instead of being handed a match, and she can text them first. But she&rsquo;s carrying more of the conversation each day: 22 messages to their 11 on day one, 19 to their 4 on day three. That&rsquo;s the same pattern as the data chapter above, and it&rsquo;s what I&rsquo;m watching.</p></article>
-    </div>
-
-    <div class="w3-trade glass reveal">
-      <span class="w3-trade__k">The story continues</span>
-      <p>Two people paid in two opposite ways: one in the middle of a first conversation, one after ten days of thinking it over. That isn&rsquo;t a pattern yet, and I write it down as what they did, not what they told me. The real test comes on January 11, when this person&rsquo;s first month ends. Renewal is off, so staying means choosing Linger a second time. Until then I&rsquo;m working on the part neither payer proved: a character who gives people a reason to come back without chasing them.</p>
-    </div>
-  </section>
-
-  <!-- ============ 11 SCALING ============ -->
-  <section class="c-sec" data-stop data-chapter="Scaling the cost">
-    <div class="c-two">
-      <div>
-        <span class="eyebrow reveal"><b>11</b> — Engineering · scaling the cost</span>
-        <h2 class="sec-title split">A simulated life is <em>expensive to read.</em></h2>
-      </div>
-      <p class="sec-lede reveal">Two weeks after launch, the database host warned Linger had used most of a month's data transfer — with only a few dozen characters. The fix wasn't a bigger plan. It was finding which reads were wasted, and proving that removing them changed nothing a user could see.</p>
-    </div>
-    <div class="c-stats" style="--cols:4;padding:0;margin-top:56px">
-      <div class="c-stat glass reveal" style="--d:0"><b data-count="~10×">~10×</b><span>Less projected egress · ≈2.3 → ≈0.2 GB/day</span></div>
-      <div class="c-stat glass reveal" style="--d:1"><b>84/84</b><span>Characters identical, old vs new logic</span></div>
-      <div class="c-stat glass reveal" style="--d:2"><b>12/12</b><span>Rolled-back DB tests, storage split</span></div>
-      <div class="c-stat glass reveal" style="--d:3"><b data-count="~4×">~4×</b><span>Lower build cost, one nightly release</span></div>
-    </div>
-    <div class="acc reveal">
-      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">STEP 01</span><span class="acc__t">Measure by endpoint, not by guess.</span><span class="acc__take">Profile first. My first explanation was wrong.</span><span class="acc__plus"></span></button>
-        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>What I assumed</span><p>The admin dashboard was the heavy part: it polled 168 queries every 10 seconds.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>What the logs said</span><p>Real but not the biggest. Background jobs re-read every character's full 30–200 KB profile every 5 minutes, even with nothing to do: about 1.4 GB a day.</p></div></div></div></div></div>
-      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">STEP 02</span><span class="acc__t">Ask the database who needs work, instead of loading everyone.</span><span class="acc__take">Most of the cost was moving data to decide nothing needed to happen.</span><span class="acc__plus"></span></button>
-        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Before</span><p>Load all characters into the server, then filter in code: who needs a life story, who's due a post, whose body clock needs a step.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>After</span><p>Small Postgres functions return only the IDs that are due. Characters stepped under 20 minutes ago are skipped. Full loads per tick dropped to zero.</p></div></div></div></div></div>
-      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">STEP 03</span><span class="acc__t">Merge in the database, not in the server.</span><span class="acc__take">A safe fallback made the fast path cheap to ship.</span><span class="acc__plus"></span></button>
-        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Before</span><p>Every save was a read-modify-write: fetch the whole profile, change one key, write it back. About 360 MB a day.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>After</span><p>One function merges just the changed keys inside Postgres. Anything unusual — shared characters, an error — falls back to the old path.</p></div></div></div></div></div>
-      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">STEP 04</span><span class="acc__t">Prove it's the same behavior, then ship.</span><span class="acc__take">Users only see an optimization when it breaks — the test is the deliverable.</span><span class="acc__plus"></span></button>
-        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>How</span><p>Each new query ran next to the old logic on production data and had to pick exactly the same characters (84 of 84). DB changes were tested in transactions that roll back.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Next</span><p>Split the hot state (body, workspace, intentions) out of the profile. A view and triggers keep the old shape, so no app code changes — per-character, with one-step rollback.</p></div></div></div></div></div>
-      <div class="acc__item"><button class="acc__head" aria-expanded="false"><span class="acc__k">STEP 05</span><span class="acc__t">Watch the bill, not just the code.</span><span class="acc__take">Cost is a design constraint, like latency.</span><span class="acc__plus"></span></button>
-        <div class="acc__body"><div class="acc__inner"><div class="acc__cols"><div><span class="ba__k"><i></i>Found</span><p>Every push was a billed build, and an observability add-on had turned on automatically and grew 8× in a week.</p></div><div><span class="ba__k" style="color:var(--accent)"><i style="background:var(--accent)"></i>Changed</span><p>Daytime work merges once a night, docs-only commits skip the build, the add-on is off, and the dashboard only polls while it's open.</p></div></div></div></div></div>
-    </div>
-    <p class="note reveal">The ~10× is projected from request logs right after the change; I'm confirming it against a full week of usage.</p>
-  </section>
+  
 
   <!-- ============ 12 LEARNED ============ -->
   <section class="c-sec statement" data-stop data-chapter="What I learned">
-    <span class="eyebrow reveal"><b>12</b> — What I learned</span>
+    <span class="eyebrow reveal"><b>06</b> — What I learned</span>
     <p class="scrub">Design the restraint, <em>not just the response.</em> The hardest work wasn't making characters say more. It was deciding when they should say nothing at all.</p>
-    <p class="sec-lede reveal">Building Linger alone meant owning every layer: the system that decides when to speak, the voice that carries the mood, the safety rules that stop at the real world, and the landing page that has to explain it in five seconds.</p>
+    <p class="sec-lede reveal">Building Linger alone meant owning every layer: the system that decides when to speak, the voice that carries the mood, the safety rules that stop at the real world, the bill for every thought she has, and the landing page that has to explain it in five seconds.</p>
   </section>
 
   <!-- ============ NEXT ============ -->
   <section class="next" data-stop data-chapter="Next case" style="--next:#B9A4FF">
-    <span class="next__k">Next case · 03 / 08</span>
+    <span class="next__k">Next case · 02 / 04</span>
     <a class="next__link" href="../projects/mystnight.html" data-transition data-cursor="Enter">
       <span class="next__title">MystNight</span>
       <span class="next__sub">The AI that hosts a murder mystery.</span>

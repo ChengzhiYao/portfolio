@@ -20,11 +20,17 @@
   /* p = particle-world stop: 0 hero · 1 capabilities · 2 linger · 3 mystnight · 4 demon · 5 lumifinch · 6 archive */
   const BEATS = [
     { a: '01', p: 0, html: `Hi, I&rsquo;m <em>Jestaz.</em>`, sub: 'AI product designer · New York · available now', start: true },
+    { a: '10', p: 1, cost: true, html: `Every time an AI thinks, it <em>costs money.</em> I make the same job cost less.` },
     { a: '02', p: 1, html: `I design the <em>decisions</em> AI products make &mdash; not just the screens.` },
-    { a: '10', p: 1, html: `Every time an AI thinks, it <em>costs money.</em> I measure where it goes &mdash; and make the same task cheaper.`, sub: '+3% instead of 3× · 85–90% from cache · one job eating 73% of the bill, found and fixed' },
     { stage: true },
     { a: '06', p: 6, html: `Every case study shows the <em>mistakes,</em> the real numbers, and what I changed.` },
     { a: '07', p: 2, html: `Here&rsquo;s the <em>work.</em>`, end: true },
+  ];
+  const COSTS = [
+    { k: 'Linger', a: '11', big: '16&times;', t: 'Printed 16 times to keep one page.', d: 'Each character writes her own day every morning. A cut-off page was torn up and rewritten. Found in the bill, fixed.' },
+    { k: 'Linger', a: '11', big: '+3%', t: 'Edit a few words, don&rsquo;t write it three times.', d: 'Her mood shows in her tone for 3% more &mdash; the usual write-three-and-pick costs 3&times;.' },
+    { k: 'MystNight', a: '12', big: 'Reuse', t: 'A library, not a printing press.', d: 'Puzzles, posters and narration are made once and reused for players who haven&rsquo;t seen them.' },
+    { k: 'Lumifinch', a: '13', big: '22,301', t: 'Recorded once, played for every family.', d: 'Names taken out of lesson lines so one recording works for everyone. Nobody pays twice.' },
   ];
   const PRODUCTS = [
     { k: 'linger', a: '04', p: 2, name: 'Linger', tag: 'AI companion · live on web, iOS, Android', line: 'An AI companion with a life of its own: a job, a sleep schedule, friends. She texts you first.', stats: [['~200', 'sign-ups · month one'], ['2', 'paying users']], href: 'projects/linger.html', hint: 'Move the mouse through her' },
@@ -106,6 +112,13 @@
         </div>
         <p class="i2-prod__hint"></p>
         <nav class="i2-dock" aria-label="Products">${PRODUCTS.map((x, n) => `<button type="button" data-n="${n}"><i>0${n + 1}</i>${x.name}</button>`).join('')}</nav>
+      </section>` : b.cost ? `
+      <section class="intro2__beat solo i2-cost" data-i="${i}">
+        <div>
+          <h2 class="intro2__line">${tok(b.html)}</h2>
+          <div class="i2-cost__g">${COSTS.map((c, n) => `<article class="i2-cost__c" data-n="${n}" style="--n:${n}"><span class="i2-cost__k">${c.k}</span><b>${c.big}</b><h3>${c.t}</h3><p>${c.d}</p></article>`).join('')}</div>
+          <p class="i2-cost__note">Measured on my own live products &middot; same task, before and after</p>
+        </div>
       </section>` : `
       <section class="intro2__beat solo" data-i="${i}">
         <div>
@@ -153,7 +166,12 @@
       Object.values(floats).forEach(f => f.classList.remove('is-on'));
       pT = BEATS[i].p;
       paintBars(sound ? 0 : 1);
-      if (sound) play(BEATS[i].a);
+      const cards = $$('.i2-cost__c');
+      const lit = ks => cards.forEach((c, k) => c.classList.toggle('is-lit', ks.includes(k)));
+      if (BEATS[i].cost) {
+        if (sound) { lit([]); play('10', () => { lit([0, 1]); play('11', () => { lit([2]); play('12', () => { lit([3]); play('13'); }); }); }); }
+        else lit([0, 1, 2, 3]);
+      } else if (sound) play(BEATS[i].a);
     }
   }
   function pick(n) {
@@ -196,7 +214,7 @@
   function setSound(on) {
     sound = on; el.classList.toggle('has-sound', on);
     soundBtn.setAttribute('aria-pressed', String(on)); soundBtn.querySelector('.lab').textContent = on ? 'Sound on' : 'Sound off';
-    if (on) { if (cur === STAGE) pick(sub); else play(BEATS[cur].a); }
+    if (on) { if (cur === STAGE) pick(sub); else if (BEATS[cur].cost) show(cur); else play(BEATS[cur].a); }
     else { audio.pause(); onEnd = null; clearTimeout(autoT); paintBars(1); }
   }
   function next() {

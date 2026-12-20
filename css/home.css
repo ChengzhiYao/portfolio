@@ -443,17 +443,19 @@ html.no-js .proj .w>span{transform:none}
 .hc__k .led{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
 .hc__lead{margin-top:8px;font-size:clamp(16px,1.35vw,20px);color:var(--text)}
 .hc__lead em{font-style:normal;color:var(--gold)}
-.hc__row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.hc__row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.hc__s i{font-style:normal;font-size:15px;line-height:1.35;color:var(--gold-2);margin-top:4px}
 .hc__s{border:1px solid var(--line);border-radius:14px;background:rgba(12,11,10,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:14px 16px;transition:border-color .3s,background .3s}
 .hc__s:hover,.hc__s[open]{border-color:rgba(214,180,106,.45);background:rgba(24,20,12,.82)}
 .hc__s summary{list-style:none;cursor:pointer;display:grid;gap:4px}
 .hc__s summary::-webkit-details-marker{display:none}
 .hc__s b{font-family:var(--sans);font-weight:500;font-size:clamp(24px,2.3vw,34px);letter-spacing:-.02em;color:var(--text);line-height:1}
-.hc__s span{font-size:13px;line-height:1.45;color:var(--text-2)}
-.hc__s summary::after{content:"How it was measured +";font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:4px}
-.hc__s[open] summary::after{content:"How it was measured \2212"}
+.hc__s>span{display:block;margin-top:10px;font-size:13px;line-height:1.5;color:var(--text)}
+.hc__s summary::after{content:"What happened +";font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:4px}
+.hc__s[open] summary::after{content:"What happened \2212"}
 .hc__s small{display:block;margin-top:10px;font-size:12px;line-height:1.55;color:var(--text-2)}
 .hc__s small a{color:var(--gold);border-bottom:1px solid rgba(214,180,106,.4)}
 .hc__s--live b::after{content:"fixing";font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(214,180,106,.5);border-radius:99px;padding:2px 7px;margin-left:10px;vertical-align:middle}
 .hero__cost + .hero__foot{margin-top:30px}
-@media (max-width:900px){.hc__row{grid-template-columns:1fr}.hc__s summary::after{display:none}.hc__s{padding:12px 14px}}
+@media (max-width:1200px){.hc__row{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.hc__row{grid-template-columns:1fr 1fr;gap:8px}.hc__s{padding:12px 13px}.hc__s i{font-size:13px}}

@@ -233,3 +233,17 @@ html .hero__inner{transition:opacity .9s}
   .i2-yt{bottom:calc(132px + env(safe-area-inset-bottom));left:48px;right:48px}
   .i2-st .i2-q ol{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.i2-st .i2-q li{padding:6px 4px;text-align:center}
 }
+
+/* page 2: what it costs — four plain-language cards */
+.i2-cost > div{max-width:1180px}
+.i2-cost .intro2__line{font-size:clamp(28px,3.6vw,56px)}
+.i2-cost__g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px;text-align:left}
+.i2-cost__c{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 18px 16px;background:rgba(10,10,12,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1) calc(.5s + var(--n)*.12s),transform .7s cubic-bezier(.2,.7,.2,1) calc(.5s + var(--n)*.12s),border-color .5s,box-shadow .5s,filter .5s}
+.intro2__beat.is-on .i2-cost__c{opacity:.55;transform:none}
+.intro2__beat.is-on .i2-cost__c.is-lit{opacity:1;border-color:rgba(214,180,106,.6);box-shadow:0 0 0 1px rgba(214,180,106,.25),0 30px 80px -30px rgba(214,180,106,.35)}
+.i2-cost__k{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#D4B86A}
+.i2-cost__c b{display:block;margin-top:10px;font-weight:400;font-size:clamp(30px,2.6vw,42px);letter-spacing:-.03em;line-height:1;color:#fff}
+.i2-cost__c h3{margin-top:12px;font-size:15px;font-weight:500;line-height:1.35;color:#F1DEA4}
+.i2-cost__c p{margin-top:8px;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.66)}
+.i2-cost__note{margin-top:18px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+@media (max-width:900px){.i2-cost__g{grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.i2-cost__c{padding:12px}.i2-cost__c p{display:none}.i2-cost__c h3{font-size:13px}.i2-cost .intro2__line{font-size:26px}}

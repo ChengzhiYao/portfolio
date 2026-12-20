@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/home.css?v=8" />
-<link rel="stylesheet" href="css/intro.css?v=8" />
+<link rel="stylesheet" href="css/home.css?v=9" />
+<link rel="stylesheet" href="css/intro.css?v=9" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
 <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
@@ -96,18 +96,19 @@
       </h1>
 
       <div class="hero__cost reveal" style="--d:4" aria-label="AI cost, measured on my own products">
-        <p class="hc__k"><span class="led"></span>AI cost &middot; measured on my own products</p>
-        <p class="hc__lead">Every time an AI thinks, it costs money. <em>I design that too.</em></p>
+        <p class="hc__k"><span class="led"></span>AI cost &middot; measured on my own live products</p>
+        <p class="hc__lead">Every time an AI thinks, it costs money. <em>I make the same job cost less</em> &mdash; without making it worse.</p>
         <div class="hc__row">
-          <details class="hc__s"><summary><b>+3%, not 3&times;</b><span>Same goal, the cheapest of four approaches &mdash; and the one that worked best.</span></summary><small>Linger: making a character&rsquo;s tone follow her mood. Four approaches on the same 32 conversations, blind-rated, cost from logged tokens at Dec 8 prices. Writing 3 drafts and picking one cost ~3&times; (+0.58 effect); a light rewrite of the finished reply by a cheaper model cost ~+3% (+0.72) and shipped.</small></details>
-          <details class="hc__s"><summary><b>85&ndash;90%</b><span>of each prompt reused from cache &mdash; billed at a small fraction of the price.</span></summary><small>I put the fixed rules first and the changing context last, so the provider can reuse the start of every prompt. 85&ndash;90% cache hits in the Dec 8 controlled runs, ~70% on live replies. DeepSeek bills a cached input token at about 1/50 of a fresh one at current rates.</small></details>
-          <details class="hc__s hc__s--live"><summary><b>73%</b><span>of the AI bill was one background job redoing the same work. Found it, fixed it.</span></summary><small>Linger&rsquo;s daily life script: 6 characters need 6 a day; it ran ~80 times a day because cut-off answers were thrown away and retried from scratch. Fixed Dec 20 &mdash; before/after on the same 6 characters lands Dec 28. <a href="projects/linger.html#model-bill" data-transition>See the measurements &rarr;</a></small></details>
+          <details class="hc__s hc__s--live"><summary><b>16&times;</b><i>Printed 16 times to keep one page.</i></summary><span>Each AI character writes her own day every morning. When the page got cut off, the system tore it up and started over. I found it in the bill and fixed it; the after-number lands Dec 28.</span><small>Linger. The answer was capped at 4,000 tokens; a full day didn&rsquo;t fit; the cut-off JSON was thrown away and retried every few minutes &mdash; 570 calls for 35 days in one week, 73% of the AI bill. Fixed Dec 20: room to finish, keep what was already written, no blind retries. Same 6 characters before and after. <a href="projects/linger.html#model-bill" data-transition>Details &rarr;</a></small></details>
+          <details class="hc__s"><summary><b>+3%, not 3&times;</b><i>Edit a few words instead of writing it three times.</i></summary><span>To make her sound colder on a bad day, the usual trick is to write three replies and pick one. I let a cheaper model touch up the one she wrote &mdash; and it worked better.</span><small>Linger. Four approaches on the same 32 real conversations, 928 replies rated blind. Write-3-and-pick: ~3&times; cost, +0.58 effect. Light edit: ~+3% cost, +0.72 &mdash; shipped. Cost from logged tokens at Dec 8 prices.</small></details>
+          <details class="hc__s"><summary><b>22,301</b><i>Recorded once, played for every family.</i></summary><span>Every spoken lesson line is voiced once and kept. Names were taken out of the lines so one recording works for everyone &mdash; no family pays to hear it again.</span><small>Lumifinch. 22,301 narration clips in a shared voice store; phones also keep their own copy. A busy voice service never causes a second paid recording; the free voice tier is tried first.</small></details>
+          <details class="hc__s"><summary><b>&asymp;1/50</b><i>Pages it has already read cost almost nothing.</i></summary><span>Her personality is thousands of words and the same every time. I put it first and the changing parts last, so the AI provider bills it at the &ldquo;already read&rdquo; price.</span><small>Linger and Lumifinch: fixed rules first, changing context last. 85&ndash;90% of prompt tokens hit the cache in controlled runs, ~70% on live replies. DeepSeek bills a cached token at about 1/50 of a fresh one at current rates.</small></details>
         </div>
       </div>
 
       <div class="hero__foot">
         <p class="hero__sub reveal" style="--d:4">
-          <strong>Jestaz Yao</strong> — AI product designer, most recently designing financial-services platforms at Citi (contract). I founded and designed Linger and MystNight, two live AI products. I take products from the first user problem, through the system behind it, to the months of running it after launch — and I design the line where AI meets real consequences: <span class="hl">what the model may decide, what has to be a rule, and how the system shows its work.</span>
+          <strong>Jestaz Yao</strong> — AI product designer, most recently on financial-services platforms at Citi (contract). I founded, designed and run Linger and MystNight, two live AI products. <span class="hl">I design what the AI may decide, what it costs to run, and how it shows its work.</span>
         </p>
         <dl class="hero__meta reveal" style="--d:5">
           <div><dt>Based in</dt><dd>New York City · working globally</dd></div>
@@ -142,38 +143,37 @@
   <!-- ================= CAPABILITIES ================= -->
   <section class="caps" id="capabilities" data-scene="caps" data-label="CAPABILITIES">
     <div class="sec-head">
-      <span class="eyebrow reveal"><b>01</b> — Capabilities</span>
-      <h2 class="sec-title split">I design the <em>system</em> — and the <em>AI decisions</em> inside it.</h2>
-      <p class="sec-lede reveal">Four things I do end-to-end: the tokens and components, the AI behavior and where people stay in the loop, the data-heavy product that consumes them, and the research, personas and journeys that decide what to build.</p>
+      <span class="eyebrow reveal"><b>01</b> — What I do</span>
+      <h2 class="sec-title split">What the AI decides, <em>what it costs,</em> and who it&rsquo;s for.</h2>
     </div>
 
     <div class="caps__grid">
       <article class="cap glass reveal" style="--d:0">
         <div class="cap__top"><span class="cap__n">01</span>
           <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
-        <h3>Design Systems &amp; Tokens</h3>
-        <p>3-tier tokens · Figma Variables (light/dark) · governed component libraries · semantic versioning &amp; governance · WCAG-AA baked in.</p>
-        <div class="cap__proof"><a href="projects/meridian.html" data-transition>Meridian →</a></div>
+        <h3>AI unit cost</h3>
+        <p>I tag every model call by what it&rsquo;s for, find the waste, and make the same job cheaper &mdash; then prove nothing got worse.</p>
+        <div class="cap__proof"><a href="projects/linger.html#model-bill" data-transition>Linger · the model bill →</a></div>
       </article>
       <article class="cap glass reveal" style="--d:1">
         <div class="cap__top"><span class="cap__n">02</span>
           <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6.9 17 11M7 17.1 17 13"/></svg></div>
-        <h3>AI Interaction &amp; Human-in-the-loop</h3>
-        <p>AI that texts first, waits and holds back · confidence gating (proceed, ask, hand to a human) · daily human review of real AI output · watch-only before shipping · fallback-first behavior.</p>
-        <div class="cap__proof"><a href="projects/linger.html#loop" data-transition>Linger</a> · <a href="projects/aipattern.html" data-transition>Translator</a> · <a href="projects/mystnight.html#keepers" data-transition>MystNight</a></div>
+        <h3>AI decisions</h3>
+        <p>When the AI acts, waits, asks or hands off to a person &mdash; and how it shows its work.</p>
+        <div class="cap__proof"><a href="projects/linger.html" data-transition>Linger</a> · <a href="projects/aipattern.html" data-transition>Translator</a> · <a href="projects/mystnight.html#keepers" data-transition>MystNight</a></div>
       </article>
       <article class="cap glass reveal" style="--d:2">
         <div class="cap__top"><span class="cap__n">03</span>
           <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M8 14v3M13 9v8M18 5v12"/></svg></div>
-        <h3>Data-heavy Product &amp; Dashboards</h3>
-        <p>Treasury &amp; analytics dashboards · KPIs &amp; data-viz · configurators · permission-gated, high-stakes B2B flows.</p>
+        <h3>Systems &amp; dashboards</h3>
+        <p>Design systems and high-stakes B2B products, from banking dashboards to $20K checkouts.</p>
         <div class="cap__proof"><a href="projects/meridian.html" data-transition>Meridian</a> · <a href="projects/mechapro.html" data-transition>MechaPro</a> · <a href="projects/sage.html" data-transition>SAGE</a></div>
       </article>
       <article class="cap glass reveal" style="--d:3">
         <div class="cap__top"><span class="cap__n">04</span>
           <svg class="cap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></div>
-        <h3>Research, Personas &amp; Journeys</h3>
-        <p>Find who actually needs it, build personas from real users, map the journey, redesign the step where people stop — then keep it running. Three live products, run in parallel.</p>
+        <h3>From first user to running it</h3>
+        <p>Find who needs it, ship it, then keep running it with real users. Three live products at once.</p>
         <div class="cap__proof"><a href="projects/linger.html#users" data-transition>Linger</a> · <a href="projects/lumifinch.html#system" data-transition>Lumifinch</a> · <a href="projects/mystnight.html#keepers" data-transition>MystNight</a></div>
       </article>
     </div>
@@ -470,7 +470,7 @@ document.querySelectorAll('.rcard__sound').forEach(function(b){
   v.addEventListener('volumechange',sync);v.addEventListener('pause',function(){if(!v.muted){v.muted=true;}});
 });
 </script>
-<script src="js/intro.js?v=9" defer></script>
+<script src="js/intro.js?v=10" defer></script>
 <script type="module" src="js/home.js?v=12"></script>
 </body>
 </html>
