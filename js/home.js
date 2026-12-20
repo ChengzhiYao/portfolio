@@ -361,7 +361,13 @@ const hudN = $('[data-scene-n]'), hudName = $('[data-scene-name]'), hudProg = $(
 const navLinks = $$('.nav__links a[data-scroll]');
 let time = 0, last = performance.now(), warp = 0, intro01 = reduce ? 1 : 0, lastStopName = '', lastNav = '';
 
+let frameErrs = 0, aliveAt = 0;
 function frame(now) {
+  requestAnimationFrame(frame);   // keep the page alive even if one step below throws (e.g. the GPU drops the WebGL context)
+  try { frameBody(now); aliveAt = now; }
+  catch (err) { if (frameErrs++ < 3) console.error('[home] frame', err); if (String(err).includes('WebGL') || frameErrs > 30) gl = null; }
+}
+function frameBody(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
   if (lenis) lenis.raf(now);
   const s = getScroll();
@@ -414,8 +420,13 @@ function frame(now) {
     const cam = gl.update(st, { time, intro: iE, warp, mouse, mouseOn: fine && now - mouse.last < 2500 });
     hudCam.textContent = `CAM θ ${String(Math.round(((cam.th * 57.3) % 360 + 360) % 360)).padStart(3, '0')}° · φ ${String(Math.round(cam.ph * 57.3)).padStart(2, '0')}° · R ${cam.R.toFixed(2)}`;
   }
-  requestAnimationFrame(frame);
 }
+/* the custom cursor replaces the system one only while it is actually following the mouse;
+   if the animation ever stalls, the normal cursor comes back instead of leaving you with none */
+setInterval(() => {
+  const live = fine && performance.now() - aliveAt < 700 && mouse.last > 0;
+  document.documentElement.classList.toggle('cur-live', live);
+}, 300);
 
 function onResize() {
   measure();

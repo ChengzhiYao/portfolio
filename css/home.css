@@ -31,7 +31,8 @@ em{font-style:normal;color:var(--gold-2);background:linear-gradient(100deg,var(-
 @keyframes sheen{to{background-position:-220% 0}}
 
 @media (hover:hover) and (pointer:fine){
-  html.js body, html.js a, html.js button{cursor:none}
+  html.js.cur-live body, html.js.cur-live a, html.js.cur-live button{cursor:none}
+  html.js:not(.cur-live) .cursor{opacity:0}
 }
 
 /* ---------- fixed FX layers ---------- */
