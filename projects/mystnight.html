@@ -199,6 +199,57 @@
   </section>
 
   <!-- ============ 04 VOICE & STAGE ============ -->
+  <!-- ============ 03b THE KEEPER'S MEMORY · AI COST ============ -->
+  <style>
+  .km-layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:56px}
+  .km-layers>div{padding:22px 22px 24px}
+  .km-layers em{display:block;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-style:normal;margin-bottom:12px}
+  .km-layers h3{font-size:clamp(17px,1.3vw,20px);font-weight:500;letter-spacing:-.02em;margin:0 0 8px}
+  .km-layers p{margin:0;color:var(--text-2);font-size:14.5px;line-height:1.6}
+  .km-chart{margin-top:16px;padding:26px 28px 22px}
+  .km-chart__k{font:500 10px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .km-chart h3{margin:8px 0 22px;font-size:clamp(18px,1.4vw,22px);font-weight:500;letter-spacing:-.02em}
+  .km-bar{display:grid;grid-template-columns:200px 1fr 90px;gap:16px;align-items:center;margin:12px 0}
+  .km-bar span{font-size:14px;color:var(--text-2)}
+  .km-bar i{display:block;height:14px;border-radius:7px;background:var(--line-2);width:var(--w)}
+  .km-bar.is-win i{background:var(--accent)}
+  .km-bar b{font:500 15px/1 var(--mono);text-align:right}
+  .km-chart small{display:block;margin-top:18px;color:var(--mute);font-size:12.5px;line-height:1.6}
+  .km-check{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+  .km-check>div{padding:18px 20px}
+  .km-check b{display:block;font:500 22px/1.1 var(--mono);margin-bottom:6px}
+  .km-check span{color:var(--text-2);font-size:13.5px;line-height:1.5}
+  @media (max-width:860px){.km-layers,.km-check{grid-template-columns:1fr}.km-bar{grid-template-columns:1fr 70px;gap:8px}.km-bar span{grid-column:1/-1}}
+  </style>
+  <section class="c-sec" id="memory" data-stop data-chapter="AI cost">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>03b</b> — AI cost · the Keeper&rsquo;s memory</span>
+        <h2 class="sec-title split">A human Keeper doesn&rsquo;t reread the whole script <em>every turn. Neither should the AI.</em></h2>
+      </div>
+      <p class="sec-lede reveal">An AI has no memory between turns, so every Cthulhu turn handed it the whole packet again: every rule, the full hidden case, every NPC&rsquo;s notes, sixteen lines of chat. Cthulhu and murder mystery are 81% of all tokens MystNight has ever used, and the packet kept growing as the game got richer. So I asked how a person runs a table: they keep the scene in mind, recall a suspect when someone names him, and don&rsquo;t think about combat rules until a fight starts.</p>
+    </div>
+    <div class="km-layers">
+      <div class="glass reveal" style="--d:0"><em>Layer 1 · always on</em><h3>The rules and the core truth</h3><p>Who did it, what the thing is, how it can end. Short, identical every turn, and placed first, so the provider bills it at the cheaper &ldquo;already read&rdquo; rate.</p></div>
+      <div class="glass reveal" style="--d:1"><em>Layer 2 · recalled when named</em><h3>Clues, secrets, combat</h3><p>A clue comes up when players name its place; an NPC&rsquo;s secret when they name him. Combat rules only in a fight, madness rules only when someone is breaking.</p></div>
+      <div class="glass reveal" style="--d:2"><em>Layer 3 · this turn</em><h3>What just happened</h3><p>Health, suspicion, the running story summary and the last eight lines of chat. It changes every turn, so it goes last.</p></div>
+    </div>
+    <div class="km-chart glass reveal">
+      <span class="km-chart__k">Same turn, three ways · tokens the AI reads per Cthulhu turn</span>
+      <h3>One third less to read, the same story out.</h3>
+      <div class="km-bar"><span>Before · the whole packet</span><i style="--w:100%"></i><b>9,867</b></div>
+      <div class="km-bar"><span>Layered memory</span><i style="--w:90.9%"></i><b>8,968</b></div>
+      <div class="km-bar is-win"><span>Layered + rules rewritten short</span><i style="--w:65.9%"></i><b>6,507</b></div>
+      <small>Replay test, Dec 20: 6 real games, the same 18 turns each played three ways on DeepSeek. Averages of the tokens reported by the API. Layering alone saved 9%, because these games had few NPCs and the rules were the bulk; rewriting the rules in half the words (none removed) and keeping eight lines of chat behind the running summary got it to 34%.</small>
+    </div>
+    <div class="km-check">
+      <div class="glass reveal" style="--d:0"><b>18 / 18</b><span>Turns still gave every player 2+ next actions. The first short version dropped them in 8 of 18; I put the full shape back and retested.</span></div>
+      <div class="glass reveal" style="--d:1"><b>Held up</b><span>Scares and pacing, read side by side against the original turns. New clues: 9 in 18 turns vs 4 before &mdash; watched in the live test so the mystery doesn&rsquo;t open too fast.</span></div>
+      <div class="glass reveal" style="--d:2"><b>49%</b><span>Of December&rsquo;s lateral puzzles were drawn from the library, so the AI never wrote them again.</span></div>
+    </div>
+    <p class="note reveal">Now live as a controlled test: half of all new Cthulhu tables use the layered Keeper, half the old one, and every call logs its tokens and cache hits. The live numbers will replace the replay numbers here.</p>
+  </section>
+
   <section class="c-sec" data-stop data-chapter="The voice">
     <div class="c-two">
       <div>
