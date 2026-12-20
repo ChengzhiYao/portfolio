@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/home.css?v=9" />
-<link rel="stylesheet" href="css/intro.css?v=9" />
+<link rel="stylesheet" href="css/home.css?v=10" />
+<link rel="stylesheet" href="css/intro.css?v=10" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
 <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 </head>
@@ -99,10 +99,10 @@
         <p class="hc__k"><span class="led"></span>AI cost &middot; measured on my own live products</p>
         <p class="hc__lead">Every time an AI thinks, it costs money. <em>I make the same job cost less</em> &mdash; without making it worse.</p>
         <div class="hc__row">
-          <details class="hc__s hc__s--live"><summary><b>16&times;</b><i>Printed 16 times to keep one page.</i></summary><span>Each AI character writes her own day every morning. When the page got cut off, the system tore it up and started over. I found it in the bill and fixed it; the after-number lands Dec 28.</span><small>Linger. The answer was capped at 4,000 tokens; a full day didn&rsquo;t fit; the cut-off JSON was thrown away and retried every few minutes &mdash; 570 calls for 35 days in one week, 73% of the AI bill. Fixed Dec 20: room to finish, keep what was already written, no blind retries. Same 6 characters before and after. <a href="projects/linger.html#model-bill" data-transition>Details &rarr;</a></small></details>
+          <details class="hc__s hc__s--a"><summary><b>~80%</b><i>She doesn&rsquo;t reread her whole life to answer you.</i><svg class="hc__spark" viewBox="0 0 260 76" aria-hidden="true"><polyline points="0.0,47.7 10.0,45.1 20.0,36.1 30.0,33.9 40.0,31.4 50.0,28.0 60.0,24.1 70.0,21.9 80.0,19.5 90.0,17.2 100.0,15.9 110.0,13.1 120.0,12.1 130.0,11.2 140.0,10.7 150.0,9.1 160.0,8.5 170.0,7.7 180.0,7.3 190.0,6.6 200.0,6.2 210.0,5.7 220.0,5.2 230.0,4.9 240.0,4.1 250.0,3.6 260.0,3.4" fill="none" stroke="rgba(244,241,234,.45)" stroke-width="1.5"/><line x1="0" y1="51.1" x2="260" y2="51.1" stroke="#D4B86A" stroke-width="2"/><text x="260" y="-0.6000000000000001" text-anchor="end">send everything</text><text x="260" y="63.1" text-anchor="end" fill="#D4B86A">mine</text><text x="0" y="75">day 1</text><text x="130.0" y="75" text-anchor="middle">→ 26 days of chat</text></svg></summary><span>The simple way sends an AI character every message and memory, every time &mdash; it gets pricier every day you talk. Mine reads the last 24 messages and the few memories your words bring back. Flat, however long you talk.</span><small>Linger, character &ldquo;Jestaz&rdquo;: 26 days, 1,210 messages, 774 memories. Mine: 8,062 tokens per reply, measured. &ldquo;Send everything&rdquo;: ~43,000, estimated from the same real data. ~80% fewer tokens; about 5&times; in dollars, since old messages are often cached. <a href="projects/linger.html#model-bill" data-transition>Details &rarr;</a></small></details>
+          <details class="hc__s hc__s--live"><summary><b>16&times;</b><i>Printed 16 times to keep one page.</i></summary><span>Each character writes her own day every morning. A cut-off page was torn up and rewritten from scratch &mdash; one job ate 73% of the AI bill. Found it, fixed it.</span><small>Linger. Answers were capped at 4,000 tokens; a full day didn&rsquo;t fit; the cut-off JSON was thrown away and retried every few minutes &mdash; 570 calls for 35 days in one week. Fixed Dec 20; same 6 characters before and after, results Dec 28. <a href="projects/linger.html#model-bill" data-transition>Details &rarr;</a></small></details>
           <details class="hc__s"><summary><b>+3%, not 3&times;</b><i>Edit a few words instead of writing it three times.</i></summary><span>To make her sound colder on a bad day, the usual trick is to write three replies and pick one. I let a cheaper model touch up the one she wrote &mdash; and it worked better.</span><small>Linger. Four approaches on the same 32 real conversations, 928 replies rated blind. Write-3-and-pick: ~3&times; cost, +0.58 effect. Light edit: ~+3% cost, +0.72 &mdash; shipped. Cost from logged tokens at Dec 8 prices.</small></details>
           <details class="hc__s"><summary><b>22,301</b><i>Recorded once, played for every family.</i></summary><span>Every spoken lesson line is voiced once and kept. Names were taken out of the lines so one recording works for everyone &mdash; no family pays to hear it again.</span><small>Lumifinch. 22,301 narration clips in a shared voice store; phones also keep their own copy. A busy voice service never causes a second paid recording; the free voice tier is tried first.</small></details>
-          <details class="hc__s"><summary><b>&asymp;1/50</b><i>Pages it has already read cost almost nothing.</i></summary><span>Her personality is thousands of words and the same every time. I put it first and the changing parts last, so the AI provider bills it at the &ldquo;already read&rdquo; price.</span><small>Linger and Lumifinch: fixed rules first, changing context last. 85&ndash;90% of prompt tokens hit the cache in controlled runs, ~70% on live replies. DeepSeek bills a cached token at about 1/50 of a fresh one at current rates.</small></details>
         </div>
       </div>
 
@@ -470,7 +470,7 @@ document.querySelectorAll('.rcard__sound').forEach(function(b){
   v.addEventListener('volumechange',sync);v.addEventListener('pause',function(){if(!v.muted){v.muted=true;}});
 });
 </script>
-<script src="js/intro.js?v=10" defer></script>
+<script src="js/intro.js?v=11" defer></script>
 <script type="module" src="js/home.js?v=12"></script>
 </body>
 </html>

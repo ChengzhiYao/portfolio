@@ -237,7 +237,7 @@ html .hero__inner{transition:opacity .9s}
 /* page 2: what it costs — four plain-language cards */
 .i2-cost > div{max-width:1180px}
 .i2-cost .intro2__line{font-size:clamp(28px,3.6vw,56px)}
-.i2-cost__g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px;text-align:left}
+.i2-cost__g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:30px;text-align:left}
 .i2-cost__c{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 18px 16px;background:rgba(10,10,12,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1) calc(.5s + var(--n)*.12s),transform .7s cubic-bezier(.2,.7,.2,1) calc(.5s + var(--n)*.12s),border-color .5s,box-shadow .5s,filter .5s}
 .intro2__beat.is-on .i2-cost__c{opacity:.55;transform:none}
 .intro2__beat.is-on .i2-cost__c.is-lit{opacity:1;border-color:rgba(214,180,106,.6);box-shadow:0 0 0 1px rgba(214,180,106,.25),0 30px 80px -30px rgba(214,180,106,.35)}

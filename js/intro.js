@@ -27,10 +27,11 @@
     { a: '07', p: 2, html: `Here&rsquo;s the <em>work.</em>`, end: true },
   ];
   const COSTS = [
-    { k: 'Linger', a: '11', big: '16&times;', t: 'Printed 16 times to keep one page.', d: 'Each character writes her own day every morning. A cut-off page was torn up and rewritten. Found in the bill, fixed.' },
-    { k: 'Linger', a: '11', big: '+3%', t: 'Edit a few words, don&rsquo;t write it three times.', d: 'Her mood shows in her tone for 3% more &mdash; the usual write-three-and-pick costs 3&times;.' },
-    { k: 'MystNight', a: '12', big: 'Reuse', t: 'A library, not a printing press.', d: 'Puzzles, posters and narration are made once and reused for players who haven&rsquo;t seen them.' },
-    { k: 'Lumifinch', a: '13', big: '22,301', t: 'Recorded once, played for every family.', d: 'Names taken out of lesson lines so one recording works for everyone. Nobody pays twice.' },
+    { k: 'Linger', big: '~80%', t: 'She doesn&rsquo;t reread her whole life to answer you.', d: 'Last 24 messages and a few memories, not everything. Flat however long you talk.' },
+    { k: 'Linger', big: '16&times;', t: 'Printed 16 times to keep one page.', d: 'One background job ate 73% of the AI bill. Found it in the bill, fixed it.' },
+    { k: 'Linger', big: '+3%', t: 'Edit a few words, don&rsquo;t write it three times.', d: 'Her mood shows in her tone for 3% more &mdash; the usual write-three-and-pick costs 3&times;.' },
+    { k: 'MystNight', big: 'Reuse', t: 'A library, not a printing press.', d: 'Puzzles, posters and narration are made once and reused for players who haven&rsquo;t seen them.' },
+    { k: 'Lumifinch', big: '22,301', t: 'Recorded once, played for every family.', d: 'Names taken out of lesson lines so one recording works for everyone.' },
   ];
   const PRODUCTS = [
     { k: 'linger', a: '04', p: 2, name: 'Linger', tag: 'AI companion · live on web, iOS, Android', line: 'An AI companion with a life of its own: a job, a sleep schedule, friends. She texts you first.', stats: [['~200', 'sign-ups · month one'], ['2', 'paying users']], href: 'projects/linger.html', hint: 'Move the mouse through her' },
@@ -169,8 +170,8 @@
       const cards = $$('.i2-cost__c');
       const lit = ks => cards.forEach((c, k) => c.classList.toggle('is-lit', ks.includes(k)));
       if (BEATS[i].cost) {
-        if (sound) { lit([]); play('10', () => { lit([0, 1]); play('11', () => { lit([2]); play('12', () => { lit([3]); play('13'); }); }); }); }
-        else lit([0, 1, 2, 3]);
+        if (sound) { lit([0]); play('10', () => { lit([1, 2]); play('11', () => { lit([3]); play('12', () => { lit([4]); play('13'); }); }); }); }
+        else lit([0, 1, 2, 3, 4]);
       } else if (sound) play(BEATS[i].a);
     }
   }

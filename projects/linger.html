@@ -105,7 +105,7 @@
 
   <div class="c-stats" style="--cols:4">
     <div class="c-stat glass reveal" style="--d:0"><b>16&times;</b><span>One background job rewrote the same day to finish it once &middot; found in the bill, fixed</span></div>
-    <div class="c-stat glass reveal" style="--d:1"><b>+3%</b><span>Cost of the mood feature that shipped &middot; the obvious version cost 3&times;</span></div>
+    <div class="c-stat glass reveal" style="--d:1"><b>~80%</b><span>Fewer tokens per reply than sending her whole history &middot; flat however long you talk</span></div>
     <div class="c-stat glass reveal" style="--d:2"><b>0.57</b><span>Twin similarity after different lives (human twins &asymp; 0.50)</span></div>
     <div class="c-stat glass reveal" style="--d:3"><b>~200</b><span>Sign-ups in month one &middot; web, iOS, Android &middot; built by one person</span></div>
   </div>
@@ -236,6 +236,15 @@
   .mb__leg b{float:right;font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
   .mb__pend{stroke-dasharray:5 5}
   @media (max-width:1100px){.mb{grid-template-columns:1fr}}
+  .mbg{width:calc(100% - 2*var(--pad));max-width:calc(1700px - 2*var(--pad));margin:56px auto 0;padding:26px 28px 24px;display:block}
+  .mbg .mb__h{font-size:clamp(22px,2vw,30px)}
+  .mbg__p{margin-top:10px;max-width:70ch;font-size:15px;line-height:1.6;color:var(--text-2)}
+  .mbg__svg{width:100%;height:auto;margin-top:22px}
+  .mbg__svg text{font-family:var(--mono);font-size:11px;fill:var(--mute)}
+  .mbg__svg .t{font-family:var(--sans,inherit);font-size:14px;fill:var(--text)}
+  .mbg small{display:block;margin-top:14px;font-size:12px;line-height:1.55;color:var(--mute);max-width:110ch}
+  .mbg + .mb{margin-top:14px}
+  @media (max-width:760px){.mbg{margin:40px 16px 0;padding:18px}.mbg__svg .t{font-size:20px}.mbg__svg text{font-size:16px}}
   .mbx{max-width:1700px;margin:14px auto 0;padding:28px var(--pad) 0}
   .mbx__t{font-size:clamp(20px,1.8vw,28px);font-weight:400;color:var(--text);max-width:40ch}
   .mbx__t em{font-style:normal;color:var(--accent)}
@@ -253,9 +262,26 @@
         <span class="eyebrow reveal"><b>AI</b> &mdash; Cost &middot; the model bill</span>
         <h2 class="sec-title split">Every time she thinks, <em>it costs money.</em></h2>
       </div>
-      <p class="sec-lede reveal">An AI character that lives a whole day calls a model hundreds of times. I log every call by what it&rsquo;s for, then ask one question again and again: can the same task cost less without getting worse? These numbers come from six characters and the same tasks before and after &mdash; you don&rsquo;t need a million users to measure unit cost.</p>
+      <p class="sec-lede reveal">An AI character that lives a whole day calls a model hundreds of times &mdash; and every call costs money. I log every call by what it&rsquo;s for, then ask one question again and again: can the same task cost less without getting worse? These numbers come from six characters and the same tasks before and after &mdash; you don&rsquo;t need a million users to measure unit cost.</p>
     </div>
 
+    <article class="mbg glass reveal" style="--d:0">
+      <span class="mb__k">The main one &middot; same character, two ways to remember</span>
+      <h3 class="mb__h">She doesn&rsquo;t reread her whole life to answer you.</h3>
+      <p class="mbg__p">The simple way to give an AI character memory is to send it everything &mdash; every message, every memory &mdash; each time it replies. That bill grows every day you talk. Mine reads the last 24 messages and the few memories your words bring back; the rest fades, like it does for people.</p>
+      <svg class="mbg__svg" viewBox="0 0 1000 300" role="img" aria-label="Tokens per reply over 26 days of chat with Jestaz: sending everything grows from about 10,600 to about 43,400; Linger stays flat at about 8,060.">
+          <line x1="56" y1="270.0" x2="980" y2="270.0" stroke="rgba(255,255,255,.07)"/><text x="46" y="274.0" text-anchor="end">0k</text><line x1="56" y1="215.8" x2="980" y2="215.8" stroke="rgba(255,255,255,.07)"/><text x="46" y="219.8" text-anchor="end">10k</text><line x1="56" y1="161.7" x2="980" y2="161.7" stroke="rgba(255,255,255,.07)"/><text x="46" y="165.7" text-anchor="end">20k</text><line x1="56" y1="107.5" x2="980" y2="107.5" stroke="rgba(255,255,255,.07)"/><text x="46" y="111.5" text-anchor="end">30k</text><line x1="56" y1="53.3" x2="980" y2="53.3" stroke="rgba(255,255,255,.07)"/><text x="46" y="57.3" text-anchor="end">40k</text><text x="56.0" y="292" text-anchor="middle">Nov 24</text><text x="304.8" y="292" text-anchor="middle">Dec 1</text><text x="553.5" y="292" text-anchor="middle">Dec 8</text><text x="802.3" y="292" text-anchor="middle">Dec 15</text><text x="980.0" y="292" text-anchor="middle">Dec 20</text>
+          <path d="M56.0,226.3 L56.0,212.5 L91.5,202.2 L127.1,165.7 L162.6,157.0 L198.2,147.1 L233.7,133.5 L269.2,117.9 L304.8,109.0 L340.3,99.4 L375.8,90.0 L411.4,84.8 L446.9,73.3 L482.5,69.4 L518.0,66.0 L553.5,63.9 L589.1,57.4 L624.6,55.0 L660.2,51.8 L695.7,50.0 L731.2,47.3 L766.8,45.7 L802.3,43.6 L837.8,41.8 L873.4,40.7 L908.9,37.2 L944.5,35.4 L980.0,34.7 L980.0,226.3 Z" fill="var(--accent)" fill-opacity=".08"/>
+          <polyline points="56.0,212.5 91.5,202.2 127.1,165.7 162.6,157.0 198.2,147.1 233.7,133.5 269.2,117.9 304.8,109.0 340.3,99.4 375.8,90.0 411.4,84.8 446.9,73.3 482.5,69.4 518.0,66.0 553.5,63.9 589.1,57.4 624.6,55.0 660.2,51.8 695.7,50.0 731.2,47.3 766.8,45.7 802.3,43.6 837.8,41.8 873.4,40.7 908.9,37.2 944.5,35.4 980.0,34.7" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+          <line x1="56.0" y1="226.3" x2="980.0" y2="226.3" stroke="var(--accent)" stroke-width="3"/>
+          <circle cx="980.0" cy="34.7" r="5" fill="#fff"/><circle cx="980.0" cy="226.3" r="6" fill="var(--accent)"/>
+          <text class="t" x="968.0" y="22.7" text-anchor="end">Send everything &middot; ~43,400 per reply, and climbing</text>
+          <text class="t" x="968.0" y="214.3" text-anchor="end" style="fill:var(--accent)">Linger &middot; ~8,060, flat</text>
+          <line x1="994.0" y1="34.7" x2="994.0" y2="226.3" stroke="var(--accent)" stroke-dasharray="3 4"/>
+          <text class="t" x="984.0" y="130.5" text-anchor="end" style="font-size:22px;fill:var(--accent)">&minus;81%</text>
+        </svg>
+      <small>Linger, character &ldquo;Jestaz&rdquo;, Nov 24 &ndash; Dec 20: 1,210 messages, 774 memories. Linger&rsquo;s line is measured (8,062 tokens per reply, Dec 20, same 24 questions). &ldquo;Send everything&rdquo; is estimated from the same real data: her full inner world plus every message and memory up to that day, at the measured characters-per-token rate. In dollars the gap is about 5&times;, because old messages in the simple way are often served from cache.</small>
+    </article>
     <div class="mb">
       <!-- 1. where the money went -->
       <article class="mb__p glass reveal" style="--d:0">
@@ -324,14 +350,14 @@
     <div class="mbx reveal">
       <h3 class="mbx__t">The same habit, everywhere else: <em>do the same thing, spend less.</em></h3>
       <div class="mbx__g">
-        <div><b>She only thinks hard about what&rsquo;s on her mind.</b><p>Her full inner world (money, past, friends, worries) used to go into every reply. Now each topic competes for her attention; only the winners are written out in full, the rest get one line. Shorter prompts, same character &mdash; she can still fumble a question when she&rsquo;s exhausted, like a person.</p><small>Nov 24 &middot; &ldquo;workspace&rdquo; memory &middot; prompt-size before/after being measured on the same messages</small></div>
+        <div><b>She only thinks hard about what&rsquo;s on her mind.</b><p>Her full inner world (money, past, friends, worries) used to go into every reply. Now each topic competes for her attention; only the winners are written out in full, the rest get one line. Inner world 2,868 &rarr; 1,769 characters (&minus;38%), each reply ~11% cheaper, and blind raters scored her just as human (1.07 vs 1.08).</p><small>Nov 24 &middot; measured Dec 20 &middot; 3 characters &times; 24 questions, 288 replies, blind-rated</small></div>
         <div><b>She texts because something happened, not because a timer fired.</b><p>Scheduled check-ins with nothing to say are skipped about two times in three, so the model isn&rsquo;t asked to invent small talk.</p><small>Nov 29 &middot; event-driven texting &middot; designed skip rate ~65%</small></div>
         <div><b>Asleep means asleep.</b><p>While her body clock says she&rsquo;s sleeping, no daily script, no reactions, no texts &mdash; she doesn&rsquo;t think, so the model isn&rsquo;t called.</p><small>Life engine gates every background step on sleep</small></div>
         <div><b>Math first, model second.</b><p>Whether she taps a heart on your message is decided by her engine (joy, energy, temper, closeness) in plain code. The model only suggests which emoji would fit, inside a call it was already making.</p><small>Dec 3 &middot; zero extra calls for reactions</small></div>
         <div><b>Free where it can be free.</b><p>&ldquo;Keep me company&rdquo; sounds (rain, typing, her breathing) are synthesized on the phone; her short sounds are recorded once per character and reused; voice uses the provider&rsquo;s free tier first.</p><small>Dec 4 &middot; ambience costs $0 per minute</small></div>
         <div><b>Paused characters cost nothing.</b><p>When a trial or subscription lapses, the character stops living in the background: no texts, no life, no images. The life engine only runs for paying characters.</p><small>Nov 21 &middot; $0 per paused character</small></div>
         <div><b>Read less, change nothing.</b><p>Every five minutes the engine used to load every character&rsquo;s full profile, twice. Now the database answers &ldquo;who needs work?&rdquo; and only those load &mdash; proven to pick the same 84 of 84 characters.</p><small>Nov 28 &middot; ~10&times; less database transfer &middot; details in &ldquo;Scaling the cost&rdquo;</small></div>
-        <div><b>Pick by result, not by habit.</b><p>Every cost decision above was a test with a pass line written down first, then the cheapest version that passed.</p><small>Pre-registered tests in the repo &middot; docs/consciousness-tests.md, docs/token-cost.md</small></div>
+        <div><b>She forgets, like a person.</b><p>Memories fade over time unless they mattered, were emotional, or keep coming back. Jestaz holds 505 memories and has let 269 go; a reply uses at most 4 &mdash; the ones your words remind her of.</p><small>Cue + meaning + mood-matched recall &middot; at most 4 per reply &middot; counts from Dec 20</small></div>
       </div>
     </div>
     <p class="note reveal">Before/after for the daily script is pre-registered in the repo (docs/token-cost.md) and gets filled in on Dec 28, whatever it shows.</p>
