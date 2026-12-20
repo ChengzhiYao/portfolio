@@ -222,6 +222,122 @@
 
   @media (max-width:860px){.jm__row{grid-template-columns:1fr;gap:10px}.jm__row--head{display:none}.jm__row span.k{display:block}.pz{grid-template-columns:1fr}}
   </style>
+  <!-- ============ AI COST (the model bill) ============ -->
+  <style>
+  .mb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1700px;margin:56px auto 0;padding:0 var(--pad)}
+  .mb__p{padding:24px 24px 22px;display:flex;flex-direction:column}
+  .mb__k{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .mb__h{margin-top:10px;font-size:clamp(18px,1.45vw,22px);line-height:1.3;color:var(--text)}
+  .mb__p svg{width:100%;height:auto;margin-top:18px;overflow:visible}
+  .mb__p svg text{font-family:var(--mono);font-size:10px;fill:var(--mute);letter-spacing:.04em}
+  .mb__p svg .t{fill:var(--text);font-family:var(--sans,inherit);font-size:12px;letter-spacing:0}
+  .mb__p small{display:block;margin-top:auto;padding-top:16px;font-size:12px;line-height:1.55;color:var(--mute)}
+  .mb__leg{display:grid;gap:6px;margin-top:14px;font-size:12.5px;color:var(--text-2)}
+  .mb__leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+  .mb__leg b{float:right;font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
+  .mb__pend{stroke-dasharray:5 5}
+  @media (max-width:1100px){.mb{grid-template-columns:1fr}}
+  .mbx{max-width:1700px;margin:14px auto 0;padding:28px var(--pad) 0}
+  .mbx__t{font-size:clamp(20px,1.8vw,28px);font-weight:400;color:var(--text);max-width:40ch}
+  .mbx__t em{font-style:normal;color:var(--accent)}
+  .mbx__g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:22px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .mbx__g>div{background:var(--bg,#0b0b10);padding:20px 20px 18px;display:flex;flex-direction:column}
+  .mbx__g b{font-weight:500;font-size:15px;line-height:1.35;color:var(--text)}
+  .mbx__g p{margin-top:8px;font-size:13px;line-height:1.55;color:var(--text-2)}
+  .mbx__g small{margin-top:auto;padding-top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);line-height:1.5}
+  @media (max-width:1100px){.mbx__g{grid-template-columns:1fr 1fr}}
+  @media (max-width:640px){.mbx__g{grid-template-columns:1fr}}
+  </style>
+  <section class="c-sec" id="model-bill" data-stop data-chapter="The model bill">
+    <div class="c-two">
+      <div>
+        <span class="eyebrow reveal"><b>AI</b> &mdash; Cost &middot; the model bill</span>
+        <h2 class="sec-title split">Every time she thinks, <em>it costs money.</em></h2>
+      </div>
+      <p class="sec-lede reveal">An AI character that lives a whole day calls a model hundreds of times. I log every call by what it&rsquo;s for, then ask one question again and again: can the same task cost less without getting worse? These numbers come from six characters and the same tasks before and after &mdash; you don&rsquo;t need a million users to measure unit cost.</p>
+    </div>
+
+    <div class="mb">
+      <!-- 1. where the money went -->
+      <article class="mb__p glass reveal" style="--d:0">
+        <span class="mb__k">01 &middot; Where it went</span>
+        <h3 class="mb__h">One background job was eating 73% of the AI bill.</h3>
+        <svg viewBox="0 0 400 46" role="img" aria-label="Share of AI spend by task: writing each character's day 73%, other tools 13%, replies 7%, memory and reflection 6%, texting first 2%">
+          <rect x="0" y="8" width="292" height="30" rx="6" fill="var(--accent)"/>
+          <rect x="294" y="8" width="50" height="30" fill="rgba(255,255,255,.22)"/>
+          <rect x="346" y="8" width="26" height="30" fill="rgba(255,255,255,.14)"/>
+          <rect x="374" y="8" width="22" height="30" fill="rgba(255,255,255,.09)"/>
+          <rect x="398" y="8" width="2" height="30" fill="rgba(255,255,255,.06)"/>
+          <text class="t" x="12" y="28" style="fill:#0b0b10;font-weight:600">73%</text>
+        </svg>
+        <div class="mb__leg">
+          <div><i style="background:var(--accent)"></i>Writing each character&rsquo;s day<b>73%</b></div>
+          <div><i style="background:rgba(255,255,255,.22)"></i>Other tools &amp; lookups<b>13%</b></div>
+          <div><i style="background:rgba(255,255,255,.14)"></i>Replying to you<b>7%</b></div>
+          <div><i style="background:rgba(255,255,255,.09)"></i>Memory &amp; daily reflection<b>6%</b></div>
+          <div><i style="background:rgba(255,255,255,.06)"></i>Texting first<b>2%</b></div>
+        </div>
+        <small>DeepSeek spend, Dec 13&ndash;19, test runs excluded, priced from logged tokens at DeepSeek&rsquo;s current rates (cached input ~1/50 of fresh). Under older rates the same week is ~60% &mdash; the job is the biggest line either way. Every call is tagged with what it&rsquo;s for; &ldquo;writing the day&rdquo; is the 4,000-token background call, mostly the daily life script.</small>
+      </article>
+
+      <!-- 2. same task before / after -->
+      <article class="mb__p glass reveal" style="--d:1">
+        <span class="mb__k">02 &middot; Same task, before &amp; after</span>
+        <h3 class="mb__h">It wrote the same day ~16 times to finish it once.</h3>
+        <svg viewBox="0 0 400 150" role="img" aria-label="Model calls per finished daily script: about 16 before the fix; after the fix being measured until Dec 28">
+          <text x="0" y="22">BEFORE &middot; DEC 13&ndash;19</text>
+          <rect x="0" y="32" width="380" height="30" rx="6" fill="rgba(255,255,255,.16)"/>
+          <text class="t" x="390" y="52" text-anchor="end">~16 calls</text>
+          <text x="0" y="98">AFTER &middot; DEC 21&ndash;27</text>
+          <rect class="mb__pend" x="0.5" y="108.5" width="60" height="29" rx="6" fill="none" stroke="var(--accent)"/>
+          <text class="t" x="72" y="128" style="fill:var(--accent)">measuring &mdash; target 1&ndash;2</text>
+        </svg>
+        <small>Why: the answer was capped at 4,000 tokens, a full day didn&rsquo;t fit, the cut-off JSON was thrown away, retried once on the spot, then rewritten from scratch every few minutes. Fix (Dec 20): room to finish, keep the events that were already complete, no blind retry on a cut-off, back off after a failure. Same prompt, same 6 characters; quality check: events per day and a blind read of 10 days before vs after. Baseline: 570 calls and 35 finished scripts in 7 days.</small>
+      </article>
+
+      <!-- 3. cost vs effect -->
+      <article class="mb__p glass reveal" style="--d:2">
+        <span class="mb__k">03 &middot; Cost vs. effect</span>
+        <h3 class="mb__h">The cheapest option was also the one that worked.</h3>
+        <svg viewBox="0 0 400 210" role="img" aria-label="Four ways to make her tone follow her mood. Cost multiple vs effect. Small rewrite: 1.03x, +0.72, shipped. Three drafts and pick: 3x, +0.58. Examples only: 1.0x, +0.20. Both combined: 1.03x, +0.98 but too many out-of-character lines.">
+          <line x1="40" y1="180" x2="395" y2="180" stroke="rgba(255,255,255,.18)"/>
+          <line x1="40" y1="10" x2="40" y2="180" stroke="rgba(255,255,255,.18)"/>
+          <line x1="40" y1="78" x2="395" y2="78" stroke="var(--accent)" stroke-opacity=".5" stroke-dasharray="4 5"/>
+          <text x="395" y="72" text-anchor="end" style="fill:var(--accent)">pass line +0.6</text>
+          <text x="40" y="198" text-anchor="middle">1&times;</text><text x="217" y="198" text-anchor="middle">2&times;</text><text x="395" y="198" text-anchor="end">3&times; cost</text>
+          <text x="34" y="184" text-anchor="end">0</text><text x="34" y="18" text-anchor="end">+1</text>
+          <circle cx="40" cy="146" r="6" fill="rgba(255,255,255,.35)"/><text class="t" x="52" y="150">examples only</text>
+          <circle cx="45" cy="13" r="6" fill="rgba(255,255,255,.35)"/><text class="t" x="57" y="17">both &mdash; too many slips</text>
+          <circle cx="395" cy="81" r="6" fill="rgba(255,255,255,.35)"/><text class="t" x="383" y="104" text-anchor="end">3 drafts, pick one</text>
+          <circle cx="45" cy="57" r="9" fill="var(--accent)"/><circle cx="45" cy="57" r="15" fill="none" stroke="var(--accent)" stroke-opacity=".45"/>
+          <text class="t" x="66" y="54" style="fill:var(--accent)">small rewrite &mdash; shipped</text>
+          <text x="66" y="68">1.03&times; cost &middot; +0.72</text>
+        </svg>
+        <small>Goal: make her tone follow the mood her life engine computed. Four approaches on the same 32 real conversations, 928 replies rated blind by two raters; cost from logged tokens at Dec 8 prices. &ldquo;3 drafts, pick one&rdquo; resends the whole long prompt three times (~3&times;); the shipped version lets a cheaper model lightly edit the finished reply (+3%).</small>
+      </article>
+    </div>
+
+    <div class="c-stats" style="--cols:3;margin-top:14px">
+      <div class="c-stat glass reveal" style="--d:0"><b>85&ndash;90%</b><span>Prompt reused from cache in controlled runs (~70% on live replies) &middot; fixed rules first, changing context last &middot; cached input ~1/50 the price</span></div>
+      <div class="c-stat glass reveal" style="--d:1"><b>$0</b><span>Paused characters cost nothing &middot; no messages, no background life when a trial or subscription lapses</span></div>
+      <div class="c-stat glass reveal" style="--d:2"><b>~10&times;</b><span>Less database transfer &middot; see &ldquo;Scaling the cost&rdquo; below</span></div>
+    </div>
+    <div class="mbx reveal">
+      <h3 class="mbx__t">The same habit, everywhere else: <em>do the same thing, spend less.</em></h3>
+      <div class="mbx__g">
+        <div><b>She only thinks hard about what&rsquo;s on her mind.</b><p>Her full inner world (money, past, friends, worries) used to go into every reply. Now each topic competes for her attention; only the winners are written out in full, the rest get one line. Shorter prompts, same character &mdash; she can still fumble a question when she&rsquo;s exhausted, like a person.</p><small>Nov 24 &middot; &ldquo;workspace&rdquo; memory &middot; prompt-size before/after being measured on the same messages</small></div>
+        <div><b>She texts because something happened, not because a timer fired.</b><p>Scheduled check-ins with nothing to say are skipped about two times in three, so the model isn&rsquo;t asked to invent small talk.</p><small>Nov 29 &middot; event-driven texting &middot; designed skip rate ~65%</small></div>
+        <div><b>Asleep means asleep.</b><p>While her body clock says she&rsquo;s sleeping, no daily script, no reactions, no texts &mdash; she doesn&rsquo;t think, so the model isn&rsquo;t called.</p><small>Life engine gates every background step on sleep</small></div>
+        <div><b>Math first, model second.</b><p>Whether she taps a heart on your message is decided by her engine (joy, energy, temper, closeness) in plain code. The model only suggests which emoji would fit, inside a call it was already making.</p><small>Dec 3 &middot; zero extra calls for reactions</small></div>
+        <div><b>Free where it can be free.</b><p>&ldquo;Keep me company&rdquo; sounds (rain, typing, her breathing) are synthesized on the phone; her short sounds are recorded once per character and reused; voice uses the provider&rsquo;s free tier first.</p><small>Dec 4 &middot; ambience costs $0 per minute</small></div>
+        <div><b>Paused characters cost nothing.</b><p>When a trial or subscription lapses, the character stops living in the background: no texts, no life, no images. The life engine only runs for paying characters.</p><small>Nov 21 &middot; $0 per paused character</small></div>
+        <div><b>Read less, change nothing.</b><p>Every five minutes the engine used to load every character&rsquo;s full profile, twice. Now the database answers &ldquo;who needs work?&rdquo; and only those load &mdash; proven to pick the same 84 of 84 characters.</p><small>Nov 28 &middot; ~10&times; less database transfer &middot; details in &ldquo;Scaling the cost&rdquo;</small></div>
+        <div><b>Pick by result, not by habit.</b><p>Every cost decision above was a test with a pass line written down first, then the cheapest version that passed.</p><small>Pre-registered tests in the repo &middot; docs/consciousness-tests.md, docs/token-cost.md</small></div>
+      </div>
+    </div>
+    <p class="note reveal">Before/after for the daily script is pre-registered in the repo (docs/token-cost.md) and gets filled in on Dec 28, whatever it shows.</p>
+  </section>
+
   <section class="c-sec" id="users" data-stop data-chapter="Users &amp; journey">
     <div class="c-two">
       <div>

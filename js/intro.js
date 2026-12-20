@@ -21,6 +21,7 @@
   const BEATS = [
     { a: '01', p: 0, html: `Hi, I&rsquo;m <em>Jestaz.</em>`, sub: 'AI product designer · New York · available now', start: true },
     { a: '02', p: 1, html: `I design the <em>decisions</em> AI products make &mdash; not just the screens.` },
+    { a: '10', p: 1, html: `Every time an AI thinks, it <em>costs money.</em> I measure where it goes &mdash; and make the same task cheaper.`, sub: '+3% instead of 3× · 85–90% from cache · one job eating 73% of the bill, found and fixed' },
     { stage: true },
     { a: '06', p: 6, html: `Every case study shows the <em>mistakes,</em> the real numbers, and what I changed.` },
     { a: '07', p: 2, html: `Here&rsquo;s the <em>work.</em>`, end: true },

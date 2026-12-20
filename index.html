@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/home.css?v=7" />
+<link rel="stylesheet" href="css/home.css?v=8" />
 <link rel="stylesheet" href="css/intro.css?v=8" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Ctext x='50%25' y='62%25' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='500' font-size='18' fill='%23EAEAEC'%3EJ%3C/text%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23D4B86A'/%3E%3C/svg%3E" />
 <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
@@ -95,13 +95,23 @@
         <span class="line"><span class="reveal-up" style="--d:3">not just the <span class="outline">screens.</span></span></span>
       </h1>
 
+      <div class="hero__cost reveal" style="--d:4" aria-label="AI cost, measured on my own products">
+        <p class="hc__k"><span class="led"></span>AI cost &middot; measured on my own products</p>
+        <p class="hc__lead">Every time an AI thinks, it costs money. <em>I design that too.</em></p>
+        <div class="hc__row">
+          <details class="hc__s"><summary><b>+3%, not 3&times;</b><span>Same goal, the cheapest of four approaches &mdash; and the one that worked best.</span></summary><small>Linger: making a character&rsquo;s tone follow her mood. Four approaches on the same 32 conversations, blind-rated, cost from logged tokens at Dec 8 prices. Writing 3 drafts and picking one cost ~3&times; (+0.58 effect); a light rewrite of the finished reply by a cheaper model cost ~+3% (+0.72) and shipped.</small></details>
+          <details class="hc__s"><summary><b>85&ndash;90%</b><span>of each prompt reused from cache &mdash; billed at a small fraction of the price.</span></summary><small>I put the fixed rules first and the changing context last, so the provider can reuse the start of every prompt. 85&ndash;90% cache hits in the Dec 8 controlled runs, ~70% on live replies. DeepSeek bills a cached input token at about 1/50 of a fresh one at current rates.</small></details>
+          <details class="hc__s hc__s--live"><summary><b>73%</b><span>of the AI bill was one background job redoing the same work. Found it, fixed it.</span></summary><small>Linger&rsquo;s daily life script: 6 characters need 6 a day; it ran ~80 times a day because cut-off answers were thrown away and retried from scratch. Fixed Dec 20 &mdash; before/after on the same 6 characters lands Dec 28. <a href="projects/linger.html#model-bill" data-transition>See the measurements &rarr;</a></small></details>
+        </div>
+      </div>
+
       <div class="hero__foot">
         <p class="hero__sub reveal" style="--d:4">
           <strong>Jestaz Yao</strong> — AI product designer, most recently designing financial-services platforms at Citi (contract). I founded and designed Linger and MystNight, two live AI products. I take products from the first user problem, through the system behind it, to the months of running it after launch — and I design the line where AI meets real consequences: <span class="hl">what the model may decide, what has to be a rule, and how the system shows its work.</span>
         </p>
         <dl class="hero__meta reveal" style="--d:5">
           <div><dt>Based in</dt><dd>New York City · working globally</dd></div>
-          <div><dt>Focus</dt><dd>Product architecture · AI decision design · design systems</dd></div>
+          <div><dt>Focus</dt><dd>AI decision design · AI unit cost · product architecture</dd></div>
           <div><dt>Now</dt><dd>Running three live products: <a href="projects/lumifinch.html" data-transition>Lumifinch</a> · <a href="projects/linger.html" data-transition>Linger</a> · <a href="projects/mystnight.html" data-transition>MystNight</a></dd></div>
           <div><dt>Worked at</dt><dd>Citi · Vetta Studio · Sage Test Prep · Orbimatrix · Appetizer Mobile — 5 yrs</dd></div>
         </dl>
@@ -460,7 +470,7 @@ document.querySelectorAll('.rcard__sound').forEach(function(b){
   v.addEventListener('volumechange',sync);v.addEventListener('pause',function(){if(!v.muted){v.muted=true;}});
 });
 </script>
-<script src="js/intro.js?v=8" defer></script>
+<script src="js/intro.js?v=9" defer></script>
 <script type="module" src="js/home.js?v=12"></script>
 </body>
 </html>
