@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Demon Rising — Jestaz Yao</title>
-<meta name="description" content="Demon Rising: a roguelike where demons lie to you, haggle with you and remember what you did, voiced by a language model running on the player's own PC. How the rebuild made it 20× faster, easy to learn, and worth one more run." />
+<meta name="description" content="Demon Rising: a roguelike where demons lie to you, haggle with you and remember what you did. How I redesigned it to be easy to learn, fun to repeat, and 20× faster to talk to." />
 <meta name="theme-color" content="#050507" />
 <meta property="og:title" content="Demon Rising — Jestaz Yao" />
 <meta property="og:image" content="https://jestazyao.com/site-media/demon2/og.jpg" />
@@ -66,13 +66,13 @@
   <header class="c-hero" data-stop="top" data-chapter="Overview">
     <div class="c-hero__eyebrow reveal" style="--d:0">
       <span class="chip"><span class="led"></span>Free demo on Steam · full game Feb 26, 2027</span>
-      <span class="chip chip--ghost">Roguelike · Godot 4 · solo</span>
+      <span class="chip chip--ghost">Roguelike · solo project</span>
     </div>
     <h1 class="c-hero__title"><span class="line"><span class="reveal-up" style="--d:1">Demon Rising</span></span></h1>
     <p class="c-hero__sub reveal" style="--d:3">Demons that lie to you, haggle with you, <em>and remember what you did.</em></p>
     <div class="c-hero__grid">
       <div class="reveal" style="--d:4">
-        <p class="c-hero__lede">You play the demon lord. Every demon you hire talks back in its own words, driven by a language model that runs <strong>on the player's own computer</strong>: no internet, no server, no cost per line. This page is about the rebuild: what changed, how the model went from 2 words a second to 41, and why the model only gets to be the mouth, never the brain.</p>
+        <p class="c-hero__lede">You play the demon lord. Every demon you hire answers whatever you type, in its own words, using an AI that runs <strong>on the player's own computer</strong>. This page is about the redesign: how I made a very complicated game easy to learn, fun to repeat, and made the AI characters fast and believable.</p>
         <div class="c-hero__ctas">
           <a class="btn btn--solid" href="https://store.steampowered.com/app/4753210/Demon_Rising/" target="_blank" rel="noopener">Play the free demo ↗</a>
           <a class="btn" href="https://demonrisinggame.com" target="_blank" rel="noopener">demonrisinggame.com ↗</a>
@@ -80,8 +80,8 @@
         </div>
       </div>
       <dl class="c-meta reveal" style="--d:5">
-        <div><dt>Role</dt><dd>Solo: game design, AI behavior, UX, art direction.</dd></div>
-        <div><dt>Engine</dt><dd>Godot 4 · Qwen3.5-4B via llama.cpp, shipped inside the game</dd></div>
+        <div><dt>Role</dt><dd>Product designer, solo: game design, UX, AI behavior, art direction.</dd></div>
+        <div><dt>AI</dt><dd>Runs on the player’s own PC, comes with the game, works offline</dd></div>
         <div><dt>Languages</dt><dd>English · Chinese · Japanese</dd></div>
         <div><dt>Status</dt><dd>v2 rebuild · demo live · full release Feb 26, 2027</dd></div>
       </dl>
@@ -89,10 +89,10 @@
   </header>
 
   <div class="c-stats" style="--cols:4">
-    <div class="c-stat glass reveal" style="--d:0"><b>20×</b><span>Faster replies · 2.1 → 41.2 words a second on the same laptop and model</span></div>
-    <div class="c-stat glass reveal" style="--d:1"><b>$0</b><span>Cost per conversation · the model runs on the player's GPU</span></div>
+    <div class="c-stat glass reveal" style="--d:0"><b>20×</b><span>Faster replies · from 10+ seconds of waiting to about half a second</span></div>
+    <div class="c-stat glass reveal" style="--d:1"><b>$0</b><span>Cost per conversation · no server to pay for</span></div>
     <div class="c-stat glass reveal" style="--d:2"><b>0</b><span>Internet needed · every line works offline</span></div>
-    <div class="c-stat glass reveal" style="--d:3"><b>30</b><span>Max characters the model is asked to write per line</span></div>
+    <div class="c-stat glass reveal" style="--d:3"><b>11 → 1</b><span>Buttons a new player sees on day one</span></div>
   </div>
 
   <!-- ============ TRAILER ============ -->
@@ -122,11 +122,11 @@
     </div>
     <div class="adv">
       <article class="adv__c glass reveal" style="--d:0"><span class="adv__k">Job interviews</span><h3>The applicants lie to you.</h3><p>Demons fake their level and their past, and hide the pay they'd really accept. You question them, catch the lie, and haggle the price down.</p></article>
-      <article class="adv__c glass reveal" style="--d:1"><span class="adv__k">They can't slip up</span><h3>The model never knows the truth.</h3><p>When a demon lies, the model is only handed the lie. It can't let the real answer slip, because it was never told it. You catch them through the game's own clues.</p></article>
+      <article class="adv__c glass reveal" style="--d:1"><span class="adv__k">They can't slip up</span><h3>The AI never knows the truth.</h3><p>When a demon lies, the AI is only told the lie. It can’t let the truth slip, because it never knew it. You catch the lie through clues in the game.</p></article>
       <article class="adv__c glass reveal" style="--d:2"><span class="adv__k">Blood contract</span><h3>You sign with your own hand.</h3><p>Once you agree on a price, you draw your signature on the contract with the mouse. It's the moment a hire becomes yours.</p></article>
       <article class="adv__c glass reveal" style="--d:3"><span class="adv__k">They remember</span><h3>Grudges, gratitude, mutiny.</h3><p>Every demon keeps its own memory of what you did. Small slights fade in a few weeks; big ones stay. Ignore enough complaints and they stop asking and start acting.</p></article>
       <article class="adv__c glass reveal" style="--d:4"><span class="adv__k">Three become one</span><h3>Fuse your army.</h3><p>Merge three demons of the same class into one stronger demon, at an altar in the castle courtyard.</p></article>
-      <article class="adv__c glass reveal" style="--d:5"><span class="adv__k">One run, many games</span><h3>A roguelike that won't stay one genre.</h3><p>In the full game a run can turn into a card duel, a shooter, a dungeon dive or a mad scientist's lab. It started with one question: why does a roguelike have to stick to one kind of play?</p></article>
+      <article class="adv__c glass reveal" style="--d:5"><span class="adv__k">One run, many games</span><h3>A roguelike that won't stay one genre.</h3><p>In the full game one run can turn into a card duel, a shooter, a dungeon dive or a mad scientist's lab. It started with one question: why does a roguelike have to stick to one kind of play?</p></article>
     </div>
     <div class="gallery reveal">
       <div class="gallery__track">
@@ -150,26 +150,25 @@
     <div class="c-two">
       <div>
         <span class="eyebrow reveal"><b>02</b> — v1 → v2</span>
-        <h2 class="sec-title split">I shipped it once. <em>Then I rebuilt it.</em></h2>
+        <h2 class="sec-title split">I shipped it once. <em>Then I redesigned it.</em></h2>
       </div>
-      <p class="sec-lede reveal">v1 reached Steam in 2026, and 86% of players who started a run finished one. But the art came from three different styles, the code had grown too big to extend, and the AI was slow. I listed every existing feature first, then rebuilt on top of that list, so nothing players liked got lost.</p>
+      <p class="sec-lede reveal">v1 reached Steam in 2026, and 86% of players who started a run finished one. But it looked like three different games, new players felt lost, and the AI characters were slow to answer. Before changing anything, I wrote down every feature players already had, so the redesign kept what they liked.</p>
     </div>
     <div class="dec">
-      <article class="dec__c glass reveal" style="--d:0"><span class="dec__k">Before · v1</span><h3>It worked, but it couldn't grow.</h3>
-        <div class="dec__row"><span>Look</span>2D art in mixed styles that didn't match.</div>
-        <div class="dec__row"><span>AI</span>A separate model server players had to have running. About 10 seconds to wake up, so many replies fell back to written lines.</div>
-        <div class="dec__row"><span>Brain</span>Each feature wrote its own long prompt and let the model improvise.</div>
-        <div class="dec__row"><span>Code</span>One large codebase where every new feature touched old ones.</div>
+      <article class="dec__c glass reveal" style="--d:0"><span class="dec__k">Before · v1</span><h3>Fun, but hard to get into.</h3>
+        <div class="dec__row"><span>Look</span>Art in three styles that didn’t match.</div>
+        <div class="dec__row"><span>First look</span>Every building open from the start. New players didn’t know where to click.</div>
+        <div class="dec__row"><span>AI</span>Slow to answer, so players often got a pre-written line instead.</div>
+        <div class="dec__row"><span>Builds</span>33 small bonuses nobody could remember.</div>
         <div class="dec__row"><span>Language</span>English and Chinese.</div></article>
-      <article class="dec__c glass reveal" style="--d:1"><span class="dec__k">After · v2</span><h3>One style, one brain, one voice.</h3>
-        <div class="dec__row"><span>Look</span>A voxel 3D castle and battlefield, with every character redrawn in one pixel style.</div>
-        <div class="dec__row"><span>AI</span>The model ships inside the game and starts with it. Each computer picks its own fastest way to run it.</div>
-        <div class="dec__row"><span>Brain</span>A game-side "mind" decides mood, memory and intent. The model only turns that into words.</div>
-        <div class="dec__row"><span>Code</span>Shared modules: one place every line is spoken from, one mind engine, data in tables instead of code.</div>
-        <div class="dec__row"><span>Language</span>English, Chinese and Japanese, all with live AI dialogue.</div></article>
+      <article class="dec__c glass reveal" style="--d:1"><span class="dec__k">After · v2</span><h3>One look, one way in, one voice.</h3>
+        <div class="dec__row"><span>Look</span>A 3D block-style castle, with every character redrawn in one pixel style.</div>
+        <div class="dec__row"><span>First look</span>One button on day one. Each building opens the first time you need it.</div>
+        <div class="dec__row"><span>AI</span>Answers in about half a second, and every character stays in character.</div>
+        <div class="dec__row"><span>Builds</span>9 clear “schools” you can name and aim for.</div>
+        <div class="dec__row"><span>Language</span>English, Chinese and Japanese, all with live AI conversation.</div></article>
     </div>
   </section>
-
 
   <!-- ============ 03 ONBOARDING ============ -->
   <section class="c-sec" data-stop data-chapter="Onboarding">
@@ -187,7 +186,7 @@
     <div class="gov" style="grid-template-columns:repeat(3,1fr);margin-top:28px">
       <div class="gov__c glass reveal" style="--d:0"><span class="adv__k">The rule</span><h3 style="margin-top:12px">Open it when you need it.</h3><p>The armory opens when your first item drops. The keep opens when you can afford your first upgrade. The dungeon opens when you catch your first prisoner.</p></div>
       <div class="gov__c glass reveal" style="--d:1"><span class="adv__k">The pace</span><h3 style="margin-top:12px">At most one at a time.</h3><p>The first two returns home open one building each, then at most two. If two are ready together, one waits until you've looked inside the first.</p></div>
-      <div class="gov__c glass reveal" style="--d:2"><span class="adv__k">The check</span><h3 style="margin-top:12px">Simulated, not guessed.</h3><p>150 simulated first chapters showed when each building really opens, so nothing important unlocks too late for a demo player to see.</p></div>
+      <div class="gov__c glass reveal" style="--d:2"><span class="adv__k">The check</span><h3 style="margin-top:12px">Tested, not guessed.</h3><p>I had pretend players play the first chapter 150 times to see when each building really opens, so nothing important comes too late for a demo player.</p></div>
     </div>
     <div class="flow" style="grid-template-columns:repeat(3,1fr);margin-top:28px">
       <div class="flow__s glass reveal" style="--d:0"><span class="flow__k">TRY 1 · FORCED</span><b>The council just popped up</b><p>The demon council, the game's best feature, interrupted whatever you were doing. Players felt yanked out of their plan.</p></div>
@@ -230,7 +229,7 @@
       <article class="adv__c glass reveal" style="--d:1"><span class="adv__k">9 schools</span><h3>Builds you can name.</h3><p>33 small percentage bonuses became 9 schools with real rules. Two bloodthirsty fighters heal on kills; six of them, and the first to fall stands back up.</p></article>
       <article class="adv__c glass reveal" style="--d:2"><span class="adv__k">16 places</span><h3>No two stops look the same.</h3><p>Chapter one used to be one village, sixteen times. Now each place has its own battlefield and its own defenders, from fishing docks to a dwarf outpost.</p></article>
     </div>
-    <p class="note reveal"><strong style="color:var(--text)">Luck or skill?</strong> I ran 1,260 simulated runs from identical starts. A careful player cleared all three chapters 92% of the time, a careless one 41%. The best and worst starting draws differed by only 12–17 points. Losing is mostly about your choices, which is what makes “one more run” feel fair.</p>
+    <p class="note reveal"><strong style="color:var(--text)">Luck or skill?</strong> I had pretend players play 1,260 games from the same starting hands. A careful player cleared all three chapters 92% of the time, a careless one 41%. The best and worst starting draws differed by only 12–17 points. Losing is mostly about your choices, which is what makes “one more run” feel fair.</p>
   </section>
 
   <!-- ============ 06 BALANCE ============ -->
@@ -240,13 +239,13 @@
         <span class="eyebrow reveal"><b>06</b> — Balancing a solo game</span>
         <h2 class="sec-title split">Four fake players <em>play it thousands of times.</em></h2>
       </div>
-      <p class="sec-lede reveal">One person can't playtest a roguelike enough. So I wrote down what each moment should feel like, then had simulated players check it.</p>
+      <p class="sec-lede reveal">One person can’t playtest a game thousands of times. So I wrote down how each moment should feel, then set up four pretend players to play it over and over and tell me where it felt wrong.</p>
     </div>
     <div class="flow" style="grid-template-columns:repeat(4,1fr)">
       <div class="flow__s glass reveal" style="--d:0"><span class="flow__k">01 · TARGETS</span><b>A table of feelings</b><p>“An average player beats the first boss on the first try about 60% of the time.” “Almost nobody dies in the first three fights.”</p></div>
       <div class="flow__s glass reveal" style="--d:1"><span class="flow__k">02 · PLAYERS</span><b>Four kinds of player</b><p>A newcomer who clicks anything, an average player, a greedy risk-taker, and a veteran who builds carefully.</p></div>
-      <div class="flow__s glass reveal" style="--d:2"><span class="flow__k">03 · RUN</span><b>Thousands of runs</b><p>Before: bosses fell in seconds and most players beat all three chapters at once. 10 number changes later, the first boss beats an average player about one run in three.</p></div>
-      <div class="flow__s glass reveal" style="--d:3"><span class="flow__k">04 · VERIFY</span><b>Fresh dice</b><p>Checked on 1,867 runs before and 3,449 after, with different random seeds than the tuning, so the numbers fit players, not one lucky batch.</p></div>
+      <div class="flow__s glass reveal" style="--d:2"><span class="flow__k">03 · RUN</span><b>Thousands of runs</b><p>Before: bosses fell in seconds and most players beat the whole game on their first try. After 10 small changes, the first boss wins about one time in three.</p></div>
+      <div class="flow__s glass reveal" style="--d:3"><span class="flow__k">04 · DOUBLE-CHECK</span><b>New games, same result</b><p>I checked the result on over 5,000 fresh games that weren’t used for tuning, so it holds for real players, not just one lucky batch.</p></div>
     </div>
   </section>
 
@@ -254,55 +253,54 @@
   <section class="c-sec" data-stop data-chapter="20× faster">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>07</b> — Making a local model fast</span>
-        <h2 class="sec-title split">2 words a second. <em>Then 41.</em></h2>
+        <span class="eyebrow reveal"><b>07</b> — Speed is part of the experience</span>
+        <h2 class="sec-title split">A character who takes 10 seconds to answer <em>isn’t a character.</em></h2>
       </div>
-      <p class="sec-lede reveal">On my own laptop (RTX 4070), a demon took over ten seconds to answer one line. My first guesses were wrong: the model wasn't too new, and its "thinking" mode was already off. So I stopped guessing and measured every way the same model could run.</p>
+      <p class="sec-lede reveal">The whole game is built on talking to demons. But on my own gaming laptop, each answer took over ten seconds, and players stop typing when they have to wait. Instead of guessing why, I tried every way the game could run the AI on the same computer and compared them side by side.</p>
     </div>
     <div class="spd glass reveal">
-      <div class="spd__h"><span>How the model ran</span><span>Words per second</span></div>
-      <div class="spd__r"><span>Generic GPU build (Vulkan) on the NVIDIA card · <em>what the game shipped</em></span><span><i style="--w:5%"></i>2.1</span></div>
-      <div class="spd__r"><span>CPU only</span><span><i style="--w:10%"></i>4.2</span></div>
-      <div class="spd__r"><span>Generic build on the Intel integrated chip</span><span><i style="--w:38%"></i>15.7</span></div>
-      <div class="spd__r best"><span>NVIDIA's own build (CUDA) on the NVIDIA card</span><span><i style="--w:100%"></i>41.2</span></div>
-      <p class="spd__f">Qwen3.5-4B, same laptop, same prompt. The weaker integrated chip beat the real graphics card 7 to 1, which pointed at the build, not the model.</p>
+      <div class="spd__h"><span>Same laptop, same AI, different setup</span><span>Words per second</span></div>
+      <div class="spd__r"><span>The setup the game shipped with · <em>slow on the most common gaming PCs</em></span><span><i style="--w:5%"></i>2</span></div>
+      <div class="spd__r"><span>Main processor only</span><span><i style="--w:10%"></i>4</span></div>
+      <div class="spd__r"><span>The small built-in graphics chip</span><span><i style="--w:38%"></i>16</span></div>
+      <div class="spd__r best"><span>A setup made for that brand of graphics card</span><span><i style="--w:100%"></i>41</span></div>
+      <p class="spd__f">The weak built-in chip beat the powerful graphics card. That told me the AI itself was fine; the game was just set up the wrong way for that card.</p>
     </div>
-    <div class="flow" style="grid-template-columns:repeat(4,1fr);margin-top:28px">
-      <div class="flow__s glass reveal" style="--d:0"><span class="flow__k">01 · THE MISTAKE</span><b>Only one build shipped</b><p>The game bundled just the generic GPU build. On NVIDIA laptops, the most common gaming machines, it crawled.</p></div>
-      <div class="flow__s glass reveal" style="--d:1"><span class="flow__k">02 · THE FIX</span><b>Ship NVIDIA's build too</b><p>NVIDIA cards now get the CUDA build. If an old driver makes it crash, the game quietly restarts on the generic one.</p></div>
-      <div class="flow__s glass reveal" style="--d:2"><span class="flow__k">03 · EVERY PC</span><b>Each computer tests itself</b><p>At launch the game tries each way to run, times a short line (about one second), keeps the first that does 8+ words a second, and remembers it.</p></div>
-      <div class="flow__s glass reveal" style="--d:3"><span class="flow__k">04 · SLOW PCs</span><b>A smaller model, only if needed</b><p>Only machines that test slow see a button for a 1.2 GB smaller model, so nobody else downloads it.</p></div>
+    <div class="flow" style="grid-template-columns:repeat(3,1fr);margin-top:28px">
+      <div class="flow__s glass reveal" style="--d:0"><span class="flow__k">01 · FIX THE CAUSE</span><b>The right setup for each PC</b><p>The game now includes the setup made for the most common graphics cards, and safely falls back if a computer can’t use it.</p></div>
+      <div class="flow__s glass reveal" style="--d:1"><span class="flow__k">02 · NO SETTINGS</span><b>The game tests itself</b><p>On first launch it tries each option for about a second, keeps the fastest, and remembers it. Players never have to touch a setting.</p></div>
+      <div class="flow__s glass reveal" style="--d:2"><span class="flow__k">03 · SLOW PCs</span><b>Extra help only where needed</b><p>Only players on slow computers are offered a lighter AI. Nobody else has to download it.</p></div>
     </div>
-    <p class="note reveal"><strong style="color:var(--text)">Two smaller wins.</strong> When you open an interview, the applicant's reply now jumps the queue ahead of background work. And when a few keywords already tell the game what you meant, it doesn't ask the model at all, which saves about half a second per line. <strong style="color:var(--text)">Cost:</strong> the trade-off is a download 1.2 GB bigger. In return there's no server bill, so the game can sell at one price forever with no per-player cost.</p>
+    <p class="note reveal"><strong style="color:var(--text)">Result: 20× faster</strong>, from 2 words a second to 41, so a reply starts in about half a second. And because the AI runs on the player’s own computer, there’s no server to pay for, no subscription, and it works without internet.</p>
   </section>
 
-  <!-- ============ 04 MOUTH NOT BRAIN ============ -->
-  <section class="c-sec" data-stop data-chapter="Mouth, not brain">
+  <!-- ============ 08 MOUTH NOT BRAIN ============ -->
+  <section class="c-sec" data-stop data-chapter="Believable AI">
     <div class="c-two">
       <div>
-        <span class="eyebrow reveal"><b>08</b> — How the AI is organized</span>
-        <h2 class="sec-title split">The model is the mouth. <em>The game is the brain.</em></h2>
+        <span class="eyebrow reveal"><b>08</b> — Making AI characters believable</span>
+        <h2 class="sec-title split">The game decides what they mean. <em>The AI just says it.</em></h2>
       </div>
-      <p class="sec-lede reveal">A small model given a long prompt drifts: it forgets who it is, explains itself, or blurts out secrets. In v2 the model is never sent the chat history or a long character sheet. The game decides what a demon means to say; the model only says it.</p>
+      <p class="sec-lede reveal">Give an AI too much freedom and it slips: it forgets who it is, gets oddly polite, or gives away a secret. So I split the job in two. The game keeps track of each demon’s mood, memories and goals, and decides what it wants to say. The AI only turns that into one short line, in that demon’s voice.</p>
     </div>
     <div class="flow" style="grid-template-columns:repeat(4,1fr)">
-      <div class="flow__s glass reveal" style="--d:0"><span class="flow__k">01 · MIND</span><b>The game decides</b><p>Plain math, no model: mood, trust, what this demon wants, whether it's lying. Updated once per in-game day.</p></div>
-      <div class="flow__s glass reveal" style="--d:1"><span class="flow__k">02 · CARD</span><b>A small card</b><p>Who's speaking, what this line must do, one memory, one example line, and what you just typed. Nothing else.</p></div>
-      <div class="flow__s glass reveal" style="--d:2"><span class="flow__k">03 · MOUTH</span><b>The model words it</b><p>Up to 30 characters, streamed as it's written. The fixed part of the prompt is cached, so only the new part is read each time.</p></div>
-      <div class="flow__s glass reveal" style="--d:3"><span class="flow__k">04 · CHECK</span><b>Checked before you see it</b><p>Did it say what the card asked? Did it leak something it shouldn't? If not, a written line with the same meaning takes its place.</p></div>
+      <div class="flow__s glass reveal" style="--d:0"><span class="flow__k">01 · THE GAME</span><b>Decides the intent</b><p>“He’s angry, he wants more pay, and he’ll lie about his level.”</p></div>
+      <div class="flow__s glass reveal" style="--d:1"><span class="flow__k">02 · A SHORT NOTE</span><b>Only what’s needed</b><p>The AI gets who’s speaking, what to say, one memory and what you just typed. Not the whole conversation.</p></div>
+      <div class="flow__s glass reveal" style="--d:2"><span class="flow__k">03 · THE AI</span><b>Says it in character</b><p>One short line in that demon’s voice, appearing word by word.</p></div>
+      <div class="flow__s glass reveal" style="--d:3"><span class="flow__k">04 · A CHECK</span><b>Caught before you see it</b><p>If the line misses the point or gives away a secret, a pre-written line with the same meaning is shown instead.</p></div>
     </div>
     <div class="gov" style="grid-template-columns:repeat(3,1fr);margin-top:28px">
-      <div class="gov__c glass reveal" style="--d:0"><span class="adv__k">Memory</span><h3 style="margin-top:12px">Remember what matters.</h3><p>Trivial events aren't stored. Repeated ones deepen one memory instead of piling up. Small things fade in weeks, big ones almost never. Each demon keeps only its strongest memories.</p></div>
-      <div class="gov__c glass reveal" style="--d:1"><span class="adv__k">Recall</span><h3 style="margin-top:12px">Remember like a person.</h3><p>A demon recalls what's related to the moment. Recalling something makes it stick harder, and a demon in a bad mood recalls bad things first.</p></div>
-      <div class="gov__c glass reveal" style="--d:2"><span class="adv__k">Safety</span><h3 style="margin-top:12px">Secrets stay secret.</h3><p>Words a line must not contain are checked while it streams; the moment one appears, the line stops and a written one replaces it. With no model at all, the game still plays.</p></div>
+      <div class="gov__c glass reveal" style="--d:0"><span class="adv__k">Memory</span><h3 style="margin-top:12px">They remember what matters.</h3><p>Small things fade in a few weeks. Big things, like being saved or betrayed, stay almost forever. The same thing twice deepens one memory instead of adding clutter.</p></div>
+      <div class="gov__c glass reveal" style="--d:1"><span class="adv__k">Recall</span><h3 style="margin-top:12px">They remember like people.</h3><p>A demon brings up what fits the moment. The more it dwells on something, the stronger it gets, and in a bad mood it remembers the bad things first.</p></div>
+      <div class="gov__c glass reveal" style="--d:2"><span class="adv__k">Fast and cheap</span><h3 style="margin-top:12px">A short note, a quick answer.</h3><p>Sending a short note instead of the whole conversation keeps every answer quick. And if the AI is switched off, the game still plays.</p></div>
     </div>
   </section>
 
   <!-- ============ 05 LEARNED ============ -->
   <section class="c-sec statement" data-stop data-chapter="What I learned">
     <span class="eyebrow reveal"><b>09</b> — What I learned</span>
-    <p class="scrub">Measure before you guess. <em>Show one thing at a time. Give the model less to do, not more.</em></p>
-    <p class="sec-lede reveal">The 20× came from a table, not a hunch. The onboarding came from asking when each feature is first needed. The balance came from writing down how each moment should feel, then testing it thousands of times. And the AI got reliable when decisions moved out of the model and into the game, where they can be tested.</p>
+    <p class="scrub">Test before you guess. <em>Show one thing at a time. Give the AI less to decide, not more.</em></p>
+    <p class="sec-lede reveal">The 20× came from comparing options side by side, not a hunch. The onboarding came from asking when each feature is first needed. The balance came from writing down how each moment should feel, then testing it thousands of times. And the AI became believable when the game, not the AI, decided what each character means.</p>
   </section>
 
   <!-- ============ NEXT ============ -->
