@@ -14,7 +14,9 @@
   const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
   let fromSite = false; try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
   // shown on a fresh visit and on reload; skipped when coming back from a case study (in-site link or Back), on a #hash, or with ?nointro
-  if (!q.has('intro') && (q.has('nointro') || location.hash || nav === 'back_forward' || (fromSite && nav !== 'reload'))) { addReplay(); return; }
+  let seen = false; try { seen = localStorage.getItem('introSeen') === '1'; localStorage.setItem('introSeen', '1'); } catch (e) {}
+  // the guided intro plays once per browser; after that the site opens straight on the work (the replay button brings it back)
+  if (!q.has('intro') && (seen || q.has('nointro') || location.hash || nav === 'back_forward' || (fromSite && nav !== 'reload'))) { addReplay(); return; }
 
   const M = 'site-media/';
   /* p = particle-world stop: 0 hero · 1 capabilities · 2 linger · 3 mystnight · 4 demon · 5 lumifinch · 6 archive */
@@ -221,6 +223,7 @@
   function next() {
     if (cur === STAGE && sub < PRODUCTS.length - 1) return pick(sub + 1);
     if (cur < BEATS.length - 1) show(cur + 1);
+    else close(); // scrolling past the last line lands on the work instead of getting stuck
   }
   function prev() {
     if (cur === STAGE && sub > 0) return pick(sub - 1);
