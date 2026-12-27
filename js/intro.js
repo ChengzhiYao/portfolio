@@ -74,7 +74,7 @@
         <div class="i2-nodes"><svg class="i2-thread" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M2 16 C 25 16, 30 4, 50 9 S 80 3, 98 3"/></svg>
           <button type="button" data-s="0" style="--x:2%;--y:80%"><i></i>Learn</button><button type="button" data-s="1" style="--x:30%;--y:42%"><i></i>Practice</button><button type="button" data-s="2" style="--x:62%;--y:38%"><i></i>Exam readiness</button><button type="button" data-s="3" style="--x:92%;--y:15%"><i></i>School fit</button></div>
         <div class="i2-st" style="--n:0"><span class="i2-st__k">01 · Learn</span>
-          <div class="i2-st__body i2-st__live"><iframe data-src="lumifinch-3d/learn.html?s=seasons" title="A Lumifinch 3D lesson: why New York has seasons" tabindex="-1"></iframe></div>
+          <div class="i2-st__body i2-st__live"><iframe data-src="lumifinch-3d/learn.html?s=seasons&v=2" title="A Lumifinch 3D lesson: why New York has seasons" tabindex="-1"></iframe></div>
           <p>3D lessons a child can drag &mdash; here, why New York has seasons.</p></div>
         <div class="i2-st" style="--n:1"><span class="i2-st__k">02 · Practice</span>
           <div class="i2-st__body i2-q"><small>SHSAT · math practice</small><b>A train goes 180 miles in 3 hours. At the same speed, how far does it go in 5 hours?</b>
@@ -183,6 +183,8 @@
     el.dataset.k = x.k;
     $$('.i2-pc').forEach(c => c.classList.toggle('is-on', c.dataset.k === x.k));
     $$('.i2-dock button').forEach((b, k) => b.classList.toggle('is-on', k === sub));
+    const dock = $('.i2-dock'), db = dock.children[sub];   // phones: the dock is wider than the screen, keep the current product in view
+    dock.scrollTo({ left: db.offsetLeft - (dock.clientWidth - db.offsetWidth) / 2, behavior: 'smooth' });
     Object.entries(frames).forEach(([k, f]) => f.classList.toggle('is-on', k === x.k));
     Object.entries(floats).forEach(([k, f]) => f.classList.toggle('is-on', k === x.k));
     hintEl.textContent = x.hint;
@@ -278,16 +280,35 @@
     if (!dn) return;
     const dx = e.clientX - dn.x, x = PRODUCTS[sub], f = frames[x.k];
     if (cur === STAGE && x.orbit && f && f.contentWindow) f.contentWindow.postMessage({ type: 'orbit', yaw: 0, pitch: 0 }, '*');
-    if (Math.abs(dx) > 80) dx < 0 ? next() : prev();
+    if (e.pointerType !== 'touch' && Math.abs(dx) > 80) dx < 0 ? next() : prev();   // touch swipes are handled below; doing both skipped a page
     dn = null; setTimeout(() => { moved = false; }, 0);
   });
-  let tt = null;
+  let tt = null; const inDock = e => !!e.target.closest('.i2-dock');   // the dock scrolls sideways on its own
   el.addEventListener('touchstart', e => { tt = e.touches[0]; e.stopPropagation(); }, { passive: true });
-  el.addEventListener('touchmove', e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+  el.addEventListener('touchmove', e => { if (!inDock(e)) e.preventDefault(); e.stopPropagation(); }, { passive: false });
   el.addEventListener('touchend', e => {
     if (!tt) return; const t = e.changedTouches[0], dx = tt.clientX - t.clientX, dy = tt.clientY - t.clientY; tt = null;
-    if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) step(dy); else if (Math.abs(dx) > 50) step(dx);
+    if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) step(dy); else if (Math.abs(dx) > 50 && !inDock(e)) step(dx);
   }, { passive: true });
+
+  /* the live Lumifinch lesson is an iframe, so it swallows every swipe, wheel and key made on top of it and the intro got stuck there.
+     Same origin: listen inside it too. Up/down moves the story on; sideways stays with the lesson (turn the scene, drag the year). */
+  const lesson = $('.i2-st__live iframe');
+  lesson.addEventListener('load', () => {
+    let w; try { w = lesson.contentWindow; if (!w.document.querySelector('.k3d')) return; } catch (e) { return; }
+    lesson.classList.add('is-ready');   // until now touches fall through to the intro, so an early swipe on a slow connection still works
+    let s = null;
+    w.addEventListener('touchstart', e => { s = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true, capture: true });
+    w.addEventListener('touchend', e => {
+      if (!s) return; const t = e.changedTouches[0], dx = s.clientX - t.clientX, dy = s.clientY - t.clientY; s = null;
+      if (!closed && Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) step(dy);
+    }, { passive: true, capture: true });
+    w.addEventListener('wheel', e => { e.preventDefault(); if (!closed && Math.abs(e.deltaY) > 18) step(e.deltaY); }, { passive: false });
+    w.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' && e.target.closest && e.target.closest('input,button')) return;   // the lesson's own controls keep their keys
+      if (!dispatchEvent(new KeyboardEvent('keydown', { key: e.key, cancelable: true }))) e.preventDefault();
+    });
+  });
 
   const ytc = el.querySelector('.i2-yt__card');
   const ytGo = e => { e.stopPropagation(); if (moved || ytc.querySelector('iframe')) return; audio.pause(); clearTimeout(autoT); const f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + ytc.dataset.yt + '?autoplay=1&rel=0'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = 'MystNight review on YouTube'; ytc.appendChild(f); ytc.classList.add('is-playing'); };
