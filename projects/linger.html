@@ -309,15 +309,15 @@
       <article class="mb__p glass reveal" style="--d:1">
         <span class="mb__k">02 &middot; Same task, before &amp; after</span>
         <h3 class="mb__h">It wrote the same day ~16 times to finish it once.</h3>
-        <svg viewBox="0 0 400 150" role="img" aria-label="Model calls per finished daily script: about 16 before the fix; after the fix being measured until Dec 28">
+        <svg viewBox="0 0 400 150" role="img" aria-label="Model calls per finished daily script: about 16 before the fix, about 1 after">
           <text x="0" y="22">BEFORE &middot; DEC 13&ndash;19</text>
           <rect x="0" y="32" width="380" height="30" rx="6" fill="rgba(255,255,255,.16)"/>
           <text class="t" x="390" y="52" text-anchor="end">~16 calls</text>
           <text x="0" y="98">AFTER &middot; DEC 21&ndash;27</text>
-          <rect class="mb__pend" x="0.5" y="108.5" width="60" height="29" rx="6" fill="none" stroke="var(--accent)"/>
-          <text class="t" x="72" y="128" style="fill:var(--accent)">measuring &mdash; target 1&ndash;2</text>
+          <rect x="0" y="108" width="24" height="30" rx="6" fill="var(--accent)"/>
+          <text class="t" x="36" y="128" style="fill:var(--accent)">~1 call &middot; 92% cheaper</text>
         </svg>
-        <small>Why: the answer was capped at 4,000 tokens, a full day didn&rsquo;t fit, the cut-off JSON was thrown away, retried once on the spot, then rewritten from scratch every few minutes. Fix (Dec 20): room to finish, keep the events that were already complete, no blind retry on a cut-off, back off after a failure. Same prompt, same 6 characters; quality check: events per day and a blind read of 10 days before vs after. Baseline: 570 calls and 35 finished scripts in 7 days.</small>
+        <small>Why: the answer was capped at 4,000 tokens, a full day didn&rsquo;t fit, the cut-off JSON was thrown away, retried once on the spot, then rewritten from scratch every few minutes. Fix (Dec 20): room to finish, keep the events that were already complete, no blind retry on a cut-off, back off after a failure. Same prompt, same 5 characters, 35 finished scripts each week: 570 calls &rarr; 36, $0.041 &rarr; $0.003 per script. Events per day held (23.4 &rarr; 24.4). A shuffled read of 10 days before vs 10 after, scored by one AI reader, came out about level: slightly lower on flow, too small a sample to call.</small>
       </article>
 
       <!-- 3. cost vs effect -->
@@ -360,7 +360,7 @@
         <div><b>She forgets, like a person.</b><p>Memories fade over time unless they mattered, were emotional, or keep coming back. Jestaz holds 505 memories and has let 269 go; a reply uses at most 4 &mdash; the ones your words remind her of.</p><small>Cue + meaning + mood-matched recall &middot; at most 4 per reply &middot; counts from Dec 20</small></div>
       </div>
     </div>
-    <p class="note reveal">Before/after for the daily script is pre-registered in the repo (docs/token-cost.md) and gets filled in on Dec 28, whatever it shows.</p>
+    <p class="note reveal">Before/after for the daily script is pre-registered in the repo (docs/token-cost.md) and was filled in on Dec 30.</p>
   </section>
 
   <!-- ============ 11 SCALING ============ -->
